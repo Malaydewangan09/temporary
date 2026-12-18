@@ -14,5 +14,5 @@ npx temporary scan <directory>
 
 - Tirion as the main build tool
 - Omega for the agents
-- SonarQube Cloud for checks
+- SonarQube Cloud, which analyses every push and pull request
 - Claude Code as a side tool for planning and review
