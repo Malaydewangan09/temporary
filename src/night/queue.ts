@@ -1,6 +1,7 @@
 import { appendFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { runNight, type NightRunOptions, type NightState } from './index.js';
+import { parseCommand } from '../trial/index.js';
 import { createPullRequests, type PullRequestOptions, type PullRequestResult } from '../prs/index.js';
 
 const QUEUE_DIRECTORY = '.temporary-queue';
@@ -9,17 +10,33 @@ const QUEUE_LOG_FILE = 'night.log.jsonl';
 const DEFAULT_HOURS = 6;
 
 export type QueueRepoStatus = 'pending' | 'running' | 'done';
-export interface QueueRepo { path: string; status: QueueRepoStatus; }
+export interface QueueRepo { path: string; status: QueueRepoStatus; testCommand?: string; timeoutMs?: number; }
+export interface QueueEntry { path: string; testCommand?: string; timeoutMs?: number; }
 export interface QueueState { started: string; hours: number; repos: QueueRepo[]; }
 export interface QueueRunOptions {
   hours?: number;
   now?: () => Date;
-  night?: Omit<NightRunOptions, 'hours' | 'now' | 'deadline' | 'additionalLogPath' | 'logDetails'>;
+  night?: Omit<NightRunOptions, 'hours' | 'now' | 'deadline' | 'additionalLogPath' | 'logDetails' | 'testCommand' | 'testTimeoutMs'>;
 }
 
 export async function readQueueRepos(queueFile: string): Promise<string[]> {
+  return (await readQueueEntries(queueFile)).map((entry) => entry.path);
+}
+
+export async function readQueueEntries(queueFile: string): Promise<QueueEntry[]> {
   const content = await readFile(queueFile, 'utf8');
-  return content.split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith('#')).map((path) => resolve(dirname(queueFile), path));
+  return content.split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith('#')).map((line) => parseQueueLine(line, dirname(queueFile)));
+}
+
+export function parseQueueLine(line: string, queueDirectory = process.cwd()): QueueEntry {
+  const [pathPart, commandPart, minutesPart] = line.split('|').map((part) => part.trim());
+  const command = commandPart ? parseCommand(commandPart) : undefined;
+  const minutes = minutesPart ? Number(minutesPart) : undefined;
+  return {
+    path: resolve(queueDirectory, pathPart),
+    ...(commandPart ? { testCommand: command?.display ?? commandPart } : {}),
+    ...(minutes !== undefined && Number.isFinite(minutes) && minutes > 0 ? { timeoutMs: minutes * 60 * 1000 } : {}),
+  };
 }
 
 export async function runQueue(queueFile: string, options: QueueRunOptions = {}): Promise<QueueState> {
@@ -29,7 +46,7 @@ export async function runQueue(queueFile: string, options: QueueRunOptions = {})
   const now = options.now ?? (() => new Date());
   let state = await loadQueueState(statePath);
   if (!state) {
-    state = { started: now().toISOString(), hours: options.hours ?? DEFAULT_HOURS, repos: (await readQueueRepos(queueFile)).map((path) => ({ path, status: 'pending' })) };
+    state = { started: now().toISOString(), hours: options.hours ?? DEFAULT_HOURS, repos: (await readQueueEntries(queueFile)).map((entry) => ({ ...entry, status: 'pending' })) };
     await writeQueueState(statePath, state);
   }
   const deadline = new Date(new Date(state.started).getTime() + state.hours * 60 * 60 * 1000);
@@ -46,6 +63,8 @@ export async function runQueue(queueFile: string, options: QueueRunOptions = {})
       additionalLogPath: logPath,
       logDetails: { repo: repo.path },
       hours: state.hours,
+      testCommand: repo.testCommand,
+      testTimeoutMs: repo.timeoutMs,
     });
     if (nightState.candidates.every((candidate) => candidate.status === 'done')) repo.status = 'done';
     await writeQueueState(statePath, state);

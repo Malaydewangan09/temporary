@@ -13,6 +13,8 @@ async function createRepo(testSource = "import test from 'node:test';\nimport as
   await writeFile(join(root, 'package.json'), JSON.stringify({ type: 'module', scripts: { test: 'node --test' } }));
   await writeFile(join(root, 'value.js'), 'export default 1;\n');
   await writeFile(join(root, 'test.js'), testSource);
+  await mkdir(join(root, 'packages', 'a'), { recursive: true });
+  await writeFile(join(root, 'packages', 'a', '.gitkeep'), '');
   await execFileAsync('git', ['init', '-q', root]);
   await execFileAsync('git', ['-C', root, 'config', 'user.email', 'test@example.invalid']);
   await execFileAsync('git', ['-C', root, 'config', 'user.name', 'Test']);
@@ -71,6 +73,17 @@ describe('runRemovalTest', () => {
       } finally {
         process.chdir(previous);
       }
+    } finally {
+      await cleanup(root);
+    }
+  });
+
+  it('links package node_modules directories without linking nested node_modules separately', async () => {
+    const root = await createRepo();
+    try {
+      await mkdir(join(root, 'packages', 'a', 'node_modules', 'x', 'node_modules'), { recursive: true });
+      const command = 'node --input-type=module -e "import { lstatSync } from \'node:fs\'; if (!lstatSync(\'packages/a/node_modules\').isSymbolicLink() || lstatSync(\'packages/a/node_modules/x/node_modules\').isSymbolicLink()) process.exit(1)"';
+      await expect(runRemovalTest(root, removablePatch, command)).resolves.toMatchObject({ status: 'removable' });
     } finally {
       await cleanup(root);
     }

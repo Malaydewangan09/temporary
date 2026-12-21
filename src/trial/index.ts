@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { access, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { access, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
@@ -22,15 +22,17 @@ export interface TrialResult {
   appliedDiff?: string;
 }
 
-interface Command {
-  executable: string;
-  args: string[];
-  display: string;
-}
+type Command = TestCommand;
 
 export interface RemovalTestOptions {
   timeoutMs?: number;
   expectedPath?: string;
+}
+
+export interface TestCommand {
+  executable: string;
+  args: string[];
+  display: string;
 }
 
 interface TestRun {
@@ -63,11 +65,9 @@ export async function runRemovalTest(root: string, patch: string, testCommand?: 
     await runGit(root, ['worktree', 'add', '--detach', copy, 'HEAD']);
     worktreeAdded = true;
 
-    if (await exists(join(root, 'node_modules'))) {
-      await symlink(join(root, 'node_modules'), join(copy, 'node_modules'), 'junction');
-      if (!(await isDirectory(join(copy, 'node_modules')))) {
-        return { status: 'inconclusive', testCommand: command.display, reason: 'node_modules link is broken' };
-      }
+    await linkNodeModules(root, copy);
+    if (await exists(join(root, 'node_modules')) && !(await isDirectory(join(copy, 'node_modules')))) {
+      return { status: 'inconclusive', testCommand: command.display, reason: 'node_modules link is broken' };
     }
 
     const baseline = await runTest(copy, command, options.timeoutMs ?? TEST_TIMEOUT_MS);
@@ -190,7 +190,7 @@ function makeCommand(parts: readonly string[], display: string): Command {
   return { executable: parts[0], args: parts.slice(1), display };
 }
 
-function parseCommand(value: string): Command | undefined {
+export function parseCommand(value: string): TestCommand | undefined {
   const parts: string[] = [];
   let current = '';
   let quote = '';
@@ -287,6 +287,33 @@ function lastLines(output: string): string {
 function gitMessage(error: unknown): string {
   const value = error as { stderr?: string; message?: string };
   return (typeof value.stderr === 'string' ? value.stderr : value.message ?? 'git command failed').trim();
+}
+
+async function linkNodeModules(root: string, copy: string): Promise<void> {
+  async function visit(directory: string, relative: string, depth: number): Promise<void> {
+    if (depth > 6) return;
+    let entries;
+    try {
+      entries = await readdir(directory, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (entry.name === '.git') continue;
+      const entryPath = join(directory, entry.name);
+      const entryRelative = relative ? join(relative, entry.name) : entry.name;
+      if (entry.name === 'node_modules' && entry.isDirectory()) {
+        if (depth + 1 > 6) continue;
+        const destination = join(copy, entryRelative);
+        if (await isDirectory(join(destination, '..')) && !(await exists(destination))) {
+          await symlink(resolve(entryPath), destination, 'junction');
+        }
+        continue;
+      }
+      if (entry.isDirectory()) await visit(entryPath, entryRelative, depth + 1);
+    }
+  }
+  await visit(root, '', 0);
 }
 
 async function isDirectory(path: string): Promise<boolean> {

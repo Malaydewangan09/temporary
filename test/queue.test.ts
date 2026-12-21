@@ -2,12 +2,17 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { runQueue, writeQueueState } from '../src/night/queue.js';
+import { parseQueueLine, runQueue, writeQueueState } from '../src/night/queue.js';
 import { renderQueueMarkdown } from '../src/letter/index.js';
 import type { WorkaroundRecord } from '../src/finder/types.js';
 
 const record: WorkaroundRecord = { file: 'source.js', line: 1, comment: '// workaround', owner: 'acme', repo: 'widgets', number: 1, kind: 'issue', signal: 'strong' };
 const issue = { classification: 'fixed' as const, title: 'bug', closed_at: '2025-01-01T00:00:00Z' };
+
+it('parses queue paths, commands, and test durations', () => {
+  expect(parseQueueLine('repos/a | npm test -- --runInBand | 12', '/queue')).toEqual({ path: '/queue/repos/a', testCommand: 'npm test -- --runInBand', timeoutMs: 12 * 60 * 1000 });
+  expect(parseQueueLine('repos/b', '/queue')).toEqual({ path: '/queue/repos/b' });
+});
 
 async function tempRoot(): Promise<string> { return mkdtemp(join(tmpdir(), 'temporary-queue-test-')); }
 

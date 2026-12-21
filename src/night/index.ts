@@ -58,6 +58,8 @@ export interface NightRunOptions {
   age?: typeof getWorkaroundAge;
   agent?: AgentRunner;
   removalTest?: (root: string, diff: string, expectedPath: string) => Promise<TrialResult>;
+  testCommand?: string;
+  testTimeoutMs?: number;
   deadline?: Date;
   additionalLogPath?: string;
   logDetails?: Record<string, unknown>;
@@ -117,7 +119,7 @@ async function createState(root: string, options: NightRunOptions, now: () => Da
 async function makeResult(root: string, candidate: NightCandidate, answer: AgentAnswer, age: WorkaroundAge, options: NightRunOptions, logPath: string, now: () => Date): Promise<NightResult> {
   if (answer.kind === 'keep') return { status: 'keep', reason: answer.reason, age };
   if (answer.kind === 'unusable') return { status: 'unusable', reason: answer.reason, age };
-  const test = options.removalTest ?? (async (directory: string, diff: string, expectedPath: string) => runRemovalTest(directory, diff, undefined, { expectedPath }));
+  const test = options.removalTest ?? (async (directory: string, diff: string, expectedPath: string) => runRemovalTest(directory, diff, options.testCommand, { expectedPath, timeoutMs: options.testTimeoutMs }));
   const heartbeat = setInterval(() => { void logEvent(logPath, now(), 'heartbeat', { candidateId: candidate.id }, options); }, HEARTBEAT_MS);
   try {
     const trial = await test(root, answer.diff, candidate.record.file);
