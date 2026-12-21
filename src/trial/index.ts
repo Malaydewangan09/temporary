@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
-import { access, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { access, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { isAbsolute, join } from 'node:path';
+import { isAbsolute, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
@@ -36,9 +36,11 @@ interface TestRun {
   outputTooLarge: boolean;
   durationMs: number;
   output: string;
+  exitCode?: number;
 }
 
 export async function runRemovalTest(root: string, patch: string, testCommand?: string, options: RemovalTestOptions = {}): Promise<TrialResult> {
+  root = resolve(root);
   const command = testCommand ? parseCommand(testCommand) : await discoverTestCommand(root);
   const display = command?.display ?? testCommand ?? '';
   if (!command) return { status: 'inconclusive', testCommand: display, reason: 'no test command found' };
@@ -60,6 +62,9 @@ export async function runRemovalTest(root: string, patch: string, testCommand?: 
 
     if (await exists(join(root, 'node_modules'))) {
       await symlink(join(root, 'node_modules'), join(copy, 'node_modules'), 'junction');
+      if (!(await isDirectory(join(copy, 'node_modules')))) {
+        return { status: 'inconclusive', testCommand: command.display, reason: 'node_modules link is broken' };
+      }
     }
 
     const baseline = await runTest(copy, command, options.timeoutMs ?? TEST_TIMEOUT_MS);
@@ -68,7 +73,7 @@ export async function runRemovalTest(root: string, patch: string, testCommand?: 
         status: 'inconclusive',
         testCommand: command.display,
         baselineDurationMs: baseline.durationMs,
-        reason: baseline.outputTooLarge ? 'test output too large' : baseline.timedOut ? 'tests timed out' : 'tests already fail without any change',
+        reason: baseline.outputTooLarge ? 'test output too large' : baseline.timedOut ? 'tests timed out' : baselineFailureReason(baseline),
         failingOutput: lastLines(baseline.output),
       };
     }
@@ -205,15 +210,24 @@ async function runTest(cwd: string, command: Command, timeoutMs: number): Promis
     });
     return { passed: true, timedOut: false, outputTooLarge: false, durationMs: Date.now() - started, output: outputOf(result.stdout, result.stderr) };
   } catch (error) {
-    const failure = error as { killed?: boolean; signal?: string; stdout?: string; stderr?: string };
+    const failure = error as { killed?: boolean; signal?: string; stdout?: string; stderr?: string; code?: number | string };
     return {
       passed: false,
       timedOut: failure.killed === true || failure.signal === 'SIGTERM',
       outputTooLarge: (error as { code?: string }).code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER',
       durationMs: Date.now() - started,
       output: outputOf(failure.stdout, failure.stderr),
+      exitCode: typeof failure.code === 'number' ? failure.code : undefined,
     };
   }
+}
+
+function baselineFailureReason(baseline: TestRun): string {
+  const minimalOutput = baseline.output.trim().length < 100;
+  if (baseline.durationMs < 2000 && minimalOutput && baseline.exitCode !== undefined) {
+    return `tests already fail without any change (exit code ${baseline.exitCode})`;
+  }
+  return 'tests already fail without any change';
 }
 
 function outputOf(stdout: unknown, stderr: unknown): string {
@@ -228,6 +242,14 @@ function lastLines(output: string): string {
 function gitMessage(error: unknown): string {
   const value = error as { stderr?: string; message?: string };
   return (typeof value.stderr === 'string' ? value.stderr : value.message ?? 'git command failed').trim();
+}
+
+async function isDirectory(path: string): Promise<boolean> {
+  try {
+    return (await stat(path)).isDirectory();
+  } catch {
+    return false;
+  }
 }
 
 async function exists(path: string): Promise<boolean> {

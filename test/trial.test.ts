@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -50,6 +50,39 @@ describe('runRemovalTest', () => {
     const root = await createRepo("import test from 'node:test';\nconsole.log('x'.repeat(150 * 1024));\ntest('value', () => {});\n");
     try {
       await expect(runRemovalTest(root, removablePatch)).resolves.toMatchObject({ status: 'removable' });
+    } finally {
+      await cleanup(root);
+    }
+  });
+
+  it('resolves relative roots and links node_modules into the copy', async () => {
+    const root = await createRepo("import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport value from './value.js';\nimport dependency from 'fixture-package';\ntest('value', () => assert.equal(value + dependency, 2));\n");
+    try {
+      await mkdir(join(root, 'node_modules', 'fixture-package'), { recursive: true });
+      await writeFile(join(root, 'node_modules', 'fixture-package', 'package.json'), JSON.stringify({ type: 'module', exports: './index.js' }));
+      await writeFile(join(root, 'node_modules', 'fixture-package', 'index.js'), 'export default 1;\n');
+      const previous = process.cwd();
+      process.chdir(root);
+      try {
+        const relative = await runRemovalTest('.', removablePatch);
+        const absolute = await runRemovalTest(root, removablePatch);
+        expect(relative).toMatchObject({ status: 'removable', testCommand: 'npm test' });
+        expect(relative.status).toBe(absolute.status);
+      } finally {
+        process.chdir(previous);
+      }
+    } finally {
+      await cleanup(root);
+    }
+  });
+
+  it('includes the exit code for a fast baseline failure with little output', async () => {
+    const root = await createRepo();
+    try {
+      await expect(runRemovalTest(root, removablePatch, 'node -e process.exit(7)')).resolves.toMatchObject({
+        status: 'inconclusive',
+        reason: 'tests already fail without any change (exit code 7)',
+      });
     } finally {
       await cleanup(root);
     }

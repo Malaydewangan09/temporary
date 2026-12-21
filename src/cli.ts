@@ -7,10 +7,11 @@ import { runNight, writeState } from './night/index.js';
 import { createPullRequests } from './prs/index.js';
 import { gatePullRequests } from './gate/index.js';
 import { writeMorningLetter } from './letter/index.js';
+import { resolve } from 'node:path';
 
 const directory = process.argv[2];
 if (process.argv[2] === 'try') {
-  const root = process.argv[3];
+  const root = process.argv[3] ? resolve(process.argv[3]) : undefined;
   const patchIndex = process.argv.indexOf('--patch');
   const testIndex = process.argv.indexOf('--test');
   if (!root || patchIndex < 0 || !process.argv[patchIndex + 1]) {
@@ -22,7 +23,7 @@ if (process.argv[2] === 'try') {
     console.log(JSON.stringify(result));
   }
 } else if (process.argv[2] === 'night' && process.argv[3]) {
-  const root = process.argv[3];
+  const root = resolve(process.argv[3]);
   const hoursIndex = process.argv.indexOf('--hours');
   const hours = hoursIndex >= 0 ? Number(process.argv[hoursIndex + 1]) : undefined;
   if (hoursIndex >= 0 && (!Number.isFinite(hours) || (hours ?? 0) <= 0)) {
@@ -32,7 +33,7 @@ if (process.argv[2] === 'try') {
     console.log(JSON.stringify(await runNight(root, { hours })));
   }
 } else if (process.argv[2] === 'prs' && process.argv[3]) {
-  console.log(JSON.stringify(await createPullRequests(process.argv[3])));
+  console.log(JSON.stringify(await createPullRequests(resolve(process.argv[3]))));
 } else if (process.argv[2] === 'gate' && process.argv[3]) {
   const keyIndex = process.argv.indexOf('--sonar-key');
   const key = keyIndex >= 0 ? process.argv[keyIndex + 1] : undefined;
@@ -46,10 +47,10 @@ if (process.argv[2] === 'try') {
     console.log(JSON.stringify(state));
   }
 } else if (process.argv[2] === 'letter' && process.argv[3]) {
-  const result = await writeMorningLetter(process.argv[3]);
+  const result = await writeMorningLetter(resolve(process.argv[3]));
   console.log(result.markdown);
 } else if (process.argv[2] === 'scan' && process.argv[3]) {
-  const records = await findWorkarounds(process.argv[3]);
+  const records = await findWorkarounds(resolve(process.argv[3]));
   const checkIssue = createIssueChecker();
   for (const record of records) {
     const result = await checkIssue(record);
