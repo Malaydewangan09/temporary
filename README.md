@@ -1,44 +1,46 @@
 # temporary
 
-> Work in progress.
+It finds old workarounds and helps remove the ones whose upstream bugs are fixed.
 
-`temporary` finds code comments that document workarounds for resolved upstream GitHub issues, checks their status, and helps identify workarounds that may be removable.
+Nothing lasts longer than a temporary fix.
 
-## Run
+## Why
+
+Every codebase has a `// workaround for <link>` that outlives its bug. `temporary` finds those comments, checks the linked issue, and tests whether the workaround can go.
+
+## How a night works
+
+The crew scans the repository, checks the linked issue, and asks the Omega agent to write the removal or say `KEEP`. A removal test proves the change in a throwaway copy. `temporary` opens PRs on your fork and checks the SonarQube gate. In the morning it writes a letter. Nothing merges without a person.
+
+## Results
+
+### Last real run
+
+<!-- results -->
+
+## Commands
 
 ```sh
 npx temporary scan <directory>
-```
-
-## The night run
-
-Run the unattended crew with `npx temporary night <dir> [--hours 6]`. It saves its state in `<dir>/.temporary/night.json` and its event log in `<dir>/.temporary/night.log.jsonl`. If the process is killed, the next run resumes completed work instead of rescanning. Each candidate is handled by an Omega agent and checked with the removal test.
-
-## In the morning
-
-After the night run, create pull requests, check their SonarQube Cloud gates, and write the morning letter:
-
-```sh
+npx temporary try <directory> --patch <file.diff> [--test "<command>"]
+npx temporary night <directory> [--hours 6]
+npx temporary night --queue <file> [--hours 6]
 npx temporary prs <directory>
-npx temporary gate <directory> --sonar-key <key>
+npx temporary prs --queue <file>
 npx temporary letter <directory>
+npx temporary letter --queue <file>
 ```
 
-Pull requests target the fork configured as `origin`. Nothing merges automatically; a person decides when to run `gh pr merge <url> --squash`.
+Requirements: Node 22.18+, git, `gh` signed in, and Omega signed in.
 
-## Removal test
+## Safety
 
-The removal test applies a proposed patch in a throwaway Git worktree and compares the project tests before and after it. Run it with:
-
-```sh
-npx temporary try <dir> --patch <file.diff> [--test "<command>"]
-```
-
-It reports `removable` when tests still pass, `needed` when the patch breaks them, or `inconclusive` when the test cannot be decided.
+Commands run without a shell. Patch paths are checked. Runs happen only in throwaway copies. PRs are opened only on repositories you own, never upstream.
 
 ## Built with
 
-- Tirion as the main build tool
-- Omega for the agents
-- SonarQube Cloud, which analyses every push and pull request
-- Claude Code as a side tool for planning and review
+Tirion is the main build tool; every feature was built from prompts in `docs/tirion-prompts/`. Omega is the remover agent. SonarQube Cloud is the quality gate on this repo and on every PR. Claude Code is a side tool for planning and review.
+
+## Limits, honestly
+
+A removal is only as safe as the project's tests. Agents often say `KEEP` when unsure. Projects whose tests depend on git state (for example, `np`) come back inconclusive.

@@ -58,6 +58,9 @@ export interface NightRunOptions {
   age?: typeof getWorkaroundAge;
   agent?: AgentRunner;
   removalTest?: (root: string, diff: string, expectedPath: string) => Promise<TrialResult>;
+  deadline?: Date;
+  additionalLogPath?: string;
+  logDetails?: Record<string, unknown>;
 }
 
 export async function runNight(root: string, options: NightRunOptions = {}): Promise<NightState> {
@@ -65,15 +68,16 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
   const statePath = join(root, STATE_DIRECTORY, STATE_FILE);
   const logPath = join(root, STATE_DIRECTORY, LOG_FILE);
   const state = await loadState(statePath);
-  if (state) await logEvent(logPath, now(), 'resumed');
+  if (state) await logEvent(logPath, now(), 'resumed', {}, options);
   const active = state ?? await createState(root, options, now, statePath, logPath);
-  if (!state) await logEvent(logPath, now(), 'started', { hours: active.hours });
+  if (!state) await logEvent(logPath, now(), 'started', { hours: active.hours }, options);
   if (!options.agent && active.candidates.some((candidate) => candidate.status !== 'done')) await ensureRemoverAgentReady();
 
   for (const candidate of active.candidates) {
     if (candidate.status === 'done') continue;
-    if (elapsedHours(active.started, now()) >= active.hours) break;
-    await logEvent(logPath, now(), 'candidate_started', { candidateId: candidate.id });
+    if (options.deadline ? now().getTime() >= options.deadline.getTime() : elapsedHours(active.started, now()) >= active.hours) break;
+    await logEvent(logPath, now(), 'candidate_started', { candidateId: candidate.id }, options);
+
     const age = await (options.age ?? getWorkaroundAge)(root, candidate.record, candidate.issue.closed_at, now());
     const agent = options.agent ?? runRemoverAgent;
     const agentStarted = Date.now();
@@ -83,7 +87,7 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
       kind: answer.kind,
       durationMs: Date.now() - agentStarted,
       ...(answer.kind === 'unusable' ? { reason: answer.reason } : {}),
-    });
+    }, options);
     candidate.result = await makeResult(root, candidate, answer, age, options, logPath, now);
     candidate.status = 'done';
     await writeState(statePath, active);
@@ -91,7 +95,7 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
   const finished = now().toISOString();
   active.finished = finished;
   await writeState(statePath, active);
-  await logEvent(logPath, now(), 'finished', { completed: active.candidates.filter((candidate) => candidate.status === 'done').length });
+  await logEvent(logPath, now(), 'finished', { completed: active.candidates.filter((candidate) => candidate.status === 'done').length }, options);
   return active;
 }
 
@@ -114,10 +118,10 @@ async function makeResult(root: string, candidate: NightCandidate, answer: Agent
   if (answer.kind === 'keep') return { status: 'keep', reason: answer.reason, age };
   if (answer.kind === 'unusable') return { status: 'unusable', reason: answer.reason, age };
   const test = options.removalTest ?? (async (directory: string, diff: string, expectedPath: string) => runRemovalTest(directory, diff, undefined, { expectedPath }));
-  const heartbeat = setInterval(() => { void logEvent(logPath, now(), 'heartbeat', { candidateId: candidate.id }); }, HEARTBEAT_MS);
+  const heartbeat = setInterval(() => { void logEvent(logPath, now(), 'heartbeat', { candidateId: candidate.id }, options); }, HEARTBEAT_MS);
   try {
     const trial = await test(root, answer.diff, candidate.record.file);
-    await logEvent(logPath, now(), 'test_result', { candidateId: candidate.id, status: trial.status });
+    await logEvent(logPath, now(), 'test_result', { candidateId: candidate.id, status: trial.status }, options);
     return { status: trial.status, reason: trial.reason, agentDiff: answer.diff, appliedDiff: trial.appliedDiff, applyMode: trial.applyMode, age, testCommand: trial.testCommand, baselineDurationMs: trial.baselineDurationMs, patchedDurationMs: trial.patchedDurationMs, failingOutput: trial.failingOutput };
   } finally {
     clearInterval(heartbeat);
@@ -140,9 +144,14 @@ export async function writeState(path: string, state: NightState): Promise<void>
   await rename(temporary, path);
 }
 
-async function logEvent(path: string, timestamp: Date, event: string, details: Record<string, unknown> = {}): Promise<void> {
+async function logEvent(path: string, timestamp: Date, event: string, details: Record<string, unknown> = {}, options?: NightRunOptions): Promise<void> {
+  const line = `${JSON.stringify({ timestamp: timestamp.toISOString(), event, ...details, ...(options?.logDetails ?? {}) })}\n`;
   await mkdir(join(path, '..'), { recursive: true });
-  await appendFile(path, `${JSON.stringify({ timestamp: timestamp.toISOString(), event, ...details })}\n`, 'utf8');
+  await appendFile(path, line, 'utf8');
+  if (options?.additionalLogPath) {
+    await mkdir(join(options.additionalLogPath, '..'), { recursive: true });
+    await appendFile(options.additionalLogPath, line, 'utf8');
+  }
 }
 
 function candidateId(record: WorkaroundRecord): string {

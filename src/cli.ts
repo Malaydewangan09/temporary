@@ -4,9 +4,10 @@ import { createIssueChecker } from './issues/index.js';
 import { readFile } from 'node:fs/promises';
 import { runRemovalTest } from './trial/index.js';
 import { runNight, writeState } from './night/index.js';
+import { createQueuePullRequests, runQueue } from './night/queue.js';
 import { createPullRequests } from './prs/index.js';
 import { gatePullRequests } from './gate/index.js';
-import { writeMorningLetter } from './letter/index.js';
+import { writeMorningLetter, writeQueueMorningLetter } from './letter/index.js';
 import { resolve } from 'node:path';
 
 const directory = process.argv[2];
@@ -22,6 +23,14 @@ if (process.argv[2] === 'try') {
     const result = await runRemovalTest(root, patch, testIndex >= 0 ? process.argv[testIndex + 1] : undefined);
     console.log(JSON.stringify(result));
   }
+} else if (process.argv[2] === 'night' && process.argv[3] === '--queue') {
+  const queueFile = resolve(process.argv[4] ?? '');
+  const hoursIndex = process.argv.indexOf('--hours');
+  const hours = hoursIndex >= 0 ? Number(process.argv[hoursIndex + 1]) : undefined;
+  if (!process.argv[4] || (hoursIndex >= 0 && (!Number.isFinite(hours) || (hours ?? 0) <= 0))) {
+    console.error('Usage: temporary night --queue <file> [--hours 6]');
+    process.exitCode = 1;
+  } else console.log(JSON.stringify(await runQueue(queueFile, { hours })));
 } else if (process.argv[2] === 'night' && process.argv[3]) {
   const root = resolve(process.argv[3]);
   const hoursIndex = process.argv.indexOf('--hours');
@@ -32,6 +41,8 @@ if (process.argv[2] === 'try') {
   } else {
     console.log(JSON.stringify(await runNight(root, { hours })));
   }
+} else if (process.argv[2] === 'prs' && process.argv[3] === '--queue') {
+  console.log(JSON.stringify(await createQueuePullRequests(resolve(process.argv[4] ?? ''))));
 } else if (process.argv[2] === 'prs' && process.argv[3]) {
   console.log(JSON.stringify(await createPullRequests(resolve(process.argv[3]))));
 } else if (process.argv[2] === 'gate' && process.argv[3]) {
@@ -46,6 +57,9 @@ if (process.argv[2] === 'try') {
     await writeState(statePath, state);
     console.log(JSON.stringify(state));
   }
+} else if (process.argv[2] === 'letter' && process.argv[3] === '--queue') {
+  const result = await writeQueueMorningLetter(resolve(process.argv[4] ?? ''));
+  console.log(result.markdown);
 } else if (process.argv[2] === 'letter' && process.argv[3]) {
   const result = await writeMorningLetter(resolve(process.argv[3]));
   console.log(result.markdown);
@@ -57,6 +71,6 @@ if (process.argv[2] === 'try') {
     console.log(JSON.stringify({ ...record, ...result }));
   }
 } else {
-  console.error('Usage: temporary scan <dir> | temporary night <dir> [--hours 6] | temporary prs <dir> | temporary gate <dir> --sonar-key <key> | temporary letter <dir> | temporary try <dir> --patch <file.diff> [--test "<command>"]');
+  console.error('Usage: temporary scan <dir> | temporary night <dir> [--hours 6] | temporary night --queue <file> [--hours 6] | temporary prs <dir> | temporary prs --queue <file> | temporary gate <dir> --sonar-key <key> | temporary letter <dir> | temporary letter --queue <file> | temporary try <dir> --patch <file.diff> [--test "<command>"]');
   process.exitCode = 1;
 }

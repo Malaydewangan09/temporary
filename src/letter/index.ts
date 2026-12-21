@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import type { NightCandidate, NightState } from '../night/index.js';
+import { readQueueStateForFile, type QueueState } from '../night/queue.js';
 
 export async function writeMorningLetter(root: string): Promise<{ markdown: string; html: string }> {
   const state = JSON.parse(await readFile(join(root, '.temporary', 'night.json'), 'utf8')) as NightState;
@@ -12,6 +13,23 @@ export async function writeMorningLetter(root: string): Promise<{ markdown: stri
   return { markdown, html };
 }
 
+export async function writeQueueMorningLetter(queueFile: string): Promise<{ markdown: string; html: string }> {
+  const queue = await readQueueStateForFile(queueFile);
+  const states = await Promise.all(queue.repos.map(async (repo) => ({ repo, state: await readNightStateOrEmpty(repo.path) })));
+  const candidates = states.flatMap(({ state }) => state.candidates);
+  const markdown = renderQueueMarkdown(queue, states.map(({ repo, state }) => ({ path: repo.path, state })), candidates);
+  const html = renderHtml(markdown);
+  const directory = join(dirname(queueFile), '.temporary-queue');
+  await writeFile(join(directory, 'morning.md'), markdown, 'utf8');
+  await writeFile(join(directory, 'morning.html'), html, 'utf8');
+  return { markdown, html };
+}
+
+async function readNightStateOrEmpty(root: string): Promise<NightState> {
+  try { return JSON.parse(await readFile(join(root, '.temporary', 'night.json'), 'utf8')) as NightState; }
+  catch { return { started: '', hours: 0, candidates: [] }; }
+}
+
 interface RunFacts { started?: string; finished?: string; }
 
 async function readRunFacts(root: string): Promise<RunFacts> {
@@ -19,6 +37,23 @@ async function readRunFacts(root: string): Promise<RunFacts> {
     const events = (await readFile(join(root, '.temporary', 'night.log.jsonl'), 'utf8')).trim().split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line) as { event?: string; timestamp?: string });
     return { started: events.find((event) => event.event === 'started')?.timestamp, finished: [...events].reverse().find((event) => event.event === 'finished')?.timestamp };
   } catch { return {}; }
+}
+
+function renderQueueMarkdown(queue: QueueState, groups: { path: string; state: NightState }[], allCandidates: NightCandidate[]): string {
+  const removable = allCandidates.filter((candidate) => candidate.result?.status === 'removable');
+  const lines = [`While you slept, temporary checked ${allCandidates.length} workarounds. ${removable.length} can go.`, ''];
+  for (const group of groups) {
+    lines.push(`## ${group.path}`);
+    const found = group.state.candidates.filter((candidate) => candidate.result?.status === 'removable');
+    if (!found.length) lines.push('No workarounds can go from this repo.', '');
+    for (const candidate of found) {
+      const result = candidate.result!;
+      lines.push(`- ${candidate.record.owner}/${candidate.record.repo}#${candidate.record.number}: ${outlived(result.age.writtenAt, result.age.fixedAt)} after the fix; PR #${candidate.pr?.number ?? '?'}; SonarQube gate ${candidate.pr?.gate?.status ?? 'pending'}.`);
+    }
+    lines.push('');
+  }
+  lines.push(`Queue hours: ${queue.hours}.`, '', 'Nothing is merged automatically. A person decides.', '');
+  return lines.join('\n');
 }
 
 function renderMarkdown(state: NightState, facts: RunFacts = {}): string {
@@ -65,4 +100,4 @@ function oneLine(value: string): string { return value.replace(/^\s*\/[/!*]?\s*/
 function elapsedHours(start: string, end: string): string { const value = (new Date(end).getTime() - new Date(start).getTime()) / 3600000; return Number.isFinite(value) ? value.toFixed(1) : 'unknown'; }
 function renderHtml(markdown: string): string { return `<!doctype html><html><head><meta charset="utf-8"><title>Morning letter</title><style>body{font:16px system-ui;max-width:760px;margin:3rem auto;padding:0 1rem;line-height:1.5}pre{background:#f4f4f4;padding:1rem}</style></head><body><pre>${escapeHtml(markdown)}</pre></body></html>`; }
 function escapeHtml(value: string): string { return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-export { renderMarkdown, outlived };
+export { renderMarkdown, renderQueueMarkdown, outlived };

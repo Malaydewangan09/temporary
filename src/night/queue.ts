@@ -1,0 +1,88 @@
+import { appendFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { runNight, type NightRunOptions, type NightState } from './index.js';
+import { createPullRequests, type PullRequestOptions, type PullRequestResult } from '../prs/index.js';
+
+const QUEUE_DIRECTORY = '.temporary-queue';
+const QUEUE_STATE_FILE = 'queue.json';
+const QUEUE_LOG_FILE = 'night.log.jsonl';
+const DEFAULT_HOURS = 6;
+
+export type QueueRepoStatus = 'pending' | 'running' | 'done';
+export interface QueueRepo { path: string; status: QueueRepoStatus; }
+export interface QueueState { started: string; hours: number; repos: QueueRepo[]; }
+export interface QueueRunOptions {
+  hours?: number;
+  now?: () => Date;
+  night?: Omit<NightRunOptions, 'hours' | 'now' | 'deadline' | 'additionalLogPath' | 'logDetails'>;
+}
+
+export async function readQueueRepos(queueFile: string): Promise<string[]> {
+  const content = await readFile(queueFile, 'utf8');
+  return content.split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith('#')).map((path) => resolve(dirname(queueFile), path));
+}
+
+export async function runQueue(queueFile: string, options: QueueRunOptions = {}): Promise<QueueState> {
+  const queueRoot = join(dirname(queueFile), QUEUE_DIRECTORY);
+  const statePath = join(queueRoot, QUEUE_STATE_FILE);
+  const logPath = join(queueRoot, QUEUE_LOG_FILE);
+  const now = options.now ?? (() => new Date());
+  let state = await loadQueueState(statePath);
+  if (!state) {
+    state = { started: now().toISOString(), hours: options.hours ?? DEFAULT_HOURS, repos: (await readQueueRepos(queueFile)).map((path) => ({ path, status: 'pending' })) };
+    await writeQueueState(statePath, state);
+  }
+  const deadline = new Date(new Date(state.started).getTime() + state.hours * 60 * 60 * 1000);
+  for (const repo of state.repos) {
+    if (repo.status === 'done') continue;
+    if (repo.status === 'pending' && now().getTime() >= deadline.getTime()) break;
+    repo.status = 'running';
+    await writeQueueState(statePath, state);
+    await queueEvent(logPath, now(), 'repo_started', { repo: repo.path });
+    const nightState = await runNight(repo.path, {
+      ...(options.night ?? {}),
+      now,
+      deadline,
+      additionalLogPath: logPath,
+      logDetails: { repo: repo.path },
+      hours: state.hours,
+    });
+    if (nightState.candidates.every((candidate) => candidate.status === 'done')) repo.status = 'done';
+    await writeQueueState(statePath, state);
+    await queueEvent(logPath, now(), 'repo_finished', { repo: repo.path, status: repo.status });
+  }
+  await writeQueueState(statePath, state);
+  return state;
+}
+
+export async function createQueuePullRequests(queueFile: string, options: PullRequestOptions = {}): Promise<PullRequestResult[]> {
+  const state = await readQueueStateForFile(queueFile);
+  const results: PullRequestResult[] = [];
+  for (const repo of state.repos) if (repo.status === 'done') results.push(await createPullRequests(repo.path, options));
+  return results;
+}
+
+export async function readQueueStateForFile(queueFile: string): Promise<QueueState> {
+  const path = join(dirname(queueFile), QUEUE_DIRECTORY, QUEUE_STATE_FILE);
+  const state = await loadQueueState(path);
+  if (!state) throw new Error(`Queue state not found: ${path}`);
+  return state;
+}
+
+async function loadQueueState(path: string): Promise<QueueState | undefined> {
+  try { return JSON.parse(await readFile(path, 'utf8')) as QueueState; } catch { return undefined; }
+}
+
+export async function writeQueueState(path: string, state: QueueState): Promise<void> {
+  const temporary = `${path}.${process.pid}.tmp`;
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(temporary, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
+  await rename(temporary, path);
+}
+
+async function queueEvent(path: string, timestamp: Date, event: string, details: Record<string, unknown>): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+  await appendFile(path, `${JSON.stringify({ timestamp: timestamp.toISOString(), event, ...details })}\n`, 'utf8');
+}
+
+export { QUEUE_DIRECTORY, QUEUE_STATE_FILE, QUEUE_LOG_FILE };
