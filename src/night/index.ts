@@ -26,6 +26,7 @@ export interface NightCandidate {
 export interface NightResult {
   status: 'removable' | 'needed' | 'inconclusive' | 'keep' | 'unusable';
   reason?: string;
+  agentDiff?: string;
   appliedDiff?: string;
   applyMode?: 'exact' | 'recount' | 'loose';
   age: WorkaroundAge;
@@ -117,7 +118,7 @@ async function makeResult(root: string, candidate: NightCandidate, answer: Agent
   try {
     const trial = await test(root, answer.diff, candidate.record.file);
     await logEvent(logPath, now(), 'test_result', { candidateId: candidate.id, status: trial.status });
-    return { status: trial.status, reason: trial.reason, appliedDiff: trial.appliedDiff, applyMode: trial.applyMode, age, testCommand: trial.testCommand, baselineDurationMs: trial.baselineDurationMs, patchedDurationMs: trial.patchedDurationMs, failingOutput: trial.failingOutput };
+    return { status: trial.status, reason: trial.reason, agentDiff: answer.diff, appliedDiff: trial.appliedDiff, applyMode: trial.applyMode, age, testCommand: trial.testCommand, baselineDurationMs: trial.baselineDurationMs, patchedDurationMs: trial.patchedDurationMs, failingOutput: trial.failingOutput };
   } finally {
     clearInterval(heartbeat);
   }

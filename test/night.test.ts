@@ -41,6 +41,22 @@ describe('runNight', () => {
     }
   });
 
+  it('keeps the agent diff when removal testing is inconclusive', async () => {
+    const root = await tempRoot();
+    try {
+      const result = await runNight(root, {
+        find: async () => [records[0]],
+        check: async () => issue,
+        age: async () => ({}),
+        agent: async () => ({ kind: 'diff' as const, diff: patch }),
+        removalTest: async () => ({ status: 'inconclusive' as const, testCommand: 'fake', reason: 'could not test' }),
+      });
+      expect(result.candidates[0].result).toMatchObject({ status: 'inconclusive', agentDiff: patch });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it('writes a complete state atomically', async () => {
     const root = await tempRoot();
     try {
