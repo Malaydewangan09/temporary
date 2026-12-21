@@ -1,0 +1,242 @@
+import { execFile } from 'node:child_process';
+import { access, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { isAbsolute, join } from 'node:path';
+import { promisify } from 'node:util';
+
+const execFileAsync = promisify(execFile);
+const TEST_TIMEOUT_MS = 10 * 60 * 1000;
+const OUTPUT_CAP_BYTES = 200 * 1024;
+const TEST_PROCESS_OUTPUT_CAP_BYTES = 32 * 1024 * 1024;
+
+export type TrialStatus = 'removable' | 'needed' | 'inconclusive';
+
+export interface TrialResult {
+  status: TrialStatus;
+  testCommand: string;
+  baselineDurationMs?: number;
+  patchedDurationMs?: number;
+  reason?: string;
+  failingOutput?: string;
+}
+
+interface Command {
+  executable: string;
+  args: string[];
+  display: string;
+}
+
+export interface RemovalTestOptions {
+  timeoutMs?: number;
+}
+
+interface TestRun {
+  passed: boolean;
+  timedOut: boolean;
+  outputTooLarge: boolean;
+  durationMs: number;
+  output: string;
+}
+
+export async function runRemovalTest(root: string, patch: string, testCommand?: string, options: RemovalTestOptions = {}): Promise<TrialResult> {
+  const command = testCommand ? parseCommand(testCommand) : await discoverTestCommand(root);
+  const display = command?.display ?? testCommand ?? '';
+  if (!command) return { status: 'inconclusive', testCommand: display, reason: 'no test command found' };
+
+  const paths = getPatchPaths(patch);
+  if (paths.some((path) => !isSafePatchPath(path))) {
+    return { status: 'inconclusive', testCommand: command.display, reason: 'patch contains a path outside the project' };
+  }
+
+  let parent: string | undefined;
+  let copy: string | undefined;
+  let worktreeAdded = false;
+  try {
+    await runGit(root, ['rev-parse', '--is-inside-work-tree']);
+    parent = await mkdtemp(join(tmpdir(), 'temporary-trial-'));
+    copy = join(parent, 'copy');
+    await runGit(root, ['worktree', 'add', '--detach', copy, 'HEAD']);
+    worktreeAdded = true;
+
+    if (await exists(join(root, 'node_modules'))) {
+      await symlink(join(root, 'node_modules'), join(copy, 'node_modules'), 'junction');
+    }
+
+    const baseline = await runTest(copy, command, options.timeoutMs ?? TEST_TIMEOUT_MS);
+    if (!baseline.passed) {
+      return {
+        status: 'inconclusive',
+        testCommand: command.display,
+        baselineDurationMs: baseline.durationMs,
+        reason: baseline.outputTooLarge ? 'test output too large' : baseline.timedOut ? 'tests timed out' : 'tests already fail without any change',
+        failingOutput: lastLines(baseline.output),
+      };
+    }
+
+    const patchFile = join(parent, 'proposed.diff');
+    await writeFile(patchFile, patch);
+    try {
+      await runGit(copy, ['apply', '--check', patchFile]);
+      await runGit(copy, ['apply', patchFile]);
+    } catch (error) {
+      return {
+        status: 'inconclusive',
+        testCommand: command.display,
+        baselineDurationMs: baseline.durationMs,
+        reason: gitMessage(error),
+      };
+    }
+
+    const patched = await runTest(copy, command, options.timeoutMs ?? TEST_TIMEOUT_MS);
+    if (patched.timedOut || patched.outputTooLarge) {
+      return {
+        status: 'inconclusive',
+        testCommand: command.display,
+        baselineDurationMs: baseline.durationMs,
+        patchedDurationMs: patched.durationMs,
+        reason: patched.outputTooLarge ? 'test output too large' : 'tests timed out',
+        failingOutput: lastLines(patched.output),
+      };
+    }
+    return {
+      status: patched.passed ? 'removable' : 'needed',
+      testCommand: command.display,
+      baselineDurationMs: baseline.durationMs,
+      patchedDurationMs: patched.durationMs,
+      ...(patched.passed ? {} : { failingOutput: lastLines(patched.output) }),
+    };
+  } catch (error) {
+    return {
+      status: 'inconclusive',
+      testCommand: command.display,
+      reason: gitMessage(error),
+    };
+  } finally {
+    if (worktreeAdded && copy) {
+      try {
+        await runGit(root, ['worktree', 'remove', '--force', copy]);
+      } catch {
+        // Cleanup is best effort; the original result is more useful than a cleanup error.
+      }
+    }
+    if (parent) await rm(parent, { recursive: true, force: true });
+  }
+}
+
+async function discoverTestCommand(root: string): Promise<Command | undefined> {
+  try {
+    const packageJson = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')) as { scripts?: { test?: unknown } };
+    if (typeof packageJson.scripts?.test === 'string') return makeCommand(['npm', 'test'], 'npm test');
+  } catch {
+    // Try the other project markers when package.json is absent or invalid.
+  }
+  for (const [file, command] of [['go.mod', ['go', 'test', './...']], ['pytest.ini', ['pytest']], ['pyproject.toml', ['pytest']], ['setup.cfg', ['pytest']]] as const) {
+    if (await exists(join(root, file))) return makeCommand(command, command.join(' '));
+  }
+  return undefined;
+}
+
+function makeCommand(parts: readonly string[], display: string): Command {
+  return { executable: parts[0], args: parts.slice(1), display };
+}
+
+function parseCommand(value: string): Command | undefined {
+  const parts: string[] = [];
+  let current = '';
+  let quote = '';
+  let escaped = false;
+  for (const character of value.trim()) {
+    if (escaped) {
+      current += character;
+      escaped = false;
+    } else if (character === '\\' && quote !== "'") {
+      escaped = true;
+    } else if (quote) {
+      if (character === quote) quote = '';
+      else current += character;
+    } else if (character === '"' || character === "'") {
+      quote = character;
+    } else if (/\s/.test(character)) {
+      if (current) {
+        parts.push(current);
+        current = '';
+      }
+    } else {
+      current += character;
+    }
+  }
+  if (escaped || quote) return undefined;
+  if (current) parts.push(current);
+  return parts.length ? makeCommand(parts, value.trim()) : undefined;
+}
+
+function getPatchPaths(patch: string): string[] {
+  const paths: string[] = [];
+  for (const line of patch.split(/\r?\n/)) {
+    const match = line.match(/^diff --git (\S+) (\S+)$/);
+    if (match) paths.push(stripPrefix(match[1], 'a/'), stripPrefix(match[2], 'b/'));
+    const marker = line.match(/^(?:---|\+\+\+) (\S+)/);
+    if (marker && marker[1] !== '/dev/null') paths.push(stripPrefix(marker[1], marker[1].startsWith('a/') ? 'a/' : 'b/'));
+  }
+  return paths;
+}
+
+function stripPrefix(value: string, prefix: string): string {
+  return value.startsWith(prefix) ? value.slice(prefix.length) : value;
+}
+
+function isSafePatchPath(value: string): boolean {
+  return value !== '' && !isAbsolute(value) && !/^[A-Za-z]:[\\/]/.test(value) && !value.split(/[\\/]/).includes('..');
+}
+
+async function runGit(cwd: string, args: string[]): Promise<string> {
+  const result = await execFileAsync('git', args, { cwd, encoding: 'utf8', maxBuffer: OUTPUT_CAP_BYTES });
+  return result.stdout;
+}
+
+async function runTest(cwd: string, command: Command, timeoutMs: number): Promise<TestRun> {
+  const started = Date.now();
+  try {
+    const result = await execFileAsync(command.executable, command.args, {
+      cwd,
+      encoding: 'utf8',
+      timeout: timeoutMs,
+      maxBuffer: TEST_PROCESS_OUTPUT_CAP_BYTES,
+    });
+    return { passed: true, timedOut: false, outputTooLarge: false, durationMs: Date.now() - started, output: outputOf(result.stdout, result.stderr) };
+  } catch (error) {
+    const failure = error as { killed?: boolean; signal?: string; stdout?: string; stderr?: string };
+    return {
+      passed: false,
+      timedOut: failure.killed === true || failure.signal === 'SIGTERM',
+      outputTooLarge: (error as { code?: string }).code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER',
+      durationMs: Date.now() - started,
+      output: outputOf(failure.stdout, failure.stderr),
+    };
+  }
+}
+
+function outputOf(stdout: unknown, stderr: unknown): string {
+  const output = `${typeof stdout === 'string' ? stdout : ''}${typeof stderr === 'string' ? stderr : ''}`;
+  return output.slice(-OUTPUT_CAP_BYTES);
+}
+
+function lastLines(output: string): string {
+  return output.split(/\r?\n/).slice(-40).join('\n');
+}
+
+function gitMessage(error: unknown): string {
+  const value = error as { stderr?: string; message?: string };
+  return (typeof value.stderr === 'string' ? value.stderr : value.message ?? 'git command failed').trim();
+}
+
+async function exists(path: string): Promise<boolean> {
+  try {
+    await access(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export { TEST_TIMEOUT_MS };

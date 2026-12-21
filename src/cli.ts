@@ -1,25 +1,30 @@
 #!/usr/bin/env node
 import { findWorkarounds } from './finder/index.js';
 import { createIssueChecker } from './issues/index.js';
+import { readFile } from 'node:fs/promises';
+import { runRemovalTest } from './trial/index.js';
 
 const directory = process.argv[2];
-if (!directory) {
-  console.error('Usage: temporary scan <dir>');
-  process.exitCode = 1;
-} else if (process.argv[1]?.endsWith('cli.js') && process.argv[2] !== 'scan') {
-  console.error('Usage: temporary scan <dir>');
-  process.exitCode = 1;
-} else {
-  const root = process.argv[2] === 'scan' ? process.argv[3] : directory;
-  if (!root) {
-    console.error('Usage: temporary scan <dir>');
+if (process.argv[2] === 'try') {
+  const root = process.argv[3];
+  const patchIndex = process.argv.indexOf('--patch');
+  const testIndex = process.argv.indexOf('--test');
+  if (!root || patchIndex < 0 || !process.argv[patchIndex + 1]) {
+    console.error('Usage: temporary try <dir> --patch <file.diff> [--test "<command>"]');
     process.exitCode = 1;
   } else {
-    const records = await findWorkarounds(root);
-    const checkIssue = createIssueChecker();
-    for (const record of records) {
-      const result = await checkIssue(record);
-      console.log(JSON.stringify({ ...record, ...result }));
-    }
+    const patch = await readFile(process.argv[patchIndex + 1], 'utf8');
+    const result = await runRemovalTest(root, patch, testIndex >= 0 ? process.argv[testIndex + 1] : undefined);
+    console.log(JSON.stringify(result));
   }
+} else if (process.argv[2] === 'scan' && process.argv[3]) {
+  const records = await findWorkarounds(process.argv[3]);
+  const checkIssue = createIssueChecker();
+  for (const record of records) {
+    const result = await checkIssue(record);
+    console.log(JSON.stringify({ ...record, ...result }));
+  }
+} else {
+  console.error('Usage: temporary scan <dir> | temporary try <dir> --patch <file.diff> [--test "<command>"]');
+  process.exitCode = 1;
 }

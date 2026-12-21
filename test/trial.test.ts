@@ -1,0 +1,95 @@
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
+import { describe, expect, it } from 'vitest';
+import { runRemovalTest } from '../src/trial/index.js';
+
+const execFileAsync = promisify(execFile);
+
+async function createRepo(testSource = "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport value from './value.js';\ntest('value', () => assert.equal(1, value));\n") {
+  const root = await mkdtemp(join(tmpdir(), 'temporary-trial-test-'));
+  await writeFile(join(root, 'package.json'), JSON.stringify({ type: 'module', scripts: { test: 'node --test' } }));
+  await writeFile(join(root, 'value.js'), 'export default 1;\n');
+  await writeFile(join(root, 'test.js'), testSource);
+  await execFileAsync('git', ['init', '-q', root]);
+  await execFileAsync('git', ['-C', root, 'config', 'user.email', 'test@example.invalid']);
+  await execFileAsync('git', ['-C', root, 'config', 'user.name', 'Test']);
+  await execFileAsync('git', ['-C', root, 'add', '.']);
+  await execFileAsync('git', ['-C', root, 'commit', '-qm', 'initial']);
+  return root;
+}
+
+async function cleanup(root: string): Promise<void> {
+  await rm(root, { recursive: true, force: true });
+}
+
+const removablePatch = `diff --git a/value.js b/value.js
+index 4f2e7e4..e69de29 100644
+--- a/value.js
++++ b/value.js
+@@ -1 +1 @@
+-export default 1;
++export default 1; // no longer needed
+`;
+const breakingPatch = removablePatch.replace('export default 1; // no longer needed', 'export default 2;');
+
+// The exact index values are irrelevant to git apply, but the context is real.
+describe('runRemovalTest', () => {
+  it('reports removable when the patched tests pass', async () => {
+    const root = await createRepo();
+    try {
+      await expect(runRemovalTest(root, removablePatch)).resolves.toMatchObject({ status: 'removable', testCommand: 'npm test' });
+    } finally {
+      await cleanup(root);
+    }
+  });
+
+  it('keeps large successful test output from turning a removable workaround into a failure', async () => {
+    const root = await createRepo("import test from 'node:test';\nconsole.log('x'.repeat(150 * 1024));\ntest('value', () => {});\n");
+    try {
+      await expect(runRemovalTest(root, removablePatch)).resolves.toMatchObject({ status: 'removable' });
+    } finally {
+      await cleanup(root);
+    }
+  });
+
+  it('reports needed and includes failing output', async () => {
+    const root = await createRepo();
+    try {
+      const result = await runRemovalTest(root, breakingPatch);
+      expect(result.status).toBe('needed');
+      expect(result.failingOutput).toContain('AssertionError');
+    } finally {
+      await cleanup(root);
+    }
+  });
+
+  it('rejects unsafe paths, does not apply an invalid patch, and stops on a failing baseline', async () => {
+    const root = await createRepo();
+    try {
+      await expect(runRemovalTest(root, '--- a/../outside.txt\n+++ b/../outside.txt\n')).resolves.toMatchObject({ status: 'inconclusive' });
+      await expect(runRemovalTest(root, breakingPatch.replace('export default 1;', 'not the context'))).resolves.toMatchObject({ status: 'inconclusive' });
+      await writeFile(join(root, 'test.js'), "import test from 'node:test'; test('fails', () => { throw new Error('baseline'); });\n");
+      await execFileAsync('git', ['-C', root, 'add', 'test.js']);
+      await execFileAsync('git', ['-C', root, 'commit', '-qm', 'failing baseline']);
+      const result = await runRemovalTest(root, removablePatch);
+      expect(result).toMatchObject({ status: 'inconclusive', reason: 'tests already fail without any change' });
+    } finally {
+      await cleanup(root);
+    }
+  });
+
+  it('times out and leaves only the main worktree', async () => {
+    const root = await createRepo("import test from 'node:test'; test('slow', async () => await new Promise(() => {}));\n");
+    try {
+      const result = await runRemovalTest(root, removablePatch, undefined, { timeoutMs: 25 });
+      expect(result).toMatchObject({ status: 'inconclusive', reason: 'tests timed out' });
+      const worktrees = await execFileAsync('git', ['-C', root, 'worktree', 'list', '--porcelain']);
+      expect(worktrees.stdout.trim().split('\n\n')).toHaveLength(1);
+    } finally {
+      await cleanup(root);
+    }
+  });
+});
