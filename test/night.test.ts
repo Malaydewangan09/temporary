@@ -1,0 +1,75 @@
+import { appendFile, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { runNight, writeState, type NightCandidate } from '../src/night/index.js';
+import type { WorkaroundRecord } from '../src/finder/types.js';
+
+const records: WorkaroundRecord[] = [1, 2, 3].map((line) => ({ file: 'source.js', line, comment: '// workaround', owner: 'acme', repo: 'widgets', number: line, kind: 'issue', signal: 'strong' }));
+const issue = { classification: 'fixed' as const, title: 'bug', closed_at: '2025-01-01T00:00:00Z' };
+const patch = 'diff --git a/source.js b/source.js\n';
+
+async function tempRoot(): Promise<string> { return mkdtemp(join(tmpdir(), 'temporary-night-test-')); }
+
+describe('runNight', () => {
+  it('processes candidates in order and resumes completed candidates', async () => {
+    const root = await tempRoot();
+    try {
+      const calls: number[] = [];
+      const options = {
+        find: async () => records,
+        check: async () => issue,
+        age: async () => ({ writtenAt: '2025-01-01T00:00:00.000Z', fixedAt: issue.closed_at, outlivedDays: 1 }),
+        agent: async (_root: string, candidate: { record: WorkaroundRecord }) => { calls.push(candidate.record.number); return { kind: 'diff' as const, diff: patch }; },
+        removalTest: async () => ({ status: 'removable' as const, testCommand: 'fake' }),
+      };
+      const first = await runNight(root, options);
+      expect(calls).toEqual([1, 2, 3]);
+      expect(first.candidates.every((candidate) => candidate.status === 'done')).toBe(true);
+      const log = (await readFile(join(root, '.temporary/night.log.jsonl'), 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
+      expect(log).toHaveLength(11);
+
+      const resumed: NightCandidate[] = first.candidates.map((candidate, index) => index === 0 ? candidate : { ...candidate, status: 'pending', result: undefined });
+      await writeState(join(root, '.temporary/night.json'), { ...first, candidates: resumed });
+      await appendFile(join(root, '.temporary/night.log.jsonl'), '');
+      calls.length = 0;
+      await runNight(root, options);
+      expect(calls).toEqual([2, 3]);
+      expect((await readFile(join(root, '.temporary/night.log.jsonl'), 'utf8')).split('\n').some((line) => line.includes('"event":"resumed"'))).toBe(true);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it('writes a complete state atomically', async () => {
+    const root = await tempRoot();
+    try {
+      const path = join(root, '.temporary/night.json');
+      const state = { started: new Date().toISOString(), hours: 6, candidates: [] };
+      await writeState(path, state);
+      expect(JSON.parse(await readFile(path, 'utf8'))).toEqual(state);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it('stops starting candidates after the hour limit', async () => {
+    const root = await tempRoot();
+    try {
+      let calls = 0;
+      const start = new Date('2025-01-01T00:00:00Z');
+      const now = () => calls++ < 6 ? start : new Date(start.getTime() + 60 * 60 * 1000);
+      const result = await runNight(root, {
+        hours: 1,
+        now,
+        find: async () => records,
+        check: async () => issue,
+        age: async () => ({}),
+        agent: async () => ({ kind: 'keep' as const, reason: 'needed' }),
+      });
+      expect(result.candidates.filter((candidate) => candidate.status === 'done')).toHaveLength(1);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+});

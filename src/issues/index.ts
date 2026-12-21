@@ -4,6 +4,7 @@ export type IssueClassification = 'fixed' | 'not-fixed' | 'closed' | 'open' | 'u
 
 export interface IssueResult {
   classification: IssueClassification;
+  title?: string;
   closed_at?: string | null;
   reason?: string;
 }
@@ -15,6 +16,7 @@ interface GitHubResponse {
   merged_at?: string | null;
   closed_at?: string | null;
   message?: string;
+  title?: string;
 }
 
 export function createIssueChecker(fetcher: typeof fetch = fetch): (record: WorkaroundRecord) => Promise<IssueResult> {
@@ -43,14 +45,14 @@ export async function checkIssue(record: WorkaroundRecord, fetcher: typeof fetch
     if (response.status === 404) return { classification: 'unknown', reason: data.message ?? 'Not found' };
     if (!response.ok) return { classification: 'unknown', reason: data.message ?? `GitHub request failed (${response.status})` };
     if (record.kind === 'pull-request') {
-      if (data.merged === true || data.merged_at) return { classification: 'fixed', closed_at: data.closed_at };
-      if (data.state === 'open') return { classification: 'open' };
-      return { classification: 'not-fixed', closed_at: data.closed_at };
+      if (data.merged === true || data.merged_at) return { classification: 'fixed', ...(data.title ? { title: data.title } : {}), closed_at: data.closed_at };
+      if (data.state === 'open') return { classification: 'open', ...(data.title ? { title: data.title } : {}) };
+      return { classification: 'not-fixed', ...(data.title ? { title: data.title } : {}), closed_at: data.closed_at };
     }
-    if (data.state === 'open') return { classification: 'open' };
-    if (data.state === 'closed' && data.state_reason === 'completed') return { classification: 'fixed', closed_at: data.closed_at };
-    if (data.state === 'closed' && data.state_reason === 'not_planned') return { classification: 'not-fixed', closed_at: data.closed_at };
-    if (data.state === 'closed') return { classification: 'closed', closed_at: data.closed_at };
+    if (data.state === 'open') return { classification: 'open', ...(data.title ? { title: data.title } : {}) };
+    if (data.state === 'closed' && data.state_reason === 'completed') return { classification: 'fixed', ...(data.title ? { title: data.title } : {}), closed_at: data.closed_at };
+    if (data.state === 'closed' && data.state_reason === 'not_planned') return { classification: 'not-fixed', ...(data.title ? { title: data.title } : {}), closed_at: data.closed_at };
+    if (data.state === 'closed') return { classification: 'closed', ...(data.title ? { title: data.title } : {}), closed_at: data.closed_at };
     return { classification: 'unknown', reason: 'Unexpected GitHub issue state' };
   } catch (error) {
     return { classification: 'unknown', reason: error instanceof Error ? error.message : 'GitHub request failed' };

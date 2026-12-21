@@ -1,0 +1,133 @@
+import { appendFile, mkdir, rename, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { findWorkarounds } from '../finder/index.js';
+import type { WorkaroundRecord } from '../finder/types.js';
+import { createIssueChecker, type IssueResult } from '../issues/index.js';
+import { getWorkaroundAge, type WorkaroundAge } from '../age/index.js';
+import { runRemoverAgent, type AgentAnswer, type AgentCandidate, type AgentRunner } from '../agent/index.js';
+import { runRemovalTest, type TrialResult } from '../trial/index.js';
+
+const STATE_DIRECTORY = '.temporary';
+const STATE_FILE = 'night.json';
+const LOG_FILE = 'night.log.jsonl';
+const DEFAULT_HOURS = 6;
+const HEARTBEAT_MS = 5 * 60 * 1000;
+
+type CandidateStatus = 'pending' | 'done';
+export interface NightCandidate {
+  id: string;
+  record: WorkaroundRecord;
+  issue: IssueResult;
+  status: CandidateStatus;
+  result?: NightResult;
+}
+
+export interface NightResult {
+  status: 'removable' | 'needed' | 'inconclusive' | 'keep' | 'unusable';
+  reason?: string;
+  diff?: string;
+  age: WorkaroundAge;
+}
+
+export interface NightState {
+  started: string;
+  hours: number;
+  candidates: NightCandidate[];
+}
+
+export interface NightRunOptions {
+  hours?: number;
+  now?: () => Date;
+  find?: typeof findWorkarounds;
+  check?: (record: WorkaroundRecord) => Promise<IssueResult>;
+  age?: typeof getWorkaroundAge;
+  agent?: AgentRunner;
+  removalTest?: (root: string, diff: string) => Promise<TrialResult>;
+}
+
+export async function runNight(root: string, options: NightRunOptions = {}): Promise<NightState> {
+  const now = options.now ?? (() => new Date());
+  const statePath = join(root, STATE_DIRECTORY, STATE_FILE);
+  const logPath = join(root, STATE_DIRECTORY, LOG_FILE);
+  const state = await loadState(statePath);
+  if (state) await logEvent(logPath, now(), 'resumed');
+  const active = state ?? await createState(root, options, now, statePath, logPath);
+  if (!state) await logEvent(logPath, now(), 'started', { hours: active.hours });
+
+  for (const candidate of active.candidates) {
+    if (candidate.status === 'done') continue;
+    if (elapsedHours(active.started, now()) >= active.hours) break;
+    await logEvent(logPath, now(), 'candidate_started', { candidateId: candidate.id });
+    const age = await (options.age ?? getWorkaroundAge)(root, candidate.record, candidate.issue.closed_at, now());
+    const agent = options.agent ?? runRemoverAgent;
+    const agentStarted = Date.now();
+    const answer = await agent(root, { record: candidate.record, issue: candidate.issue });
+    await logEvent(logPath, now(), 'agent_answered', { candidateId: candidate.id, kind: answer.kind, durationMs: Date.now() - agentStarted });
+    candidate.result = await makeResult(root, candidate, answer, age, options, logPath, now);
+    candidate.status = 'done';
+    await writeState(statePath, active);
+  }
+  await logEvent(logPath, now(), 'finished', { completed: active.candidates.filter((candidate) => candidate.status === 'done').length });
+  return active;
+}
+
+async function createState(root: string, options: NightRunOptions, now: () => Date, statePath: string, logPath: string): Promise<NightState> {
+  const records = await (options.find ?? findWorkarounds)(root);
+  const check = options.check ?? createIssueChecker();
+  const fixed: NightCandidate[] = [];
+  for (const record of records) {
+    const issue = await check(record);
+    if (issue.classification !== 'fixed') continue;
+    fixed.push({ id: candidateId(record), record, issue, status: 'pending' });
+  }
+  const state: NightState = { started: now().toISOString(), hours: options.hours ?? DEFAULT_HOURS, candidates: fixed };
+  await writeState(statePath, state);
+  await mkdir(join(root, STATE_DIRECTORY), { recursive: true });
+  return state;
+}
+
+async function makeResult(root: string, candidate: NightCandidate, answer: AgentAnswer, age: WorkaroundAge, options: NightRunOptions, logPath: string, now: () => Date): Promise<NightResult> {
+  if (answer.kind === 'keep') return { status: 'keep', reason: answer.reason, age };
+  if (answer.kind === 'unusable') return { status: 'unusable', reason: answer.reason, age };
+  const test = options.removalTest ?? (async (directory: string, diff: string) => runRemovalTest(directory, diff));
+  const heartbeat = setInterval(() => { void logEvent(logPath, now(), 'heartbeat', { candidateId: candidate.id }); }, HEARTBEAT_MS);
+  try {
+    const trial = await test(root, answer.diff);
+    await logEvent(logPath, now(), 'test_result', { candidateId: candidate.id, status: trial.status });
+    return { status: trial.status, reason: trial.reason, diff: answer.diff, age };
+  } finally {
+    clearInterval(heartbeat);
+  }
+}
+
+async function loadState(path: string): Promise<NightState | undefined> {
+  try {
+    const { readFile } = await import('node:fs/promises');
+    return JSON.parse(await readFile(path, 'utf8')) as NightState;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function writeState(path: string, state: NightState): Promise<void> {
+  const temporary = `${path}.${process.pid}.tmp`;
+  await mkdir(join(path, '..'), { recursive: true });
+  await writeFile(temporary, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
+  await rename(temporary, path);
+}
+
+async function logEvent(path: string, timestamp: Date, event: string, details: Record<string, unknown> = {}): Promise<void> {
+  await mkdir(join(path, '..'), { recursive: true });
+  await appendFile(path, `${JSON.stringify({ timestamp: timestamp.toISOString(), event, ...details })}\n`, 'utf8');
+}
+
+function candidateId(record: WorkaroundRecord): string {
+  return `${record.file}:${record.line}:${record.owner}/${record.repo}/${record.kind}/${record.number}`;
+}
+
+function elapsedHours(started: string, now: Date): number {
+  const start = new Date(started).getTime();
+  return Number.isNaN(start) ? 0 : Math.max(0, now.getTime() - start) / (60 * 60 * 1000);
+}
+
+export { DEFAULT_HOURS, HEARTBEAT_MS };

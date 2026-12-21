@@ -10,6 +10,10 @@
 npx temporary scan <directory>
 ```
 
+## The night run
+
+Run the unattended crew with `npx temporary night <dir> [--hours 6]`. It saves its state in `<dir>/.temporary/night.json` and its event log in `<dir>/.temporary/night.log.jsonl`. If the process is killed, the next run resumes completed work instead of rescanning. Each candidate is handled by an Omega agent and checked with the removal test.
+
 ## Removal test
 
 The removal test applies a proposed patch in a throwaway Git worktree and compares the project tests before and after it. Run it with:

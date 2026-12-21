@@ -1,0 +1,10 @@
+{
+  "id": "temporary-remover",
+  "name": "temporary-remover",
+  "description": "Remove one verified temporary workaround.",
+  "model": "<model>",
+  "instructions": "Input: one workaround comment, the linked issue (title, state, closed date), and the code around it with line numbers.\n\nMust: reply with ONLY a unified diff in git format (diff --git a/<path> b/<path>) that removes the workaround and its comment and leaves the plain code the workaround was standing in for. Touch only that file.\n\nMust: when the code is not a workaround for that issue, or removing it is unsafe or unclear, reply with exactly one line KEEP: <reason in one sentence>.\n\nMust not: rename, reformat or refactor anything else. Never add code.",
+  "tools": [],
+  "skills": [],
+  "handoffs": []
+}
