@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import type { WorkaroundRecord } from '../finder/types.js';
@@ -9,6 +10,7 @@ const execFileAsync = promisify(execFile);
 export const AGENT_TIMEOUT_MS = 5 * 60 * 1000;
 const DEFAULT_MODEL = 'gpt-5.6-terra';
 const CONTEXT_LINES = 40;
+export const REMOVER_SPEC_PATH = fileURLToPath(new URL('../../agents/remover/omega.agent.json', import.meta.url));
 
 export interface AgentCandidate {
   record: WorkaroundRecord;
@@ -22,17 +24,31 @@ export type AgentAnswer =
 
 export type AgentRunner = (root: string, candidate: AgentCandidate) => Promise<AgentAnswer>;
 
+export async function ensureRemoverAgentReady(): Promise<void> {
+  try {
+    await access(REMOVER_SPEC_PATH);
+  } catch {
+    throw new Error('Remover agent unavailable: spec file is missing.');
+  }
+  try {
+    await execFileAsync('omega', ['--version'], { encoding: 'utf8', timeout: 10_000 });
+  } catch {
+    throw new Error('Remover agent unavailable: omega --version failed.');
+  }
+}
+
 export async function runRemoverAgent(root: string, candidate: AgentCandidate): Promise<AgentAnswer> {
   const input = await buildAgentInput(root, candidate);
-  const spec = join(root, 'agents/remover/omega.agent.json');
   try {
     const result = await execFileAsync('omega', [
-      'run', '--spec', spec, '--backend', 'openai', '--model', process.env.TEMPORARY_MODEL ?? DEFAULT_MODEL, '--input', input,
+      'run', '--spec', REMOVER_SPEC_PATH, '--backend', 'openai', '--model', process.env.TEMPORARY_MODEL ?? DEFAULT_MODEL, '--input', input,
     ], { cwd: root, encoding: 'utf8', timeout: AGENT_TIMEOUT_MS, maxBuffer: 1024 * 1024 });
     return parseAgentAnswer(result.stdout);
   } catch (error) {
-    const value = error as { killed?: boolean; signal?: string; message?: string };
-    return { kind: 'unusable', reason: value.killed || value.signal === 'SIGTERM' ? 'agent timed out' : value.message ?? 'agent failed' };
+    const value = error as { stderr?: string; message?: string };
+    const sanitize = (reason: string): string => reason.replace(input, '').trim();
+    const stderr = typeof value.stderr === 'string' ? sanitize(value.stderr.split(/\r?\n/, 1)[0]) : '';
+    return { kind: 'unusable', reason: (stderr || sanitize(value.message ?? '') || 'agent failed').slice(0, 200) };
   }
 }
 

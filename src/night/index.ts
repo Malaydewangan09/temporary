@@ -4,7 +4,7 @@ import { findWorkarounds } from '../finder/index.js';
 import type { WorkaroundRecord } from '../finder/types.js';
 import { createIssueChecker, type IssueResult } from '../issues/index.js';
 import { getWorkaroundAge, type WorkaroundAge } from '../age/index.js';
-import { runRemoverAgent, type AgentAnswer, type AgentCandidate, type AgentRunner } from '../agent/index.js';
+import { ensureRemoverAgentReady, runRemoverAgent, type AgentAnswer, type AgentCandidate, type AgentRunner } from '../agent/index.js';
 import { runRemovalTest, type TrialResult } from '../trial/index.js';
 
 const STATE_DIRECTORY = '.temporary';
@@ -66,6 +66,7 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
   if (state) await logEvent(logPath, now(), 'resumed');
   const active = state ?? await createState(root, options, now, statePath, logPath);
   if (!state) await logEvent(logPath, now(), 'started', { hours: active.hours });
+  if (!options.agent && active.candidates.some((candidate) => candidate.status !== 'done')) await ensureRemoverAgentReady();
 
   for (const candidate of active.candidates) {
     if (candidate.status === 'done') continue;
@@ -75,7 +76,12 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
     const agent = options.agent ?? runRemoverAgent;
     const agentStarted = Date.now();
     const answer = await agent(root, { record: candidate.record, issue: candidate.issue });
-    await logEvent(logPath, now(), 'agent_answered', { candidateId: candidate.id, kind: answer.kind, durationMs: Date.now() - agentStarted });
+    await logEvent(logPath, now(), 'agent_answered', {
+      candidateId: candidate.id,
+      kind: answer.kind,
+      durationMs: Date.now() - agentStarted,
+      ...(answer.kind === 'unusable' ? { reason: answer.reason } : {}),
+    });
     candidate.result = await makeResult(root, candidate, answer, age, options, logPath, now);
     candidate.status = 'done';
     await writeState(statePath, active);

@@ -18,6 +18,11 @@ export async function createPullRequests(root: string, options: PullRequestOptio
   const run = options.run ?? ((command, args, cwd) => execFileAsync(command, args, { cwd, encoding: 'utf8' }).then((result) => ({ stdout: result.stdout, stderr: result.stderr })));
   const remote = (await run('git', ['remote', 'get-url', DEFAULT_REMOTE], root)).stdout.trim();
   const fork = parseRepository(remote);
+  const owner = fork.split('/')[0];
+  const signedInUser = (await run('gh', ['api', 'user', '--jq', '.login'], root)).stdout.trim();
+  if (signedInUser.toLowerCase() !== owner.toLowerCase()) {
+    throw new Error(`origin is ${fork}, not your fork. Fork it and point origin at the fork first.`);
+  }
   const defaultBranch = await getDefaultBranch(run, root);
   const created: string[] = [];
   const skipped: string[] = [];

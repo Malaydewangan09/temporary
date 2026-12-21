@@ -6,6 +6,10 @@
   "bin": {
     "temporary": "dist/cli.js"
   },
+  "files": [
+    "dist",
+    "agents"
+  ],
   "scripts": {
     "build": "tsc",
     "test": "vitest run",
