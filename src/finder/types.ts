@@ -6,4 +6,5 @@ export interface WorkaroundRecord {
   repo: string;
   number: number;
   kind: 'issue' | 'pull-request';
+  signal: 'strong' | 'weak';
 }

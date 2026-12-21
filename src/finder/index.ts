@@ -1,12 +1,15 @@
+import { execFile } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
 import { join, relative } from 'node:path';
+import { promisify } from 'node:util';
 import * as ts from 'typescript';
 import type { WorkaroundRecord } from './types.js';
 
 const SOURCE_EXTENSIONS = new Set(['.js', '.jsx', '.ts', '.tsx', '.mjs', '.cjs', '.go', '.py']);
-const SKIPPED_DIRECTORIES = new Set(['node_modules', 'vendor', 'dist', 'build', '.git']);
+const SKIPPED_DIRECTORIES = new Set(['node_modules', 'vendor', 'dist', 'build', '.git', 'test', 'tests', '__tests__', 'fixtures', 'examples']);
 const LINK_PATTERN = /https?:\/\/github\.com\/([^/\s]+)\/([^/\s]+)\/(issues|pull)\/(\d+)/gi;
-const REMOVAL_PATTERN = /remove\s+(?:this\s+)?(?:once|when)|can\s+be\s+removed\s+(?:once|when)|temporary\s+workaround|workaround\s+for|TODO\s*:\s*remove/i;
+const STRONG_SIGNAL_PATTERN = /remove|once|until|workaround|hack|temporary|bug\s+in|upstream|opt-out/i;
+const execFileAsync = promisify(execFile);
 interface CommentMatch {
   text: string;
   index: number;
@@ -14,27 +17,33 @@ interface CommentMatch {
 
 export async function findWorkarounds(root: string): Promise<WorkaroundRecord[]> {
   const records: WorkaroundRecord[] = [];
-  await visit(root, root, records);
-  return records.sort((left, right) => left.file.localeCompare(right.file) || left.line - right.line || left.number - right.number);
+  const scannedRepository = await getScannedRepository(root);
+  await visit(root, root, records, scannedRepository);
+  return records.sort((left, right) => (left.signal === right.signal ? 0 : left.signal === 'strong' ? -1 : 1) || left.file.localeCompare(right.file) || left.line - right.line || left.number - right.number);
 }
 
-async function visit(directory: string, root: string, records: WorkaroundRecord[]): Promise<void> {
+async function visit(directory: string, root: string, records: WorkaroundRecord[], scannedRepository?: string): Promise<void> {
   const entries = await readdir(directory, { withFileTypes: true });
   for (const entry of entries) {
     if (entry.isDirectory()) {
-      if (!SKIPPED_DIRECTORIES.has(entry.name)) await visit(join(directory, entry.name), root, records);
+      if (!SKIPPED_DIRECTORIES.has(entry.name)) await visit(join(directory, entry.name), root, records, scannedRepository);
       continue;
     }
     const extension = entry.name.slice(entry.name.lastIndexOf('.')).toLowerCase();
     if (!SOURCE_EXTENSIONS.has(extension) || entry.name.endsWith('.min' + extension)) continue;
     const path = join(directory, entry.name);
     const content = await readFile(path, 'utf8');
-    const comments = extension === '.py' ? extractPythonComments(content) : extractTypeScriptComments(content, extension);
+    const comments = extension === '.py' ? extractPythonComments(content) : groupLineComments(extractTypeScriptComments(content, extension), content);
     for (const commentMatch of comments) {
       const comment = commentMatch.text;
       if (extension !== '.py' && !comment.startsWith('//') && !comment.startsWith('/*')) continue;
-      if (!REMOVAL_PATTERN.test(comment)) continue;
+      const signal = STRONG_SIGNAL_PATTERN.test(comment) ? 'strong' : 'weak';
+      const linkedIssues = new Set<string>();
       for (const link of comment.matchAll(LINK_PATTERN)) {
+        const issueKey = `${link[1].toLowerCase()}/${link[2].toLowerCase()}/${link[3].toLowerCase()}/${link[4]}`;
+        if (linkedIssues.has(issueKey)) continue;
+        linkedIssues.add(issueKey);
+        if (scannedRepository && `${link[1].toLowerCase()}/${link[2].toLowerCase()}` === scannedRepository) continue;
         records.push({
           file: relative(root, path),
           line: content.slice(0, commentMatch.index).split('\n').length,
@@ -43,6 +52,7 @@ async function visit(directory: string, root: string, records: WorkaroundRecord[
           repo: link[2],
           number: Number(link[4]),
           kind: link[3].toLowerCase() === 'issues' ? 'issue' : 'pull-request',
+          signal,
         });
       }
     }
@@ -61,6 +71,22 @@ function extractTypeScriptComments(content: string, extension: string): CommentM
     token = scanner.scan();
   }
   return comments;
+}
+
+function groupLineComments(comments: CommentMatch[], content: string): CommentMatch[] {
+  const grouped: CommentMatch[] = [];
+  for (const comment of comments) {
+    const previous = grouped[grouped.length - 1];
+    if (previous?.text.startsWith('//') && comment.text.startsWith('//')) {
+      const between = content.slice(previous.index + previous.text.length, comment.index);
+      if (/^[ \t]*\r?\n[ \t]*$/.test(between)) {
+        previous.text += between + comment.text;
+        continue;
+      }
+    }
+    grouped.push({ ...comment });
+  }
+  return grouped;
 }
 
 function extractPythonComments(content: string): CommentMatch[] {
@@ -104,6 +130,17 @@ function consumePythonCommentLine(content: string, start: number): number {
   let index = start;
   while (index < content.length && content[index] !== '\r' && content[index] !== '\n') index++;
   return index;
+}
+
+async function getScannedRepository(root: string): Promise<string | undefined> {
+  try {
+    const result = await execFileAsync('git', ['remote', 'get-url', 'origin'], { cwd: root, encoding: 'utf8' });
+    const remote = result.stdout.trim().replace(/\.git$/, '');
+    const match = remote.match(/github\.com[/:]([^/]+)\/([^/]+)$/i);
+    return match ? `${match[1].toLowerCase()}/${match[2].toLowerCase()}` : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export type { WorkaroundRecord } from './types.js';

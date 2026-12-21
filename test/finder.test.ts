@@ -4,7 +4,7 @@ import { findWorkarounds } from '../src/finder/index.js';
 const fixture = new URL('./fixtures/finder', import.meta.url).pathname;
 
 describe('findWorkarounds', () => {
-  it('finds linked removal comments and skips excluded files', async () => {
+  it('finds linked comments, signals wording, skips own issues, and skips excluded files', async () => {
     await expect(findWorkarounds(fixture)).resolves.toEqual([
       {
         file: 'python.py',
@@ -14,6 +14,17 @@ describe('findWorkarounds', () => {
         repo: 'widgets',
         number: 43,
         kind: 'issue',
+        signal: 'strong',
+      },
+      {
+        file: 'recall.js',
+        line: 1,
+        comment: '// Keep TypeScript 6 until typescript-eslint supports TypeScript 7.\n// https://github.com/typescript-eslint/typescript-eslint/issues/10940',
+        owner: 'typescript-eslint',
+        repo: 'typescript-eslint',
+        number: 10940,
+        kind: 'issue',
+        signal: 'strong',
       },
       {
         file: 'source.js',
@@ -23,6 +34,7 @@ describe('findWorkarounds', () => {
         repo: 'widgets',
         number: 42,
         kind: 'issue',
+        signal: 'strong',
       },
       {
         file: 'source.js',
@@ -32,6 +44,7 @@ describe('findWorkarounds', () => {
         repo: 'widgets',
         number: 51,
         kind: 'pull-request',
+        signal: 'strong',
       },
       {
         file: 'source.js',
@@ -41,6 +54,27 @@ describe('findWorkarounds', () => {
         repo: 'widgets',
         number: 7,
         kind: 'pull-request',
+        signal: 'strong',
+      },
+      {
+        file: 'source.js',
+        line: 7,
+        comment: '// See https://github.com/acme/widgets/issues/99 and https://github.com/acme/widgets/pull/8, but no removal wording.\n// TODO: remove this workaround, but there is no link.',
+        owner: 'acme',
+        repo: 'widgets',
+        number: 8,
+        kind: 'pull-request',
+        signal: 'strong',
+      },
+      {
+        file: 'source.js',
+        line: 7,
+        comment: '// See https://github.com/acme/widgets/issues/99 and https://github.com/acme/widgets/pull/8, but no removal wording.\n// TODO: remove this workaround, but there is no link.',
+        owner: 'acme',
+        repo: 'widgets',
+        number: 99,
+        kind: 'issue',
+        signal: 'strong',
       },
       {
         file: 'z-component.tsx',
@@ -50,6 +84,17 @@ describe('findWorkarounds', () => {
         repo: 'widgets',
         number: 52,
         kind: 'issue',
+        signal: 'strong',
+      },
+      {
+        file: 'recall.js',
+        line: 6,
+        comment: '// https://github.com/acme/widgets/issues/100',
+        owner: 'acme',
+        repo: 'widgets',
+        number: 100,
+        kind: 'issue',
+        signal: 'weak',
       },
     ]);
   });
