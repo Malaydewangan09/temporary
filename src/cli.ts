@@ -8,7 +8,8 @@ import { createQueuePullRequests, runQueue } from './night/queue.js';
 import { createPullRequests } from './prs/index.js';
 import { gatePullRequests } from './gate/index.js';
 import { writeMorningLetter, writeQueueMorningLetter } from './letter/index.js';
-import { resolve } from 'node:path';
+import type { NightState } from './night/index.js';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 const directory = process.argv[2];
 if (process.argv[2] === 'try') {
@@ -22,7 +23,14 @@ if (process.argv[2] === 'try') {
   } else {
     const patch = await readFile(process.argv[patchIndex + 1], 'utf8');
     const result = await runRemovalTest(root, patch, testIndex >= 0 ? process.argv[testIndex + 1] : undefined, { setupCommand: setupIndex >= 0 ? process.argv[setupIndex + 1] : undefined });
-    console.log(JSON.stringify(result));
+    console.log(JSON.stringify({
+      status: result.status,
+      reason: result.reason,
+      testCommand: result.testCommand,
+      baselineDurationMs: result.baselineDurationMs,
+      patchedDurationMs: result.patchedDurationMs,
+      applyMode: result.applyMode,
+    }));
   }
 } else if (process.argv[2] === 'night' && process.argv[3] === '--queue') {
   const queueFile = resolve(process.argv[4] ?? '');
@@ -44,23 +52,34 @@ if (process.argv[2] === 'try') {
     console.error('Usage: temporary night <dir> [--hours 6] [--test "<command>"] [--setup "<command>"]');
     process.exitCode = 1;
   } else {
-    console.log(JSON.stringify(await runNight(root, { hours, testCommand, setupCommand })));
+    console.log(JSON.stringify(summarizeNightState(await runNight(root, { hours, testCommand, setupCommand }))));
   }
 } else if (process.argv[2] === 'prs' && process.argv[3] === '--queue') {
-  console.log(JSON.stringify(await createQueuePullRequests(resolve(process.argv[4] ?? ''))));
+  const results = await createQueuePullRequests(resolve(process.argv[4] ?? ''));
+  console.log(JSON.stringify(results.map(({ created, skipped }) => ({ created, skipped }))));
 } else if (process.argv[2] === 'prs' && process.argv[3]) {
-  console.log(JSON.stringify(await createPullRequests(resolve(process.argv[3]))));
+  const { created, skipped } = await createPullRequests(resolve(process.argv[3]));
+  console.log(JSON.stringify({ created, skipped }));
 } else if (process.argv[2] === 'gate' && process.argv[3]) {
   const keyIndex = process.argv.indexOf('--sonar-key');
   const key = keyIndex >= 0 ? process.argv[keyIndex + 1] : undefined;
   if (!key) { console.error('Usage: temporary gate <dir> --sonar-key <key>'); process.exitCode = 1; }
   else {
-    const root = process.argv[3];
-    const statePath = `${root}/.temporary/night.json`;
-    const state = JSON.parse(await readFile(statePath, 'utf8'));
-    await gatePullRequests(state, key);
-    await writeState(statePath, state);
-    console.log(JSON.stringify(state));
+    const root = resolve(process.argv[3]);
+    const stateDirectory = resolve(root, '.temporary');
+    const statePath = join(stateDirectory, 'night.json');
+    const stateRelativePath = relative(stateDirectory, resolve(statePath));
+    if (stateRelativePath.startsWith(`..${sep}`) || stateRelativePath === '..' || isAbsolute(stateRelativePath)) {
+      console.error('Refusing to read a state file outside <dir>/.temporary.');
+      process.exitCode = 1;
+    } else {
+      const state = JSON.parse(await readFile(statePath, 'utf8')) as NightState;
+      await gatePullRequests(state, key);
+      await writeState(statePath, state);
+      for (const candidate of state.candidates) {
+        if (candidate.pr?.url) console.log(`${candidate.id} | ${candidate.pr.url} | gate: ${candidate.pr.gate?.status ?? 'pending'}`);
+      }
+    }
   }
 } else if (process.argv[2] === 'letter' && process.argv[3] === '--queue') {
   const result = await writeQueueMorningLetter(resolve(process.argv[4] ?? ''));
@@ -78,4 +97,13 @@ if (process.argv[2] === 'try') {
 } else {
   console.error('Usage: temporary scan <dir> | temporary night <dir> [--hours 6] [--test "<command>"] [--setup "<command>"] | temporary night --queue <file> [--hours 6] | temporary prs <dir> | temporary prs --queue <file> | temporary gate <dir> --sonar-key <key> | temporary letter <dir> | temporary letter --queue <file> | temporary try <dir> --patch <file.diff> [--test "<command>"] [--setup "<command>"]');
   process.exitCode = 1;
+}
+
+function summarizeNightState(state: NightState): Array<{ id: string; status: string; prUrl?: string; gateStatus?: string }> {
+  return state.candidates.map((candidate) => ({
+    id: candidate.id,
+    status: candidate.result?.status ?? candidate.status,
+    ...(candidate.pr?.url ? { prUrl: candidate.pr.url } : {}),
+    ...(candidate.pr?.gate?.status ? { gateStatus: candidate.pr.gate.status } : {}),
+  }));
 }
