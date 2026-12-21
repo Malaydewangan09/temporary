@@ -20,6 +20,7 @@ export interface NightCandidate {
   issue: IssueResult;
   status: CandidateStatus;
   result?: NightResult;
+  pr?: PullRequestState;
 }
 
 export interface NightResult {
@@ -27,10 +28,22 @@ export interface NightResult {
   reason?: string;
   diff?: string;
   age: WorkaroundAge;
+  testCommand?: string;
+  baselineDurationMs?: number;
+  patchedDurationMs?: number;
+  failingOutput?: string;
+}
+
+export interface PullRequestState {
+  branch: string;
+  url?: string;
+  number?: number;
+  gate?: { status: 'passed' | 'failed' | 'pending'; reason?: string };
 }
 
 export interface NightState {
   started: string;
+  finished?: string;
   hours: number;
   candidates: NightCandidate[];
 }
@@ -67,6 +80,9 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
     candidate.status = 'done';
     await writeState(statePath, active);
   }
+  const finished = now().toISOString();
+  active.finished = finished;
+  await writeState(statePath, active);
   await logEvent(logPath, now(), 'finished', { completed: active.candidates.filter((candidate) => candidate.status === 'done').length });
   return active;
 }
@@ -94,7 +110,7 @@ async function makeResult(root: string, candidate: NightCandidate, answer: Agent
   try {
     const trial = await test(root, answer.diff);
     await logEvent(logPath, now(), 'test_result', { candidateId: candidate.id, status: trial.status });
-    return { status: trial.status, reason: trial.reason, diff: answer.diff, age };
+    return { status: trial.status, reason: trial.reason, diff: answer.diff, age, testCommand: trial.testCommand, baselineDurationMs: trial.baselineDurationMs, patchedDurationMs: trial.patchedDurationMs, failingOutput: trial.failingOutput };
   } finally {
     clearInterval(heartbeat);
   }

@@ -3,7 +3,10 @@ import { findWorkarounds } from './finder/index.js';
 import { createIssueChecker } from './issues/index.js';
 import { readFile } from 'node:fs/promises';
 import { runRemovalTest } from './trial/index.js';
-import { runNight } from './night/index.js';
+import { runNight, writeState } from './night/index.js';
+import { createPullRequests } from './prs/index.js';
+import { gatePullRequests } from './gate/index.js';
+import { writeMorningLetter } from './letter/index.js';
 
 const directory = process.argv[2];
 if (process.argv[2] === 'try') {
@@ -28,6 +31,23 @@ if (process.argv[2] === 'try') {
   } else {
     console.log(JSON.stringify(await runNight(root, { hours })));
   }
+} else if (process.argv[2] === 'prs' && process.argv[3]) {
+  console.log(JSON.stringify(await createPullRequests(process.argv[3])));
+} else if (process.argv[2] === 'gate' && process.argv[3]) {
+  const keyIndex = process.argv.indexOf('--sonar-key');
+  const key = keyIndex >= 0 ? process.argv[keyIndex + 1] : undefined;
+  if (!key) { console.error('Usage: temporary gate <dir> --sonar-key <key>'); process.exitCode = 1; }
+  else {
+    const root = process.argv[3];
+    const statePath = `${root}/.temporary/night.json`;
+    const state = JSON.parse(await readFile(statePath, 'utf8'));
+    await gatePullRequests(state, key);
+    await writeState(statePath, state);
+    console.log(JSON.stringify(state));
+  }
+} else if (process.argv[2] === 'letter' && process.argv[3]) {
+  const result = await writeMorningLetter(process.argv[3]);
+  console.log(result.markdown);
 } else if (process.argv[2] === 'scan' && process.argv[3]) {
   const records = await findWorkarounds(process.argv[3]);
   const checkIssue = createIssueChecker();
@@ -36,6 +56,6 @@ if (process.argv[2] === 'try') {
     console.log(JSON.stringify({ ...record, ...result }));
   }
 } else {
-  console.error('Usage: temporary scan <dir> | temporary night <dir> [--hours 6] | temporary try <dir> --patch <file.diff> [--test "<command>"]');
+  console.error('Usage: temporary scan <dir> | temporary night <dir> [--hours 6] | temporary prs <dir> | temporary gate <dir> --sonar-key <key> | temporary letter <dir> | temporary try <dir> --patch <file.diff> [--test "<command>"]');
   process.exitCode = 1;
 }
