@@ -27,6 +27,8 @@ type Command = TestCommand;
 export interface RemovalTestOptions {
   timeoutMs?: number;
   expectedPath?: string;
+  setupCommand?: string;
+  onSetupFinished?: (phase: 'baseline' | 'patched', durationMs: number) => void | Promise<void>;
 }
 
 export interface TestCommand {
@@ -49,6 +51,8 @@ export async function runRemovalTest(root: string, patch: string, testCommand?: 
   const command = testCommand ? parseCommand(testCommand) : await discoverTestCommand(root);
   const display = command?.display ?? testCommand ?? '';
   if (!command) return { status: 'inconclusive', testCommand: display, reason: 'no test command found' };
+  const setup = options.setupCommand ? parseCommand(options.setupCommand) : undefined;
+  if (options.setupCommand && !setup) return { status: 'inconclusive', testCommand: command.display, reason: 'invalid setup command' };
 
   const paths = getPatchPaths(patch);
   if (paths.some((path) => !isSafePatchPath(path))) {
@@ -70,7 +74,20 @@ export async function runRemovalTest(root: string, patch: string, testCommand?: 
       return { status: 'inconclusive', testCommand: command.display, reason: 'node_modules link is broken' };
     }
 
-    const baseline = await runTest(copy, command, options.timeoutMs ?? TEST_TIMEOUT_MS);
+    const timeoutMs = options.timeoutMs ?? TEST_TIMEOUT_MS;
+    if (setup) {
+      const setupResult = await runSetup(copy, setup, timeoutMs, 'baseline', options.onSetupFinished);
+      if (!setupResult.passed) {
+        return {
+          status: 'inconclusive',
+          testCommand: command.display,
+          reason: setupFailureReason(setupResult),
+          failingOutput: lastLines(setupResult.output),
+        };
+      }
+    }
+
+    const baseline = await runTest(copy, command, timeoutMs);
     if (!baseline.passed) {
       return {
         status: 'inconclusive',
@@ -133,7 +150,22 @@ export async function runRemovalTest(root: string, patch: string, testCommand?: 
       };
     }
 
-    const patched = await runTest(copy, command, options.timeoutMs ?? TEST_TIMEOUT_MS);
+    if (setup) {
+      const setupResult = await runSetup(copy, setup, timeoutMs, 'patched', options.onSetupFinished);
+      if (!setupResult.passed) {
+        return {
+          status: 'needed',
+          testCommand: command.display,
+          baselineDurationMs: baseline.durationMs,
+          reason: setupFailureReason(setupResult),
+          applyMode,
+          appliedDiff,
+          failingOutput: lastLines(setupResult.output),
+        };
+      }
+    }
+
+    const patched = await runTest(copy, command, timeoutMs);
     if (patched.timedOut || patched.outputTooLarge) {
       return {
         status: 'inconclusive',
@@ -244,6 +276,12 @@ async function runGit(cwd: string, args: string[]): Promise<string> {
   return result.stdout;
 }
 
+async function runSetup(cwd: string, command: Command, timeoutMs: number, phase: 'baseline' | 'patched', onFinished?: RemovalTestOptions['onSetupFinished']): Promise<TestRun> {
+  const result = await runTest(cwd, command, timeoutMs);
+  await onFinished?.(phase, result.durationMs);
+  return result;
+}
+
 async function runTest(cwd: string, command: Command, timeoutMs: number): Promise<TestRun> {
   const started = Date.now();
   try {
@@ -265,6 +303,11 @@ async function runTest(cwd: string, command: Command, timeoutMs: number): Promis
       exitCode: typeof failure.code === 'number' ? failure.code : undefined,
     };
   }
+}
+
+function setupFailureReason(setup: TestRun): string {
+  if (setup.timedOut) return 'setup failed: timed out';
+  return `setup failed: ${setup.output.trim().split(/\\r?\\n/)[0] || 'command failed'}`;
 }
 
 function baselineFailureReason(baseline: TestRun): string {

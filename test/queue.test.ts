@@ -12,6 +12,7 @@ const issue = { classification: 'fixed' as const, title: 'bug', closed_at: '2025
 it('parses queue paths, commands, and test durations', () => {
   expect(parseQueueLine('repos/a | npm test -- --runInBand | 12', '/queue')).toEqual({ path: '/queue/repos/a', testCommand: 'npm test -- --runInBand', timeoutMs: 12 * 60 * 1000 });
   expect(parseQueueLine('repos/b', '/queue')).toEqual({ path: '/queue/repos/b' });
+  expect(parseQueueLine('repos/c | npm test | | npm run build', '/queue')).toEqual({ path: '/queue/repos/c', testCommand: 'npm test', setupCommand: 'npm run build' });
 });
 
 async function tempRoot(): Promise<string> { return mkdtemp(join(tmpdir(), 'temporary-queue-test-')); }

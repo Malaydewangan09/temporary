@@ -101,6 +101,33 @@ describe('runRemovalTest', () => {
     }
   });
 
+  it('runs setup so tests can use generated files', async () => {
+    const root = await createRepo("import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport value from './generated.js';\ntest('generated value', () => assert.equal(1, value));\n");
+    try {
+      await writeFile(join(root, 'setup.js'), "import { writeFileSync } from 'node:fs'; writeFileSync('generated.js', 'export default 1;\\n');\n");
+      await execFileAsync('git', ['-C', root, 'add', 'setup.js']);
+      await execFileAsync('git', ['-C', root, 'commit', '-qm', 'add setup']);
+      const withoutSetup = await runRemovalTest(root, removablePatch);
+      expect(withoutSetup.status).toBe('inconclusive');
+      await expect(runRemovalTest(root, removablePatch, undefined, { setupCommand: 'node setup.js' })).resolves.toMatchObject({ status: 'removable' });
+    } finally {
+      await cleanup(root);
+    }
+  });
+
+  it('reports needed when setup fails after applying the patch', async () => {
+    const root = await createRepo("import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport value from './generated.js';\ntest('generated value', () => assert.equal(1, value));\n");
+    try {
+      await writeFile(join(root, 'setup.js'), "import { writeFileSync } from 'node:fs'; writeFileSync('generated.js', 'export default 1;\\n');\n");
+      await execFileAsync('git', ['-C', root, 'add', 'setup.js']);
+      await execFileAsync('git', ['-C', root, 'commit', '-qm', 'add setup']);
+      const patch = `diff --git a/setup.js b/setup.js\n--- a/setup.js\n+++ b/setup.js\n@@ -1 +1 @@\n-import { writeFileSync } from 'node:fs'; writeFileSync('generated.js', 'export default 1;\\n');\n+process.exit(1);\n`;
+      await expect(runRemovalTest(root, patch, undefined, { setupCommand: 'node setup.js', expectedPath: 'setup.js' })).resolves.toMatchObject({ status: 'needed', reason: 'setup failed: command failed' });
+    } finally {
+      await cleanup(root);
+    }
+  });
+
   it('reports needed and includes failing output', async () => {
     const root = await createRepo();
     try {

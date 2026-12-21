@@ -15,12 +15,13 @@ if (process.argv[2] === 'try') {
   const root = process.argv[3] ? resolve(process.argv[3]) : undefined;
   const patchIndex = process.argv.indexOf('--patch');
   const testIndex = process.argv.indexOf('--test');
+  const setupIndex = process.argv.indexOf('--setup');
   if (!root || patchIndex < 0 || !process.argv[patchIndex + 1]) {
-    console.error('Usage: temporary try <dir> --patch <file.diff> [--test "<command>"]');
+    console.error('Usage: temporary try <dir> --patch <file.diff> [--test "<command>"] [--setup "<command>"]');
     process.exitCode = 1;
   } else {
     const patch = await readFile(process.argv[patchIndex + 1], 'utf8');
-    const result = await runRemovalTest(root, patch, testIndex >= 0 ? process.argv[testIndex + 1] : undefined);
+    const result = await runRemovalTest(root, patch, testIndex >= 0 ? process.argv[testIndex + 1] : undefined, { setupCommand: setupIndex >= 0 ? process.argv[setupIndex + 1] : undefined });
     console.log(JSON.stringify(result));
   }
 } else if (process.argv[2] === 'night' && process.argv[3] === '--queue') {
@@ -36,12 +37,14 @@ if (process.argv[2] === 'try') {
   const hoursIndex = process.argv.indexOf('--hours');
   const hours = hoursIndex >= 0 ? Number(process.argv[hoursIndex + 1]) : undefined;
   const testIndex = process.argv.indexOf('--test');
+  const setupIndex = process.argv.indexOf('--setup');
   const testCommand = testIndex >= 0 ? process.argv[testIndex + 1] : undefined;
+  const setupCommand = setupIndex >= 0 ? process.argv[setupIndex + 1] : undefined;
   if (hoursIndex >= 0 && (!Number.isFinite(hours) || (hours ?? 0) <= 0)) {
-    console.error('Usage: temporary night <dir> [--hours 6] [--test "<command>"]');
+    console.error('Usage: temporary night <dir> [--hours 6] [--test "<command>"] [--setup "<command>"]');
     process.exitCode = 1;
   } else {
-    console.log(JSON.stringify(await runNight(root, { hours, testCommand })));
+    console.log(JSON.stringify(await runNight(root, { hours, testCommand, setupCommand })));
   }
 } else if (process.argv[2] === 'prs' && process.argv[3] === '--queue') {
   console.log(JSON.stringify(await createQueuePullRequests(resolve(process.argv[4] ?? ''))));
@@ -73,6 +76,6 @@ if (process.argv[2] === 'try') {
     console.log(JSON.stringify({ ...record, ...result }));
   }
 } else {
-  console.error('Usage: temporary scan <dir> | temporary night <dir> [--hours 6] [--test "<command>"] | temporary night --queue <file> [--hours 6] | temporary prs <dir> | temporary prs --queue <file> | temporary gate <dir> --sonar-key <key> | temporary letter <dir> | temporary letter --queue <file> | temporary try <dir> --patch <file.diff> [--test "<command>"]');
+  console.error('Usage: temporary scan <dir> | temporary night <dir> [--hours 6] [--test "<command>"] [--setup "<command>"] | temporary night --queue <file> [--hours 6] | temporary prs <dir> | temporary prs --queue <file> | temporary gate <dir> --sonar-key <key> | temporary letter <dir> | temporary letter --queue <file> | temporary try <dir> --patch <file.diff> [--test "<command>"] [--setup "<command>"]');
   process.exitCode = 1;
 }

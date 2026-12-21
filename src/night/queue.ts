@@ -10,8 +10,8 @@ const QUEUE_LOG_FILE = 'night.log.jsonl';
 const DEFAULT_HOURS = 6;
 
 export type QueueRepoStatus = 'pending' | 'running' | 'done';
-export interface QueueRepo { path: string; status: QueueRepoStatus; testCommand?: string; timeoutMs?: number; }
-export interface QueueEntry { path: string; testCommand?: string; timeoutMs?: number; }
+export interface QueueRepo { path: string; status: QueueRepoStatus; testCommand?: string; setupCommand?: string; timeoutMs?: number; }
+export interface QueueEntry { path: string; testCommand?: string; setupCommand?: string; timeoutMs?: number; }
 export interface QueueState { started: string; hours: number; repos: QueueRepo[]; }
 export interface QueueRunOptions {
   hours?: number;
@@ -29,12 +29,14 @@ export async function readQueueEntries(queueFile: string): Promise<QueueEntry[]>
 }
 
 export function parseQueueLine(line: string, queueDirectory = process.cwd()): QueueEntry {
-  const [pathPart, commandPart, minutesPart] = line.split('|').map((part) => part.trim());
+  const [pathPart, commandPart, minutesPart, setupPart] = line.split('|').map((part) => part.trim());
   const command = commandPart ? parseCommand(commandPart) : undefined;
+  const setup = setupPart ? parseCommand(setupPart) : undefined;
   const minutes = minutesPart ? Number(minutesPart) : undefined;
   return {
     path: resolve(queueDirectory, pathPart),
     ...(commandPart ? { testCommand: command?.display ?? commandPart } : {}),
+    ...(setupPart ? { setupCommand: setup?.display ?? setupPart } : {}),
     ...(minutes !== undefined && Number.isFinite(minutes) && minutes > 0 ? { timeoutMs: minutes * 60 * 1000 } : {}),
   };
 }
@@ -64,6 +66,7 @@ export async function runQueue(queueFile: string, options: QueueRunOptions = {})
       logDetails: { repo: repo.path },
       hours: state.hours,
       testCommand: repo.testCommand,
+      setupCommand: repo.setupCommand,
       testTimeoutMs: repo.timeoutMs,
     });
     if (nightState.candidates.every((candidate) => candidate.status === 'done')) repo.status = 'done';
