@@ -121,8 +121,20 @@ async function makeResult(root: string, candidate: NightCandidate, answer: Agent
   const heartbeat = setInterval(() => { void logEvent(logPath, now(), 'heartbeat', { candidateId: candidate.id }, options); }, HEARTBEAT_MS);
   try {
     const trial = await test(root, answer.diff, candidate.record.file);
-    await logEvent(logPath, now(), 'test_result', { candidateId: candidate.id, status: trial.status }, options);
-    return { status: trial.status, reason: trial.reason, agentDiff: answer.diff, appliedDiff: trial.appliedDiff, applyMode: trial.applyMode, age, testCommand: trial.testCommand, baselineDurationMs: trial.baselineDurationMs, patchedDurationMs: trial.patchedDurationMs, failingOutput: trial.failingOutput };
+    const commentOnly = trial.status === 'removable' && isCommentOnlyRemoval(trial.appliedDiff);
+    await logEvent(logPath, now(), 'test_result', { candidateId: candidate.id, status: commentOnly ? 'keep' : trial.status }, options);
+    return {
+      status: commentOnly ? 'keep' : trial.status,
+      reason: commentOnly ? 'only a reference comment, nothing to remove' : trial.reason,
+      agentDiff: answer.diff,
+      appliedDiff: trial.appliedDiff,
+      applyMode: trial.applyMode,
+      age,
+      testCommand: trial.testCommand,
+      baselineDurationMs: trial.baselineDurationMs,
+      patchedDurationMs: trial.patchedDurationMs,
+      failingOutput: trial.failingOutput,
+    };
   } finally {
     clearInterval(heartbeat);
   }
@@ -161,6 +173,13 @@ function candidateId(record: WorkaroundRecord): string {
 function elapsedHours(started: string, now: Date): number {
   const start = new Date(started).getTime();
   return Number.isNaN(start) ? 0 : Math.max(0, now.getTime() - start) / (60 * 60 * 1000);
+}
+
+function isCommentOnlyRemoval(diff?: string): boolean {
+  if (!diff) return false;
+  const removed = diff.split(/\r?\n/).filter((line) => line.startsWith('-') && !line.startsWith('---')).map((line) => line.slice(1).trim());
+  const added = diff.split(/\r?\n/).filter((line) => line.startsWith('+') && !line.startsWith('+++')).map((line) => line.slice(1).trim());
+  return removed.length > 0 && added.length === 0 && removed.every((line) => line === '' || /^(?:\/\/|#|\/\*|\*|\*\/|<!--)/.test(line));
 }
 
 export { DEFAULT_HOURS, HEARTBEAT_MS };

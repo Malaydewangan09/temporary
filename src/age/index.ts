@@ -9,11 +9,21 @@ export interface WorkaroundAge {
   writtenAt?: string;
   fixedAt?: string;
   outlivedDays?: number;
+  ageNote?: string;
 }
 
 export async function getWorkaroundAge(root: string, record: WorkaroundRecord, closedAt?: string | null, now = new Date()): Promise<WorkaroundAge> {
   const age: WorkaroundAge = {};
+  let shallow = false;
   try {
+    const repositoryState = await execFileAsync('git', ['rev-parse', '--is-shallow-repository'], { cwd: root, encoding: 'utf8' });
+    shallow = repositoryState.stdout.trim() === 'true';
+  } catch {
+    // If repository state cannot be checked, preserve the existing blame fallback.
+  }
+  if (shallow) {
+    age.ageNote = 'shallow clone, run git fetch --unshallow for dates';
+  } else try {
     const result = await execFileAsync('git', ['blame', '--porcelain', '-L', `${record.line},${record.line}`, '--', record.file], { cwd: root, encoding: 'utf8' });
     const match = result.stdout.match(/^author-time (\d+)$/m);
     if (match) age.writtenAt = new Date(Number(match[1]) * 1000).toISOString();

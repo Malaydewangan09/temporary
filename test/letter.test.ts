@@ -18,5 +18,14 @@ describe('morning letter', () => {
     expect(letter).toContain('FAIL line');
   });
 
+  it('prints each age note once at the end', () => {
+    const state = {
+      started: '2025-01-01T00:00:00Z', hours: 6,
+      candidates: [1, 2].map((number) => ({ id: String(number), status: 'done' as const, record: { owner: 'a', repo: 'r', number, comment: '// workaround', file: 'a', line: 1, kind: 'issue' as const, signal: 'strong' as const }, issue: { classification: 'fixed' as const }, result: { status: 'keep' as const, age: { ageNote: 'shallow clone, run git fetch --unshallow for dates' }, reason: 'needed' } })),
+    };
+    const letter = renderMarkdown(state);
+    expect(letter.match(/Age note: shallow clone, run git fetch --unshallow for dates\./g)).toHaveLength(1);
+  });
+
   it('calculates calendar months', () => { expect(outlived('2020-01-01', '2023-03-01')).toBe('3 years 2 months'); });
 });

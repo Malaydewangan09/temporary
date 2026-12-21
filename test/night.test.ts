@@ -57,6 +57,26 @@ describe('runNight', () => {
     }
   });
 
+  it('keeps a removable result when the applied diff only removes comments', async () => {
+    const root = await tempRoot();
+    try {
+      const result = await runNight(root, {
+        find: async () => [records[0]],
+        check: async () => issue,
+        age: async () => ({}),
+        agent: async () => ({ kind: 'diff' as const, diff: patch }),
+        removalTest: async () => ({
+          status: 'removable' as const,
+          testCommand: 'fake',
+          appliedDiff: 'diff --git a/source.js b/source.js\n--- a/source.js\n+++ b/source.js\n@@ -1 +0 @@\n-// Similar to babel\n',
+        }),
+      });
+      expect(result.candidates[0].result).toMatchObject({ status: 'keep', reason: 'only a reference comment, nothing to remove' });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it('writes a complete state atomically', async () => {
     const root = await tempRoot();
     try {

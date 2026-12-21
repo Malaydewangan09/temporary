@@ -52,6 +52,8 @@ function renderQueueMarkdown(queue: QueueState, groups: { path: string; state: N
     }
     lines.push('');
   }
+  const ageNotes = [...new Set(allCandidates.map((candidate) => candidate.result?.age.ageNote).filter((note): note is string => Boolean(note)))];
+  if (ageNotes.length) lines.push('', ...ageNotes.map((note) => `Age note: ${note}.`));
   lines.push(`Queue hours: ${queue.hours}.`, '', 'Nothing is merged automatically. A person decides.', '');
   return lines.join('\n');
 }
@@ -75,6 +77,8 @@ function renderMarkdown(state: NightState, facts: RunFacts = {}): string {
   }
   const started = facts.started ?? state.started;
   const finished = facts.finished ?? state.finished ?? new Date().toISOString();
+  const ageNotes = [...new Set(candidates.map((candidate) => candidate.result?.age.ageNote).filter((note): note is string => Boolean(note)))];
+  if (ageNotes.length) lines.push('', ...ageNotes.map((note) => `Age note: ${note}.`));
   lines.push('', `Run facts: started ${started}; finished ${finished}; hours ${elapsedHours(started, finished)}; candidates ${candidates.length}.`, '', 'Nothing is merged automatically. A person decides.', 'Merge one with:', '```sh', 'gh pr merge <url> --squash', '```', '');
   return lines.join('\n');
 }
