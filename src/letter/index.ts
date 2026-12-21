@@ -29,7 +29,7 @@ function renderMarkdown(state: NightState, facts: RunFacts = {}): string {
     const result = candidate.result!;
     lines.push(`## ${candidate.record.owner}/${candidate.record.repo}#${candidate.record.number}`);
     lines.push(`${monthYear(result.age.writtenAt)}. The bug was fixed ${monthYear(result.age.fixedAt)}. It stayed ${outlived(result.age.writtenAt, result.age.fixedAt)} after it stopped being needed. Tests pass without it. PR #${candidate.pr?.number ?? '?'}; SonarQube gate ${candidate.pr?.gate?.status ?? 'pending'}.`);
-    lines.push(`Diff: ${diffSummary(result.diff, candidate.record.comment)}`);
+    lines.push(`Diff: ${diffSummary(result.appliedDiff, candidate.record.comment)}`);
     if (candidate.pr?.url) lines.push(candidate.pr.url);
     lines.push('');
   }

@@ -26,7 +26,8 @@ export interface NightCandidate {
 export interface NightResult {
   status: 'removable' | 'needed' | 'inconclusive' | 'keep' | 'unusable';
   reason?: string;
-  diff?: string;
+  appliedDiff?: string;
+  applyMode?: 'exact' | 'recount' | 'loose';
   age: WorkaroundAge;
   testCommand?: string;
   baselineDurationMs?: number;
@@ -55,7 +56,7 @@ export interface NightRunOptions {
   check?: (record: WorkaroundRecord) => Promise<IssueResult>;
   age?: typeof getWorkaroundAge;
   agent?: AgentRunner;
-  removalTest?: (root: string, diff: string) => Promise<TrialResult>;
+  removalTest?: (root: string, diff: string, expectedPath: string) => Promise<TrialResult>;
 }
 
 export async function runNight(root: string, options: NightRunOptions = {}): Promise<NightState> {
@@ -111,12 +112,12 @@ async function createState(root: string, options: NightRunOptions, now: () => Da
 async function makeResult(root: string, candidate: NightCandidate, answer: AgentAnswer, age: WorkaroundAge, options: NightRunOptions, logPath: string, now: () => Date): Promise<NightResult> {
   if (answer.kind === 'keep') return { status: 'keep', reason: answer.reason, age };
   if (answer.kind === 'unusable') return { status: 'unusable', reason: answer.reason, age };
-  const test = options.removalTest ?? (async (directory: string, diff: string) => runRemovalTest(directory, diff));
+  const test = options.removalTest ?? (async (directory: string, diff: string, expectedPath: string) => runRemovalTest(directory, diff, undefined, { expectedPath }));
   const heartbeat = setInterval(() => { void logEvent(logPath, now(), 'heartbeat', { candidateId: candidate.id }); }, HEARTBEAT_MS);
   try {
-    const trial = await test(root, answer.diff);
+    const trial = await test(root, answer.diff, candidate.record.file);
     await logEvent(logPath, now(), 'test_result', { candidateId: candidate.id, status: trial.status });
-    return { status: trial.status, reason: trial.reason, diff: answer.diff, age, testCommand: trial.testCommand, baselineDurationMs: trial.baselineDurationMs, patchedDurationMs: trial.patchedDurationMs, failingOutput: trial.failingOutput };
+    return { status: trial.status, reason: trial.reason, appliedDiff: trial.appliedDiff, applyMode: trial.applyMode, age, testCommand: trial.testCommand, baselineDurationMs: trial.baselineDurationMs, patchedDurationMs: trial.patchedDurationMs, failingOutput: trial.failingOutput };
   } finally {
     clearInterval(heartbeat);
   }

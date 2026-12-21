@@ -18,6 +18,8 @@ export interface TrialResult {
   patchedDurationMs?: number;
   reason?: string;
   failingOutput?: string;
+  applyMode?: 'exact' | 'recount' | 'loose';
+  appliedDiff?: string;
 }
 
 interface Command {
@@ -28,6 +30,7 @@ interface Command {
 
 export interface RemovalTestOptions {
   timeoutMs?: number;
+  expectedPath?: string;
 }
 
 interface TestRun {
@@ -80,15 +83,53 @@ export async function runRemovalTest(root: string, patch: string, testCommand?: 
 
     const patchFile = join(parent, 'proposed.diff');
     await writeFile(patchFile, patch);
-    try {
-      await runGit(copy, ['apply', '--check', patchFile]);
-      await runGit(copy, ['apply', patchFile]);
-    } catch (error) {
+    const applySteps = [
+      { mode: 'exact' as const, args: [] },
+      { mode: 'recount' as const, args: ['--recount', '--ignore-whitespace'] },
+      { mode: 'loose' as const, args: ['--recount', '--ignore-whitespace', '-C1'] },
+    ];
+    let applyMode: TrialResult['applyMode'];
+    let applyError: unknown;
+    for (const step of applySteps) {
+      try {
+        await runGit(copy, ['apply', '--check', ...step.args, patchFile]);
+        await runGit(copy, ['apply', ...step.args, patchFile]);
+        applyMode = step.mode;
+        break;
+      } catch (error) {
+        applyError = error;
+      }
+    }
+    if (!applyMode) {
       return {
         status: 'inconclusive',
         testCommand: command.display,
         baselineDurationMs: baseline.durationMs,
-        reason: gitMessage(error),
+        reason: gitMessage(applyError),
+      };
+    }
+
+    const appliedDiff = await runGit(copy, ['diff', '--no-ext-diff']);
+    const appliedPaths = [...new Set(getPatchPaths(appliedDiff))];
+    const expectedPath = options.expectedPath ? stripPrefix(options.expectedPath, options.expectedPath.startsWith('a/') ? 'a/' : 'b/') : undefined;
+    if (!appliedDiff.trim()) {
+      return {
+        status: 'inconclusive',
+        testCommand: command.display,
+        baselineDurationMs: baseline.durationMs,
+        reason: 'applied patch is empty',
+        applyMode,
+        appliedDiff,
+      };
+    }
+    if (expectedPath && (appliedPaths.length !== 1 || appliedPaths[0] !== expectedPath)) {
+      return {
+        status: 'inconclusive',
+        testCommand: command.display,
+        baselineDurationMs: baseline.durationMs,
+        reason: 'applied patch changes a file other than the candidate file',
+        applyMode,
+        appliedDiff,
       };
     }
 
@@ -100,6 +141,8 @@ export async function runRemovalTest(root: string, patch: string, testCommand?: 
         baselineDurationMs: baseline.durationMs,
         patchedDurationMs: patched.durationMs,
         reason: patched.outputTooLarge ? 'test output too large' : 'tests timed out',
+        applyMode,
+        appliedDiff,
         failingOutput: lastLines(patched.output),
       };
     }
@@ -108,6 +151,8 @@ export async function runRemovalTest(root: string, patch: string, testCommand?: 
       testCommand: command.display,
       baselineDurationMs: baseline.durationMs,
       patchedDurationMs: patched.durationMs,
+      applyMode,
+      appliedDiff,
       ...(patched.passed ? {} : { failingOutput: lastLines(patched.output) }),
     };
   } catch (error) {

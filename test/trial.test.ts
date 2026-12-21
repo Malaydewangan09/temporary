@@ -114,6 +114,30 @@ describe('runRemovalTest', () => {
     }
   });
 
+  it('recounts incorrect hunk line counts and returns the applied diff', async () => {
+    const root = await createRepo();
+    try {
+      const patch = removablePatch.replace('@@ -1 +1 @@', '@@ -1,2 +1,2 @@');
+      const result = await runRemovalTest(root, patch, undefined, { expectedPath: 'value.js' });
+      expect(result).toMatchObject({ status: 'removable', applyMode: 'recount' });
+      expect(result.appliedDiff).toContain('+export default 1; // no longer needed');
+    } finally {
+      await cleanup(root);
+    }
+  });
+
+  it('rejects an applied diff that changes another file', async () => {
+    const root = await createRepo();
+    try {
+      await writeFile(join(root, 'test.js'), "import test from 'node:test'; // changed\nimport assert from 'node:assert/strict';\nimport value from './value.js';\ntest('value', () => assert.equal(1, value));\n");
+      const secondFilePatch = (await execFileAsync('git', ['-C', root, 'diff', '--', 'test.js'])).stdout;
+      const result = await runRemovalTest(root, `${removablePatch}${secondFilePatch}`, undefined, { expectedPath: 'value.js' });
+      expect(result).toMatchObject({ status: 'inconclusive', reason: 'applied patch changes a file other than the candidate file' });
+    } finally {
+      await cleanup(root);
+    }
+  });
+
   it('times out and leaves only the main worktree', async () => {
     const root = await createRepo("import test from 'node:test'; test('slow', async () => await new Promise(() => {}));\n");
     try {

@@ -56,7 +56,7 @@ async function createOne(root: string, candidate: NightCandidate, branch: string
   const patchPath = join(temporary, 'removal.diff');
   try {
     await run('git', ['checkout', '-B', branch, `origin/${base}`], root);
-    await writeFile(patchPath, candidate.result?.diff ?? '', 'utf8');
+    await writeFile(patchPath, candidate.result?.appliedDiff ?? '', 'utf8');
     await run('git', ['apply', patchPath], root);
     await run('git', ['add', '--all'], root);
     await run('git', ['commit', '-m', `chore: remove workaround for ${candidate.record.owner}/${candidate.record.repo}#${candidate.record.number}, fixed ${formatDate(candidate.issue.closed_at)}`], root);
