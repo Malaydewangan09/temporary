@@ -1,0 +1,171 @@
+{
+  "started": "2026-12-22T13:20:37.217Z",
+  "hours": 7,
+  "candidates": [
+    {
+      "id": "IPython/core/payloadpage.py:9:ipython/ipykernel/issue/1304",
+      "record": {
+        "file": "IPython/core/payloadpage.py",
+        "line": 9,
+        "comment": "# see https://github.com/ipython/ipykernel/issues/1304\n# this should be moved to ipykernel and removed in the long run.",
+        "owner": "ipython",
+        "repo": "ipykernel",
+        "number": 1304,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Move IPython.core.payloadpage to this package ?",
+        "closed_at": "2025-02-13T11:32:41Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/IPython/core/payloadpage.py b/IPython/core/payloadpage.py\n--- a/IPython/core/payloadpage.py\n+++ b/IPython/core/payloadpage.py\n@@ -9,2 +9,0 @@\n-# see https://github.com/ipython/ipykernel/issues/1304\n-# this should be moved to ipykernel and removed in the long run.\n",
+        "appliedDiff": "diff --git a/IPython/core/payloadpage.py b/IPython/core/payloadpage.py\nindex 9ba4157ce..8e951c523 100644\n--- a/IPython/core/payloadpage.py\n+++ b/IPython/core/payloadpage.py\n@@ -6,8 +6,6 @@\n import warnings\n from IPython.core.getipython import get_ipython\n \n-# see https://github.com/ipython/ipykernel/issues/1304\n-# this should be moved to ipykernel and removed in the long run.\n \n \n def page(strng, start=0, screen_lines=0, pager_cmd=None):\n",
+        "applyMode": "zero-context",
+        "age": {
+          "writtenAt": "2024-12-11T12:17:40.000Z",
+          "fixedAt": "2025-02-13T11:32:41.000Z",
+          "outlivedDays": 677
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/ipython/bin/python -m pytest -q -p no:cacheprovider IPython tests",
+        "baselineDurationMs": 50190,
+        "patchedDurationMs": 49110
+      }
+    },
+    {
+      "id": "IPython/utils/coloransi.py:1:ipython/ipyparallel/pull-request/924",
+      "record": {
+        "file": "IPython/utils/coloransi.py",
+        "line": 1,
+        "comment": "# Deprecated/should be removed, but we break older version of ipyparallel\n# https://github.com/ipython/ipyparallel/pull/924",
+        "owner": "ipython",
+        "repo": "ipyparallel",
+        "number": 924,
+        "kind": "pull-request",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Remove reliance on IPython's coloransi",
+        "closed_at": "2025-02-11T07:33:48Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/IPython/utils/coloransi.py b/IPython/utils/coloransi.py\n--- a/IPython/utils/coloransi.py\n+++ b/IPython/utils/coloransi.py\n@@ -1,2 +1,0 @@\n-# Deprecated/should be removed, but we break older version of ipyparallel\n-# https://github.com/ipython/ipyparallel/pull/924\n",
+        "appliedDiff": "diff --git a/IPython/utils/coloransi.py b/IPython/utils/coloransi.py\nindex 4d50d65d3..e4a52cb2d 100644\n--- a/IPython/utils/coloransi.py\n+++ b/IPython/utils/coloransi.py\n@@ -1,5 +1,3 @@\n-# Deprecated/should be removed, but we break older version of ipyparallel\n-# https://github.com/ipython/ipyparallel/pull/924\n \n \n # minimal subset of TermColors, removed from IPython\n",
+        "applyMode": "zero-context",
+        "age": {
+          "writtenAt": "2025-03-03T08:00:46.000Z",
+          "fixedAt": "2025-02-11T07:33:48.000Z",
+          "outlivedDays": 679
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/ipython/bin/python -m pytest -q -p no:cacheprovider IPython tests",
+        "baselineDurationMs": 59360,
+        "patchedDurationMs": 60191
+      }
+    },
+    {
+      "id": "IPython/core/debugger.py:172:python/cpython/pull-request/106676",
+      "record": {
+        "file": "IPython/core/debugger.py",
+        "line": 172,
+        "comment": "# this has been implemented in Pdb in Python 3.13 (https://github.com/python/cpython/pull/106676\n# on lower python versions, we backported the feature.",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 106676,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "gh-106670: Allow Pdb to move between chained exceptions",
+        "closed_at": "2023-08-28T18:31:03Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "removing CHAIN_EXCEPTIONS may break code because its usage is unclear.",
+        "age": {
+          "writtenAt": "2023-08-29T09:56:03.000Z",
+          "fixedAt": "2023-08-28T18:31:03.000Z",
+          "outlivedDays": 1211
+        }
+      }
+    },
+    {
+      "id": "IPython/terminal/shortcuts/filters.py:117:python/mypy/issue/3603",
+      "record": {
+        "file": "IPython/terminal/shortcuts/filters.py",
+        "line": 117,
+        "comment": "# mypy can't infer if(callable): https://github.com/python/mypy/issues/3603",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 3603,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Multiple Inheritance Makes Mypy think an if branch is unreachable.",
+        "closed_at": "2020-01-30T00:56:14Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/IPython/terminal/shortcuts/filters.py b/IPython/terminal/shortcuts/filters.py\n--- a/IPython/terminal/shortcuts/filters.py\n+++ b/IPython/terminal/shortcuts/filters.py\n@@ -112,8 +112,7 @@\n     if callable(pattern):\n \n         def _preceding_text():\n             app = get_app()\n             before_cursor = app.current_buffer.document.current_line_before_cursor\n-            # mypy can't infer if(callable): https://github.com/python/mypy/issues/3603\n             return bool(pattern(before_cursor))  # type: ignore[operator]\n",
+        "appliedDiff": "diff --git a/IPython/terminal/shortcuts/filters.py b/IPython/terminal/shortcuts/filters.py\nindex 4c52d5480..237c2e0cb 100644\n--- a/IPython/terminal/shortcuts/filters.py\n+++ b/IPython/terminal/shortcuts/filters.py\n@@ -114,7 +114,6 @@ def preceding_text(pattern: str | Callable) -> Condition:\n         def _preceding_text():\n             app = get_app()\n             before_cursor = app.current_buffer.document.current_line_before_cursor\n-            # mypy can't infer if(callable): https://github.com/python/mypy/issues/3603\n             return bool(pattern(before_cursor))  # type: ignore[operator]\n \n     else:\n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2023-02-05T18:26:34.000Z",
+          "fixedAt": "2020-01-30T00:56:14.000Z",
+          "outlivedDays": 2518
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/ipython/bin/python -m pytest -q -p no:cacheprovider IPython tests",
+        "baselineDurationMs": 51406,
+        "patchedDurationMs": 49928
+      }
+    },
+    {
+      "id": "IPython/utils/text.py:512:python/typeshed/pull-request/11377",
+      "record": {
+        "file": "IPython/utils/text.py",
+        "line": 512,
+        "comment": "# do any conversion on the resulting object\n                # type issue in typeshed, fined in https://github.com/python/typeshed/pull/11377",
+        "owner": "python",
+        "repo": "typeshed",
+        "number": 11377,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Update type of Formatter.convert_field (missing `|None`)",
+        "closed_at": "2024-02-07T19:24:21Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/IPython/utils/text.py b/IPython/utils/text.py\n--- a/IPython/utils/text.py\n+++ b/IPython/utils/text.py\n@@ -512,3 +512,0 @@\n-                # do any conversion on the resulting object\n-                # type issue in typeshed, fined in https://github.com/python/typeshed/pull/11377\n-                obj = self.convert_field(obj, conversion)\n",
+        "appliedDiff": "diff --git a/IPython/utils/text.py b/IPython/utils/text.py\nindex 9d0dfe423..37bd74e71 100644\n--- a/IPython/utils/text.py\n+++ b/IPython/utils/text.py\n@@ -509,9 +509,6 @@ def vformat(\n                 # to be formatted\n                 obj = eval(field_name, dict(kwargs))\n \n-                # do any conversion on the resulting object\n-                # type issue in typeshed, fined in https://github.com/python/typeshed/pull/11377\n-                obj = self.convert_field(obj, conversion)\n \n                 # format the object and append to the result\n                 result.append(self.format_field(obj, ''))\n",
+        "applyMode": "zero-context",
+        "age": {
+          "writtenAt": "2011-08-21T04:37:38.000Z",
+          "fixedAt": "2024-02-07T19:24:21.000Z",
+          "outlivedDays": 1048
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/ipython/bin/python -m pytest -q -p no:cacheprovider IPython tests",
+        "baselineDurationMs": 52879,
+        "patchedDurationMs": 53782,
+        "failingOutput": "tests/test_text.py:101: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nf = <DollarFormatter>\n\n    def eval_formatter_check(f):\n        ns = dict(n=12, pi=math.pi, stuff=\"hello there\", os=os, u=\"café\", b=\"café\")\n        s = f.format(\"{n} {n//4} {stuff.split()[0]}\", **ns)\n        assert s == \"12 3 hello\"\n        s = f.format(\" \".join([\"{n//%i}\" % i for i in range(1, 8)]), **ns)\n        assert s == \"12 6 4 3 2 2 1\"\n        s = f.format(\"{list(n//i for i in range(1,8))}\", **ns)\n        assert s == \"[12, 6, 4, 3, 2, 2, 1]\"\n        s = f.format(\"{stuff!s}\", **ns)\n        assert s == ns[\"stuff\"]\n        s = f.format(\"{stuff!r}\", **ns)\n>       assert s == repr(ns[\"stuff\"])\nE       assert 'hello there' == \"'hello there'\"\nE         \nE         - 'hello there'\nE         ? -           -\nE         + hello there\n\ntests/test_text.py:48: AssertionError\n============================= slowest 10 durations =============================\n3.45s call     tests/test_debugger.py::test_decorator_skip_disabled\n3.36s call     tests/test_debugger.py::test_ignore_module_all_commands\n3.08s call     tests/test_debugger.py::test_decorator_skip\n2.03s call     tests/test_magic.py::test_script_raise_on_interrupt\n2.02s call     tests/test_magic.py::test_script_do_not_raise_on_interrupt\n2.01s call     tests/test_magic.py::test_timeit_raise_on_interrupt\n2.01s call     tests/test_magic.py::test_time_raise_on_interrupt\n1.65s call     tests/test_debugger.py::test_xmode_skip\n1.46s call     tests/test_embed.py::test_nest_embed\n1.19s call     tests/test_debug_magic.py::test_debug_magic_passes_through_generators\n=========================== short test summary info ============================\nFAILED tests/test_text.py::test_full_eval_formatter - assert 'hello there' ==...\nFAILED tests/test_text.py::test_dollar_formatter - assert 'hello there' == \"'...\n2 failed, 2897 passed, 154 skipped in 52.12s\n"
+      }
+    }
+  ],
+  "finished": "2026-12-22T13:27:58.576Z"
+}

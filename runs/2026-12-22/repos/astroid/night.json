@@ -1,0 +1,284 @@
+{
+  "started": "2026-12-22T16:50:37.413Z",
+  "hours": 7,
+  "candidates": [
+    {
+      "id": "astroid/interpreter/_import/util.py:81:pytest-dev/apipkg/issue/13",
+      "record": {
+        "file": "astroid/interpreter/_import/util.py",
+        "line": 81,
+        "comment": "# Workaround for \"py\" module\n                # https://github.com/pytest-dev/apipkg/issues/13",
+        "owner": "pytest-dev",
+        "repo": "apipkg",
+        "number": 13,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "apipkg.initpkg should preserve __spec__",
+        "closed_at": "2021-02-27T21:22:18Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Workaround comment refers to a different issue than the linked one, so removal is unsafe.",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2021-02-27T21:22:18.000Z",
+          "outlivedDays": 2123
+        }
+      }
+    },
+    {
+      "id": "astroid/brain/brain_attrs.py:69:pylint-dev/pylint/issue/1884",
+      "record": {
+        "file": "astroid/brain/brain_attrs.py",
+        "line": 69,
+        "comment": "# Astroid can't infer this attribute properly\n    # Prevents https://github.com/pylint-dev/pylint/issues/1884",
+        "owner": "pylint-dev",
+        "repo": "pylint",
+        "number": 1884,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Non-iterable error on attr.fields iterator",
+        "closed_at": "2018-02-21T03:47:57Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "the comment addresses a different issue (#1884) not the linked issue.",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2018-02-21T03:47:57.000Z",
+          "outlivedDays": 3226
+        }
+      }
+    },
+    {
+      "id": "astroid/brain/brain_attrs.py:101:pylint-dev/pylint/issue/4439",
+      "record": {
+        "file": "astroid/brain/brain_attrs.py",
+        "line": 101,
+        "comment": "# Could be a subscript if the code analysed is\n                # i = Optional[str] = \"\"\n                # See https://github.com/pylint-dev/pylint/issues/4439",
+        "owner": "pylint-dev",
+        "repo": "pylint",
+        "number": 4439,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "AttributeError: 'Subscript' object has no attribute 'name'",
+        "closed_at": "2021-07-21T07:21:45Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/astroid/brain/brain_attrs.py b/astroid/brain/brain_attrs.py\n--- a/astroid/brain/brain_attrs.py\n+++ b/astroid/brain/brain_attrs.py\n@@ -101,3 +101,0 @@\n-                # Could be a subscript if the code analysed is\n-                # i = Optional[str] = \"\"\n-                # See https://github.com/pylint-dev/pylint/issues/4439\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2021-07-21T07:21:45.000Z",
+          "outlivedDays": 1980
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/astroid/bin/python -m pytest -q -n 8 -p no:cacheprovider tests --deselect tests/test_get_relative_base_path.py::TestModUtilsRelativePath::test_symlink_resolution --deselect tests/test_manager.py::AstroidManagerTest::test_identify_old_namespace_package_protocol",
+        "baselineDurationMs": 10292,
+        "failingOutput": "astroid/decorators.py:84: InferenceError\n___________________ test_ancestor_with_generic_typevartuple ____________________\n[gw1] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/astroid/bin/python\n\n    @pytest.mark.skipif(not PY312_PLUS, reason=\"PEP 695 syntax requires Python 3.12\")\n    def test_ancestor_with_generic_typevartuple() -> None:\n        # https://github.com/pylint-dev/pylint/issues/10972\n        tree = builder.parse(\"\"\"\n        from abc import ABC, abstractmethod\n        class Base(ABC):\n            @abstractmethod\n            def get_item(self) -> None: ...\n        class Middle[*Shape]:\n            def get_item(self) -> None:\n                raise NotImplementedError\n        class Concrete[*Shape](Middle[*Shape], Base): pass\n        \"\"\")\n        inferred_concrete = next(tree[\"Concrete\"].infer())\n>       assert [cdef.name for cdef in inferred_concrete.ancestors()] == [\n            \"Middle\",\n            \"object\",\n            \"Base\",\n            \"ABC\",\n        ]\nE       AssertionError: assert ['Base', 'ABC', 'object'] == ['Middle', 'o...'Base', 'ABC']\nE         \nE         At index 0 diff: 'Base' != 'Middle'\nE         Right contains one more item: 'ABC'\nE         Use -v to get more diff\n\ntests/test_scoped_nodes.py:2832: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_scoped_nodes.py::ClassNodeTest::test_mro_with_factories - A...\nFAILED tests/test_scoped_nodes.py::ClassNodeTest::test_slots - TypeError: 'No...\nFAILED tests/test_scoped_nodes.py::test_issue940_enums_as_a_real_world_usecase\nFAILED tests/test_scoped_nodes.py::test_enums_type_annotation_str_member - as...\nFAILED tests/test_scoped_nodes.py::test_enums_type_annotation_no_value[bool]\nFAILED tests/test_scoped_nodes.py::test_ancestor_with_generic_typevartuple - ...\n6 failed, 2729 passed, 165 skipped, 15 xfailed, 39 subtests passed in 10.06s\n"
+      }
+    },
+    {
+      "id": "astroid/brain/brain_builtin_inference.py:246:pylint-dev/pylint/issue/4671",
+      "record": {
+        "file": "astroid/brain/brain_builtin_inference.py",
+        "line": 246,
+        "comment": "# Can be a 'Module' see https://github.com/pylint-dev/pylint/issues/4671\n        # We don't have a regression test on this one: be careful",
+        "owner": "pylint-dev",
+        "repo": "pylint",
+        "number": 4671,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "pylint and astroid AttributeError: 'Module' object has no attribute 'col_offset'",
+        "closed_at": "2021-07-09T19:23:39Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/astroid/brain/brain_builtin_inference.py b/astroid/brain/brain_builtin_inference.py\n--- a/astroid/brain/brain_builtin_inference.py\n+++ b/astroid/brain/brain_builtin_inference.py\n@@ -242,7 +242,4 @@\n     result.parent = node\n     \n     if result.lineno is None:\n         result.lineno = node.lineno\n-    # Can be a 'Module' see https://github.com/pylint-dev/pylint/issues/4671\n-    # We don't have a regression test on this one: be careful\n-    if hasattr(result, \"col_offset\") and result.col_offset is None:\n-        result.col_offset = node.col_offset\n     return iter([result])\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2021-07-09T19:23:39.000Z",
+          "outlivedDays": 1991
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/astroid/bin/python -m pytest -q -n 8 -p no:cacheprovider tests --deselect tests/test_get_relative_base_path.py::TestModUtilsRelativePath::test_symlink_resolution --deselect tests/test_manager.py::AstroidManagerTest::test_identify_old_namespace_package_protocol",
+        "baselineDurationMs": 12342,
+        "failingOutput": "                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nastroid/decorators.py:79: in inner\n    yield next(generator)\n          ^^^^^^^^^^^^^^^\nastroid/decorators.py:42: in wrapped\n    for res in _func(node, context):\n               ^^^^^^^^^^^^^^^^^^^^\nastroid/nodes/node_classes.py:1081: in _infer_attribute\n    for owner in node.expr.infer(context):\n                 ^^^^^^^^^^^^^^^^^^^^^^^^\nastroid/nodes/node_ng.py:158: in infer\n    for i, result in enumerate(self._infer(context=context)):\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nargs = (<Attribute.TOMATO l.6 at 0x110ac0730>,)\nkwargs = {'context': <astroid.context.InferenceContext object at 0x106330e80>}\n\n    def inner(*args: _P.args, **kwargs: _P.kwargs) -> Generator[InferenceResult]:\n        generator = func(*args, **kwargs)\n        try:\n            yield next(generator)\n        except StopIteration as error:\n            # generator is empty\n            if error.args:\n                raise InferenceError(**error.args[0]) from error\n>           raise InferenceError(\n                \"StopIteration raised without any error information.\"\n            ) from error\nE           astroid.exceptions.InferenceError: StopIteration raised without any error information.\n\nastroid/decorators.py:84: InferenceError\n=========================== short test summary info ============================\nFAILED tests/test_scoped_nodes.py::ClassNodeTest::test_mro_generic_8 - Assert...\nFAILED tests/test_scoped_nodes.py::ClassNodeTest::test_mro_generic_9 - Assert...\nFAILED tests/test_scoped_nodes.py::test_issue940_enums_as_a_real_world_usecase\nFAILED tests/test_scoped_nodes.py::test_enums_type_annotation_str_member - as...\nFAILED tests/test_scoped_nodes.py::test_enums_type_annotation_no_value[bool]\n5 failed, 2730 passed, 165 skipped, 15 xfailed, 39 subtests passed in 12.16s\n"
+      }
+    },
+    {
+      "id": "astroid/modutils.py:56:pypa/virtualenv/issue/1622",
+      "record": {
+        "file": "astroid/modutils.py",
+        "line": 56,
+        "comment": "# real_prefix is defined when running inside virtual environments,\n        # created with the **virtualenv** library.\n        # Deprecated in virtualenv==16.7.9\n        # See: https://github.com/pypa/virtualenv/issues/1622",
+        "owner": "pypa",
+        "repo": "virtualenv",
+        "number": 1622,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Attribute 'real_prefix' missing in latest release of virtualenv",
+        "closed_at": "2020-02-14T09:57:22Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/astroid/modutils.py b/astroid/modutils.py\n--- a/astroid/modutils.py\n+++ b/astroid/modutils.py\n@@ -55,14 +55,1 @@\n-        try:\n-            # real_prefix is defined when running inside virtual environments,\n-            # created with the **virtualenv** library.\n-            # Deprecated in virtualenv==16.7.9\n-            # See: https://github.com/pypa/virtualenv/issues/1622\n-            STD_LIB_DIRS.add(os.path.join(sys.real_prefix, \"dlls\"))  # type: ignore[attr-defined]\n-        except AttributeError:\n-            # sys.base_exec_prefix is always defined, but in a virtual environment\n-            # created with the stdlib **venv** module, it points to the original\n-            # installation, if the virtual env is activated.\n-            try:\n-                STD_LIB_DIRS.add(os.path.join(sys.base_exec_prefix, \"dlls\"))\n-            except AttributeError:\n-                pass\n+        # real_prefix deprecated; use sys.base_exec_prefix directly.\n+        STD_LIB_DIRS.add(os.path.join(sys.base_exec_prefix, \"dlls\"))\n@@ -71,8 +71,1 @@\n-        # Need the real prefix if we're in a virtualenv, otherwise\n-        # the usual one will do.\n-        # Deprecated in virtualenv==16.7.9\n-        # See: https://github.com/pypa/virtualenv/issues/1622\n-        try:\n-            prefix: str = sys.real_prefix  # type: ignore[attr-defined]\n-        except AttributeError:\n-            prefix = sys.prefix\n+        # real_prefix deprecated; use sys.prefix directly.\n+        prefix: str = sys.prefix\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2020-02-14T09:57:22.000Z",
+          "outlivedDays": 2503
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/astroid/bin/python -m pytest -q -n 8 -p no:cacheprovider tests --deselect tests/test_get_relative_base_path.py::TestModUtilsRelativePath::test_symlink_resolution --deselect tests/test_manager.py::AstroidManagerTest::test_identify_old_namespace_package_protocol",
+        "baselineDurationMs": 10954,
+        "failingOutput": "                \"ClassB\",\n                \"MixinB\",\n                \"strMixin\",\n                \"ClassA\",\n                \"MixinA\",\n                \"intMixin\",\n                \"Base\",\n                \"object\",\n            ],\n        )\n\ntests/test_scoped_nodes.py:1851: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \ntests/test_scoped_nodes.py:1670: in assertEqualMro\n    self.assertEqual([member.name for member in klass.mro()], expected_mro)\nE   AssertionError: Lists differ: ['Fin[26 chars]B', 'ClassA', 'MixinA', 'Base', 'object'] != ['Fin[26 chars]B', 'strMixin', 'ClassA', 'MixinA', 'intMixin'[14 chars]ect']\nE   \nE   First differing element 3:\nE   'ClassA'\nE   'strMixin'\nE   \nE   Second list contains 2 additional elements.\nE   First extra element 7:\nE   'Base'\nE   \nE   - ['FinalClass', 'ClassB', 'MixinB', 'ClassA', 'MixinA', 'Base', 'object']\nE   + ['FinalClass',\nE   +  'ClassB',\nE   +  'MixinB',\nE   +  'strMixin',\nE   +  'ClassA',\nE   +  'MixinA',\nE   +  'intMixin',\nE   +  'Base',\nE   +  'object']\n=========================== short test summary info ============================\nFAILED tests/test_nodes.py::ImportNodeTest::test_conditional_import - Asserti...\nFAILED tests/test_scoped_nodes.py::ClassNodeTest::test_mro_with_factories - A...\n2 failed, 2733 passed, 165 skipped, 15 xfailed, 39 subtests passed in 10.75s\n"
+      }
+    },
+    {
+      "id": "astroid/modutils.py:71:pypa/virtualenv/issue/1622",
+      "record": {
+        "file": "astroid/modutils.py",
+        "line": 71,
+        "comment": "# Need the real prefix if we're in a virtualenv, otherwise\n    # the usual one will do.\n    # Deprecated in virtualenv==16.7.9\n    # See: https://github.com/pypa/virtualenv/issues/1622",
+        "owner": "pypa",
+        "repo": "virtualenv",
+        "number": 1622,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Attribute 'real_prefix' missing in latest release of virtualenv",
+        "closed_at": "2020-02-14T09:57:22Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "error: patch failed: astroid/modutils.py:55\nerror: astroid/modutils.py: patch does not apply",
+        "agentDiff": "diff --git a/astroid/modutils.py b/astroid/modutils.py\n--- a/astroid/modutils.py\n+++ b/astroid/modutils.py\n@@ -55,14 +55,5 @@\n-        try:\n-            # real_prefix is defined when running inside virtual environments,\n-            # created with the **virtualenv** library.\n-            # Deprecated in virtualenv==16.7.9\n-            # See: https://github.com/pypa/virtualenv/issues/1622\n-            STD_LIB_DIRS.add(os.path.join(sys.real_prefix, \"dlls\"))  # type: ignore[attr-defined]\n-        except AttributeError:\n-            # sys.base_exec_prefix is always defined, but in a virtual environment\n-            # created with the stdlib **venv** module, it points to the original\n-            # installation, if the virtual env is activated.\n-            try:\n-                STD_LIB_DIRS.add(os.path.join(sys.base_exec_prefix, \"dlls\"))\n-            except AttributeError:\n-                pass\n+        try:\n+            STD_LIB_DIRS.add(os.path.join(sys.base_exec_prefix, \"dlls\"))\n+        except AttributeError:\n+            pass\n@@ -71,9 +66,1 @@\n-    # Need the real prefix if we're in a virtualenv, otherwise\n-    # the usual one will do.\n-    # Deprecated in virtualenv==16.7.9\n-    # See: https://github.com/pypa/virtualenv/issues/1622\n-    try:\n-        prefix: str = sys.real_prefix  # type: ignore[attr-defined]\n-    except AttributeError:\n-        prefix = sys.prefix\n+    prefix = sys.prefix\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2020-02-14T09:57:22.000Z",
+          "outlivedDays": 2503
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/astroid/bin/python -m pytest -q -n 8 -p no:cacheprovider tests --deselect tests/test_get_relative_base_path.py::TestModUtilsRelativePath::test_symlink_resolution --deselect tests/test_manager.py::AstroidManagerTest::test_identify_old_namespace_package_protocol",
+        "baselineDurationMs": 11970
+      }
+    },
+    {
+      "id": "astroid/modutils.py:86:pylint-dev/pylint/issue/712",
+      "record": {
+        "file": "astroid/modutils.py",
+        "line": 86,
+        "comment": "# This tries to fix a problem with /usr/lib64 builds,\n        # where systems are running both 32-bit and 64-bit code\n        # on the same machine, which reflects into the places where\n        # standard library could be found. More details can be found\n        # here http://bugs.python.org/issue1294959.\n        # An easy reproducing case would be\n        # https://github.com/pylint-dev/pylint/issues/712#issuecomment-163178753",
+        "owner": "pylint-dev",
+        "repo": "pylint",
+        "number": 712,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "wrong-import-order flagging stdlib modules as not stdlib",
+        "closed_at": "2015-12-21T16:39:45Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/astroid/modutils.py b/astroid/modutils.py\n--- a/astroid/modutils.py\n+++ b/astroid/modutils.py\n@@ -86,8 +86,0 @@\n-        # This tries to fix a problem with /usr/lib64 builds,\n-        # where systems are running both 32-bit and 64-bit code\n-        # on the same machine, which reflects into the places where\n-        # standard library could be found. More details can be found\n-        # here http://bugs.python.org/issue1294959.\n-        # An easy reproducing case would be\n-        # https://github.com/pylint-dev/pylint/issues/712#issuecomment-163178753\n-        STD_LIB_DIRS.add(_posix_path(\"lib64\"))\n",
+        "appliedDiff": "diff --git a/astroid/modutils.py b/astroid/modutils.py\nindex 3eae94a..013a1a6 100644\n--- a/astroid/modutils.py\n+++ b/astroid/modutils.py\n@@ -83,14 +83,6 @@ if os.name == \"posix\":\n \n     STD_LIB_DIRS.add(_posix_path(\"lib\"))\n     if sys.maxsize > 2**32:\n-        # This tries to fix a problem with /usr/lib64 builds,\n-        # where systems are running both 32-bit and 64-bit code\n-        # on the same machine, which reflects into the places where\n-        # standard library could be found. More details can be found\n-        # here http://bugs.python.org/issue1294959.\n-        # An easy reproducing case would be\n-        # https://github.com/pylint-dev/pylint/issues/712#issuecomment-163178753\n-        STD_LIB_DIRS.add(_posix_path(\"lib64\"))\n \n EXT_LIB_DIRS = {sysconfig.get_path(\"purelib\"), sysconfig.get_path(\"platlib\")}\n BUILTIN_MODULES: dict[str, bool] = dict.fromkeys(sys.builtin_module_names, True)\n",
+        "applyMode": "zero-context",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2015-12-21T16:39:45.000Z",
+          "outlivedDays": 4019
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/astroid/bin/python -m pytest -q -n 8 -p no:cacheprovider tests --deselect tests/test_get_relative_base_path.py::TestModUtilsRelativePath::test_symlink_resolution --deselect tests/test_manager.py::AstroidManagerTest::test_identify_old_namespace_package_protocol",
+        "baselineDurationMs": 9702,
+        "patchedDurationMs": 9411,
+        "failingOutput": "ERROR tests/brain/test_pathlib.py - /Users/malay/dev/projects/night-shift/cre...\nERROR tests/brain/test_pytest.py - /Users/malay/dev/projects/night-shift/crew...\nERROR tests/brain/test_qt.py - /Users/malay/dev/projects/night-shift/crew/.ve...\nERROR tests/brain/test_regex.py - /Users/malay/dev/projects/night-shift/crew/...\nERROR tests/brain/test_signal.py - /Users/malay/dev/projects/night-shift/crew...\nERROR tests/brain/test_six.py - /Users/malay/dev/projects/night-shift/crew/.v...\nERROR tests/brain/test_ssl.py - /Users/malay/dev/projects/night-shift/crew/.v...\nERROR tests/brain/test_statistics.py - /Users/malay/dev/projects/night-shift/...\nERROR tests/brain/test_threading.py - /Users/malay/dev/projects/night-shift/c...\nERROR tests/brain/test_typing.py - /Users/malay/dev/projects/night-shift/crew...\nERROR tests/brain/test_typing_extensions.py - /Users/malay/dev/projects/night...\nERROR tests/brain/test_unittest.py - /Users/malay/dev/projects/night-shift/cr...\nERROR tests/test_builder.py - /Users/malay/dev/projects/night-shift/crew/.ven...\nERROR tests/test_constraint.py - /Users/malay/dev/projects/night-shift/crew/....\nERROR tests/test_context.py - /Users/malay/dev/projects/night-shift/crew/.ven...\nERROR tests/test_filter_statements.py - /Users/malay/dev/projects/night-shift...\nERROR tests/test_get_relative_base_path.py - /Users/malay/dev/projects/night-...\nERROR tests/test_group_exceptions.py - /Users/malay/dev/projects/night-shift/...\nERROR tests/test_helpers.py - /Users/malay/dev/projects/night-shift/crew/.ven...\nERROR tests/test_inference.py - /Users/malay/dev/projects/night-shift/crew/.v...\nERROR tests/test_inference_calls.py - /Users/malay/dev/projects/night-shift/c...\nERROR tests/test_lookup.py - /Users/malay/dev/projects/night-shift/crew/.venv...\nERROR tests/test_manager.py - /Users/malay/dev/projects/night-shift/crew/.ven...\nERROR tests/test_modutils.py - /Users/malay/dev/projects/night-shift/crew/.ve...\nERROR tests/test_nodes.py - /Users/malay/dev/projects/night-shift/crew/.venvs...\nERROR tests/test_nodes_lineno.py - /Users/malay/dev/projects/night-shift/crew...\nERROR tests/test_nodes_position.py - /Users/malay/dev/projects/night-shift/cr...\nERROR tests/test_object_model.py - /Users/malay/dev/projects/night-shift/crew...\nERROR tests/test_objects.py - /Users/malay/dev/projects/night-shift/crew/.ven...\nERROR tests/test_protocols.py - /Users/malay/dev/projects/night-shift/crew/.v...\nERROR tests/test_python3.py - /Users/malay/dev/projects/night-shift/crew/.ven...\nERROR tests/test_raw_building.py - /Users/malay/dev/projects/night-shift/crew...\nERROR tests/test_regrtest.py - /Users/malay/dev/projects/night-shift/crew/.ve...\nERROR tests/test_scoped_nodes.py - /Users/malay/dev/projects/night-shift/crew...\nERROR tests/test_stdlib.py - /Users/malay/dev/projects/night-shift/crew/.venv...\nERROR tests/test_transforms.py - /Users/malay/dev/projects/night-shift/crew/....\nERROR tests/test_type_params.py - /Users/malay/dev/projects/night-shift/crew/...\nERROR tests/test_utils.py - /Users/malay/dev/projects/night-shift/crew/.venvs...\n3 passed, 62 errors in 9.31s\n"
+      }
+    },
+    {
+      "id": "astroid/nodes/node_ng.py:160:pylint-dev/pylint/issue/11582",
+      "record": {
+        "file": "astroid/nodes/node_ng.py",
+        "line": 160,
+        "comment": "# Whether the budget runs out depends on what was inferred\n                # earlier in the process, so the result must not be cached:\n                # caching the ``Uninferable`` placeholder would make the\n                # outcome depend on inference order. See\n                # https://github.com/pylint-dev/pylint/issues/11582.",
+        "owner": "pylint-dev",
+        "repo": "pylint",
+        "number": 11582,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Output varies based on file order",
+        "closed_at": "2026-11-30T21:57:11Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "cannot safely determine the original code to replace the removed workaround.",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2026-11-30T21:57:11.000Z",
+          "outlivedDays": 21
+        }
+      }
+    },
+    {
+      "id": "astroid/rebuilder.py:1266:python/mypy/issue/8645",
+      "record": {
+        "file": "astroid/rebuilder.py",
+        "line": 1266,
+        "comment": "# mypy doesn't recognize that newnode has to be AssignAttr because it\n                # doesn't support ParamSpec\n                # See https://github.com/python/mypy/issues/8645",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 8645,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "PEP 612 tracking issue",
+        "closed_at": "2022-05-21T19:41:52Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/astroid/rebuilder.py b/astroid/rebuilder.py\n--- a/astroid/rebuilder.py\n+++ b/astroid/rebuilder.py\n@@ -1269,7 +1269,5 @@\n                 end_col_offset=node.end_col_offset,\n                 parent=parent,\n             )\n-            # Prohibit a local save if we are in an ExceptHandler.\n-            if not isinstance(parent, nodes.ExceptHandler):\n-                # mypy doesn't recognize that newnode has to be AssignAttr because it\n-                # doesn't support ParamSpec\n-                # See https://github.com/python/mypy/issues/8645\n-                self._delayed_assattr.append(newnode)  # type: ignore[arg-type]\n+            # Prohibit a local save if we are in an ExceptHandler.\n+            if not isinstance(parent, nodes.ExceptHandler):\n+                self._delayed_assattr.append(newnode)\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2022-05-21T19:41:52.000Z",
+          "outlivedDays": 1675
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/astroid/bin/python -m pytest -q -n 8 -p no:cacheprovider tests --deselect tests/test_get_relative_base_path.py::TestModUtilsRelativePath::test_symlink_resolution --deselect tests/test_manager.py::AstroidManagerTest::test_identify_old_namespace_package_protocol",
+        "baselineDurationMs": 10032,
+        "failingOutput": "    def test_mro_generic_6(self):\n        cls = builder.extract_node(\"\"\"\n        from typing import Generic as TGeneric, TypeVar\n        T = TypeVar('T')\n        class Generic: ...\n        class A(Generic): ...\n        class B(TGeneric[T]): ...\n        class C(A, B[T]): ...\n        \"\"\")\n        assert isinstance(cls, nodes.ClassDef)\n>       self.assertEqualMroQName(\n            cls, [\".C\", \".A\", \".Generic\", \".B\", \"typing.Generic\", \"builtins.object\"]\n        )\n\ntests/test_scoped_nodes.py:1960: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \ntests/test_scoped_nodes.py:1675: in assertEqualMroQName\n    self.assertEqual([member.qname() for member in klass.mro()], expected_mro)\nE   AssertionError: Lists differ: ['.C', '.A', '.Generic', 'builtins.object'] != ['.C', '.A', '.Generic', '.B', 'typing.Generic', 'builtins.object']\nE   \nE   First differing element 3:\nE   'builtins.object'\nE   '.B'\nE   \nE   Second list contains 2 additional elements.\nE   First extra element 4:\nE   'typing.Generic'\nE   \nE   - ['.C', '.A', '.Generic', 'builtins.object']\nE   + ['.C', '.A', '.Generic', '.B', 'typing.Generic', 'builtins.object']\nE   ?                         ++++++++++++++++++++++++\n=========================== short test summary info ============================\nFAILED tests/test_scoped_nodes.py::ClassNodeTest::test_duplicate_bases_namedtuple\nFAILED tests/test_scoped_nodes.py::ClassNodeTest::test_mro_generic_2 - Assert...\nFAILED tests/test_scoped_nodes.py::ClassNodeTest::test_mro_generic_3 - Assert...\nFAILED tests/test_scoped_nodes.py::ClassNodeTest::test_mro_generic_4 - Assert...\nFAILED tests/test_scoped_nodes.py::ClassNodeTest::test_mro_generic_5 - Assert...\nFAILED tests/test_scoped_nodes.py::ClassNodeTest::test_mro_generic_6 - Assert...\n6 failed, 2729 passed, 165 skipped, 15 xfailed, 39 subtests passed in 9.81s\n"
+      }
+    }
+  ],
+  "finished": "2026-12-22T16:53:20.541Z"
+}

@@ -1,0 +1,383 @@
+{
+  "started": "2026-12-22T16:20:50.229Z",
+  "hours": 7,
+  "candidates": [
+    {
+      "id": "src/twisted/conch/manhole.py:130:python/cpython/issue/122478",
+      "record": {
+        "file": "src/twisted/conch/manhole.py",
+        "line": 130,
+        "comment": "# Workaround for https://github.com/python/cpython/issues/122478,\n            # present e.g. in Python 3.12.6:",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 122478,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "The new REPL outputs different tracebeck when custom sys.excepthook is used",
+        "closed_at": "2025-01-21T09:11:04Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/twisted/conch/manhole.py b/src/twisted/conch/manhole.py\n@@\n     def excepthook(\n         self,\n         excType: type[BaseException],\n         excValue: BaseException,\n         excTraceback: TracebackType,\n     ) -> None:\n         \"\"\"\n         Format exception tracebacks and write them to the output handler.\n         \"\"\"\n         code_obj = excTraceback.tb_frame.f_code\n         if code_obj.co_filename == code.__file__ and code_obj.co_name == \"runcode\":\n             traceback = excTraceback.tb_next\n         else:\n-            # Workaround for https://github.com/python/cpython/issues/122478,\n-            # present e.g. in Python 3.12.6:\n-            traceback = excTraceback\n+            traceback = excTraceback\n         lines = format_exception(excType, excValue, traceback)\n         self.write(\"\".join(lines))\n \n     def displayhook(self, obj):\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2025-01-21T09:11:04.000Z",
+          "outlivedDays": 700
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/twisted/bin/python -m twisted.trial -j 8 twisted",
+        "baselineDurationMs": 17994
+      }
+    },
+    {
+      "id": "src/twisted/internet/defer.py:1321:python/cpython/issue/102748",
+      "record": {
+        "file": "src/twisted/internet/defer.py",
+        "line": 1321,
+        "comment": "# asyncio.iscoroutine <3.12 identifies generators as coroutines, too.\n        # for >=3.12 we need to check isgenerator also\n        # see https://github.com/python/cpython/issues/102748",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 102748,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Remove legacy code for generator based coroutines in `asyncio`",
+        "closed_at": "2023-04-19T09:48:50Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/twisted/internet/defer.py b/src/twisted/internet/defer.py\n@@\n-        # asyncio.iscoroutine <3.12 identifies generators as coroutines, too.\n-        # for >=3.12 we need to check isgenerator also\n-        # see https://github.com/python/cpython/issues/102748\n-        if iscoroutine(coro) or inspect.isgenerator(coro):\n-            return _cancellableInlineCallbacks(coro)\n+        if iscoroutine(coro):\n+            return _cancellableInlineCallbacks(coro)\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2023-04-19T09:48:50.000Z",
+          "outlivedDays": 1343
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/twisted/bin/python -m twisted.trial -j 8 twisted",
+        "baselineDurationMs": 18147
+      }
+    },
+    {
+      "id": "src/twisted/internet/tcp.py:369:thespianpy/Thespian/issue/70",
+      "record": {
+        "file": "src/twisted/internet/tcp.py",
+        "line": 369,
+        "comment": "# There are bug reports about failures when setting TCP_NODELAY under certain conditions\n            # on macOS: https://github.com/thespianpy/Thespian/issues/70,\n            # https://github.com/envoyproxy/envoy/issues/1446.\n            #\n            # It is reasonable to simply eat errors coming from setting TCP_NODELAY because\n            # TCP_NODELAY is relatively small performance optimization. In almost all cases the\n            # caller will not be able to do anything to remedy the situation and will simply\n            # continue.",
+        "owner": "thespianpy",
+        "repo": "Thespian",
+        "number": 70,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Setting TCP_NODELAY on macOS sometimes fails",
+        "closed_at": "2023-01-16T07:27:56Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/twisted/internet/tcp.py b/src/twisted/internet/tcp.py\n@@\n-        try:\n-            # There are bug reports about failures when setting TCP_NODELAY under certain conditions\n-            # on macOS: https://github.com/thespianpy/Thespian/issues/70,\n-            # https://github.com/envoyproxy/envoy/issues/1446.\n-            #\n-            # It is reasonable to simply eat errors coming from setting TCP_NODELAY because\n-            # TCP_NODELAY is relatively small performance optimization. In almost all cases the\n-            # caller will not be able to do anything to remedy the situation and will simply\n-            # continue.\n-            self.socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, enabled)\n-        except OSError as e:  # pragma: no cover\n+        try:\n+            self.socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, enabled)\n+        except OSError as e:  # pragma: no cover\n             log.err(e, \"got error when setting TCP_NODELAY on TCP socket\")\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2023-01-16T07:27:56.000Z",
+          "outlivedDays": 1436
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/twisted/bin/python -m twisted.trial -j 8 twisted",
+        "baselineDurationMs": 17202
+      }
+    },
+    {
+      "id": "src/twisted/internet/tcp.py:369:envoyproxy/envoy/issue/1446",
+      "record": {
+        "file": "src/twisted/internet/tcp.py",
+        "line": 369,
+        "comment": "# There are bug reports about failures when setting TCP_NODELAY under certain conditions\n            # on macOS: https://github.com/thespianpy/Thespian/issues/70,\n            # https://github.com/envoyproxy/envoy/issues/1446.\n            #\n            # It is reasonable to simply eat errors coming from setting TCP_NODELAY because\n            # TCP_NODELAY is relatively small performance optimization. In almost all cases the\n            # caller will not be able to do anything to remedy the situation and will simply\n            # continue.",
+        "owner": "envoyproxy",
+        "repo": "envoy",
+        "number": 1446,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "OSX: setting TCP_NODELAY sometimes produces an error",
+        "closed_at": "2021-01-18T08:26:33Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/twisted/internet/tcp.py b/src/twisted/internet/tcp.py\n@@\n     def setTcpNoDelay(self, enabled: bool) -> None:\n-        try:\n-            # There are bug reports about failures when setting TCP_NODELAY under certain conditions\n-            # on macOS: https://github.com/thespianpy/Thespian/issues/70,\n-            # https://github.com/envoyproxy/envoy/issues/1446.\n-            #\n-            # It is reasonable to simply eat errors coming from setting TCP_NODELAY because\n-            # TCP_NODELAY is relatively small performance optimization. In almost all cases the\n-            # caller will not be able to do anything to remedy the situation and will simply\n-            # continue.\n-            self.socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, enabled)\n-        except OSError as e:  # pragma: no cover\n-            log.err(e, \"got error when setting TCP_NODELAY on TCP socket\")\n+        self.socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, enabled)\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2021-01-18T08:26:33.000Z",
+          "outlivedDays": 2164
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/twisted/bin/python -m twisted.trial -j 8 twisted",
+        "baselineDurationMs": 11157
+      }
+    },
+    {
+      "id": "src/twisted/protocols/tls.py:359:pyca/pyopenssl/issue/91",
+      "record": {
+        "file": "src/twisted/protocols/tls.py",
+        "line": 359,
+        "comment": "# Mid-handshake, a call to shutdown() can result in a\n            # WantWantReadError, or rather an SSL_ERR_WANT_READ; but pyOpenSSL\n            # doesn't allow us to get at the error.  See:\n            # https://github.com/pyca/pyopenssl/issues/91",
+        "owner": "pyca",
+        "repo": "pyopenssl",
+        "number": 91,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "SSL_shutdown error codes are un-discoverable",
+        "closed_at": "2015-01-13T13:21:23Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/twisted/protocols/tls.py b/src/twisted/protocols/tls.py\n@@\n-        try:\n-            shutdownSuccess = self._tlsConnection.shutdown()\n-        except Error:\n-            # Mid-handshake, a call to shutdown() can result in a\n-            # WantWantReadError, or rather an SSL_ERR_WANT_READ; but pyOpenSSL\n-            # doesn't allow us to get at the error.  See:\n-            # https://github.com/pyca/pyopenssl/issues/91\n-            shutdownSuccess = False\n+        shutdownSuccess = self._tlsConnection.shutdown()\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2015-01-13T13:21:23.000Z",
+          "outlivedDays": 4361
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/twisted/bin/python -m twisted.trial -j 8 twisted",
+        "baselineDurationMs": 16156
+      }
+    },
+    {
+      "id": "src/twisted/python/compat.py:216:python/typing/issue/59",
+      "record": {
+        "file": "src/twisted/python/compat.py",
+        "line": 216,
+        "comment": "# type note: Can't find a Comparable type, despite\n# https://github.com/python/typing/issues/59",
+        "owner": "python",
+        "repo": "typing",
+        "number": 59,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "A Comparable type?",
+        "closed_at": "2015-05-18T22:46:09Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/src/twisted/python/compat.py b/src/twisted/python/compat.py\n--- a/src/twisted/python/compat.py\n+++ b/src/twisted/python/compat.py\n@@\n-216: # type note: Can't find a Comparable type, despite\n-217: # https://github.com/python/typing/issues/59\n 218: def cmp(a: object, b: object) -> int:\n 219:     \"\"\"\n 220:     Compare two objects.\n 221: \n 222:     Returns a negative number if C{a < b}, zero if they are equal, and a\n 223:     positive number if C{a > b}.\n 224:     \"\"\"\n 225:     if a < b:  # type: ignore[operator]\n 226:         return -1\n 227:     elif a == b:\n 228:         return 0\n 229:     else:\n 230:         return 1\n 231: \n 232: \n 233: def comparable(klass):\n 234:     \"\"\"\n 235:     Class decorator that ensures support for the special C{__cmp__} method.\n 236: \n 237:     C{__eq__}, C{__lt__}, etc. methods are added to the class, relying on\n 238:     C{__cmp__} to implement their comparisons.\n 239:     \"\"\"\n 240: \n 241:     def __eq__(self: Any, other: object) -> bool:\n 242:         c = cast(bool, self.__cmp__(other))\n 243:         if c is NotImplemented:\n 244:             return NotImplemented\n 245:         return c == 0\n 246: \n 247:     def __ne__(self: Any, other: object) -> bool:\n 248:         c = cast(bool, self.__cmp__(other))\n 249:         if c is NotImplemented:\n 250:             return NotImplemented\n 251:         return c != 0\n 252: \n 253:     def __lt__(self: Any, other: object) -> bool:\n 254:         c = cast(bool, self.__cmp__(other))\n 255:         if c is NotImplemented:\n 256:             return NotImplemented\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2015-05-18T22:46:09.000Z",
+          "outlivedDays": 4235
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/twisted/bin/python -m twisted.trial -j 8 twisted",
+        "baselineDurationMs": 15610,
+        "failingOutput": "twisted.web.test.test_http2.HTTP2TransportChecking.test_stopProducing\ntwisted.web.test.test_http2.HTTP2TransportChecking.test_registerProducerWithTransport\n===============================================================================\n[SKIPPED]\nSSL module is not available.\n\ntwisted.web.test.test_tap.ServiceTests.test_HTTPSAcceptedOnAvailableSSL\n===============================================================================\n[SKIPPED]\nwsproto library required for websockets\n\ntwisted.web.test.test_websocket.FramingAndFragmentationTests.testOneFrameAcrossTwoReads\ntwisted.web.test.test_websocket.FramingAndFragmentationTests.testCompleteFrameControl\ntwisted.web.test.test_websocket.FramingAndFragmentationTests.testOneMessageAcrossTwoFrames\ntwisted.web.test.test_websocket.FramingAndFragmentationTests.testOneFrameAcrossTwoReadsText\ntwisted.web.test.test_websocket.WebSocketTests.test_backpressure\ntwisted.web.test.test_websocket.FramingAndFragmentationTests.testOneMessageAcrossTwoFramesText\ntwisted.web.test.test_websocket.WebSocketTests.test_bad\ntwisted.web.test.test_websocket.WebSocketTests.test_bytesMessage\ntwisted.web.test.test_websocket.WebSocketTests.test_connectionRefused\ntwisted.web.test.test_websocket.WebSocketTests.test_connectionRefusedSlow\ntwisted.web.test.test_websocket.WebSocketTests.test_serverConnectionLost\ntwisted.web.test.test_websocket.WebSocketTests.test_connectionRefusedWeird\ntwisted.web.test.test_websocket.WebSocketTests.test_pingPong\ntwisted.web.test.test_websocket.WebSocketTests.test_websocket\n===============================================================================\n[FAIL]\nTraceback (most recent call last):\n  File \"/Users/malay/dev/projects/night-shift/crew/twisted/src/twisted/test/test_tcp_internals.py\", line 293, in test_acceptScaling\n    self.assertGreater(port.numberAccepts, 1)\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.4_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/case.py\", line 1309, in assertGreater\n    self.fail(self._formatMessage(msg, standardMsg))\ntwisted.trial.unittest.FailTest: 1 not greater than 1\n\ntwisted.test.test_tcp_internals.SelectReactorTests.test_acceptScaling\n-------------------------------------------------------------------------------\nRan 11391 tests in 14.163s\n\nFAILED (skips=2393, failures=1, successes=8997)\n"
+      }
+    },
+    {
+      "id": "src/twisted/python/lockfile.py:50:python/typeshed/issue/4249",
+      "record": {
+        "file": "src/twisted/python/lockfile.py",
+        "line": 50,
+        "comment": "# typing ignored due to:\n        # https://github.com/python/typeshed/issues/4249",
+        "owner": "python",
+        "repo": "typeshed",
+        "number": 4249,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "context_vars.copy_context() signature problem",
+        "closed_at": "2020-06-21T20:55:38Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/twisted/python/lockfile.py b/src/twisted/python/lockfile.py\n@@\n-            # typing ignored due to:\n-            # https://github.com/python/typeshed/issues/4249\n-            def kill(pid, signal):  # type: ignore[misc]\n+            def kill(pid, signal):\n@@\n-            # typing ignored due to:\n-            # https://github.com/python/typeshed/issues/4249\n-            def symlink(value, filename):  # type: ignore[misc]\n+            def symlink(value, filename):\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2020-06-21T20:55:38.000Z",
+          "outlivedDays": 2374
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/twisted/bin/python -m twisted.trial -j 8 twisted",
+        "baselineDurationMs": 15609
+      }
+    },
+    {
+      "id": "src/twisted/python/lockfile.py:67:python/typeshed/issue/4249",
+      "record": {
+        "file": "src/twisted/python/lockfile.py",
+        "line": 67,
+        "comment": "# typing ignored due to:\n    # https://github.com/python/typeshed/issues/4249",
+        "owner": "python",
+        "repo": "typeshed",
+        "number": 4249,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "context_vars.copy_context() signature problem",
+        "closed_at": "2020-06-21T20:55:38Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/twisted/python/lockfile.py b/src/twisted/python/lockfile.py\n--- a/src/twisted/python/lockfile.py\n+++ b/src/twisted/python/lockfile.py\n@@\n-            # typing ignored due to:\n-            # https://github.com/python/typeshed/issues/4249\n             def kill(pid, signal):  # type: ignore[misc]\n                 try:\n                     OpenProcess(0, 0, pid)\n                 except pywintypes.error as e:\n@@\n-            # typing ignored due to:\n-            # https://github.com/python/typeshed/issues/4249\n             def symlink(value, filename):  # type: ignore[misc]\n                 \"\"\"\n                 Write a file at C{filename} with the contents of C{value}. See the\n                 above comment block as to why this is needed.\n@@\n-            # typing ignored due to:\n-            # https://github.com/python/typeshed/issues/4249\n             def readlink(filename):  # type: ignore[misc]\n                 \"\"\"\n                 Read the contents of C{filename}. See the above comment block as to why\n                 this is needed.\n*** End of File ***\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2020-06-21T20:55:38.000Z",
+          "outlivedDays": 2374
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/twisted/bin/python -m twisted.trial -j 8 twisted",
+        "baselineDurationMs": 16398
+      }
+    },
+    {
+      "id": "src/twisted/python/lockfile.py:94:python/typeshed/issue/4249",
+      "record": {
+        "file": "src/twisted/python/lockfile.py",
+        "line": 94,
+        "comment": "# typing ignored due to:\n    # https://github.com/python/typeshed/issues/4249",
+        "owner": "python",
+        "repo": "typeshed",
+        "number": 4249,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "context_vars.copy_context() signature problem",
+        "closed_at": "2020-06-21T20:55:38Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/twisted/python/lockfile.py b/src/twisted/python/lockfile.py\nindex e69de29..b8f3c5d 100644\n--- a/src/twisted/python/lockfile.py\n+++ b/src/twisted/python/lockfile.py\n@@\n     _open = open\n-    # typing ignored due to:\n-    # https://github.com/python/typeshed/issues/4249\n-    def symlink(value, filename):  # type: ignore[misc]\n+    def symlink(value, filename):\n         \"\"\"\n         Write a file at C{filename} with the contents of C{value}. See the\n         above comment block as to why this is needed.\n         \"\"\"\n@@\n-    # typing ignored due to:\n-    # https://github.com/python/typeshed/issues/4249\n-    def readlink(filename):  # type: ignore[misc]\n+    def readlink(filename):\n         \"\"\"\n         Read the contents of C{filename}. See the above comment block as to why\n         this is needed.\n         \"\"\"\n@@\n-    # typing ignored due to:\n-    # https://github.com/python/typeshed/issues/4249\n-    def rmlink(filename):  # type: ignore[misc]\n+    def rmlink(filename):\n         os.remove(os.path.join(filename, \"symlink\"))\n         os.rmdir(filename)\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2020-06-21T20:55:38.000Z",
+          "outlivedDays": 2374
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/twisted/bin/python -m twisted.trial -j 8 twisted",
+        "baselineDurationMs": 17823
+      }
+    },
+    {
+      "id": "src/twisted/python/lockfile.py:112:python/typeshed/issue/4249",
+      "record": {
+        "file": "src/twisted/python/lockfile.py",
+        "line": 112,
+        "comment": "# typing ignored due to:\n    # https://github.com/python/typeshed/issues/4249",
+        "owner": "python",
+        "repo": "typeshed",
+        "number": 4249,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "context_vars.copy_context() signature problem",
+        "closed_at": "2020-06-21T20:55:38Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/twisted/python/lockfile.py b/src/twisted/python/lockfile.py\nindex 0000000..1111111 100644\n--- a/src/twisted/python/lockfile.py\n+++ b/src/twisted/python/lockfile.py\n@@\n-94: # typing ignored due to:\n-95: # https://github.com/python/typeshed/issues/4249\n-96: def readlink(filename):  # type: ignore[misc]\n+94: def readlink(filename):\n@@\n-112: # typing ignored due to:\n-113: # https://github.com/python/typeshed/issues/4249\n-114: def rmlink(filename):  # type: ignore[misc]\n+112: def rmlink(filename):\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2020-06-21T20:55:38.000Z",
+          "outlivedDays": 2374
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/twisted/bin/python -m twisted.trial -j 8 twisted",
+        "baselineDurationMs": 19106
+      }
+    },
+    {
+      "id": "src/twisted/python/util.py:588:python/mypy/issue/9171",
+      "record": {
+        "file": "src/twisted/python/util.py",
+        "line": 588,
+        "comment": "# The casts help mypy understand which type from the Union applies\n        # in each 'if' case.\n        #   https://github.com/python/mypy/issues/9171",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 9171,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Narrow Union based on tuple fixed length check",
+        "closed_at": "2020-08-03T06:56:42Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/src/twisted/python/util.py b/src/twisted/python/util.py\nindex 0000000..1111111 100644\n--- a/src/twisted/python/util.py\n+++ b/src/twisted/python/util.py\n@@\n-        # The casts help mypy understand which type from the Union applies\n-        # in each 'if' case.\n-        #   https://github.com/python/mypy/issues/9171\n         for attr in self.showAttributes:\n             if isinstance(attr, str):\n                 r.append(f\" {attr}={getattr(self, attr)!r}\")\n             elif len(attr) == 2:\n                 r.append((f\" {attr[0]}=\") + attr[1](getattr(self, attr[0])))\n*** End of File\n",
+        "appliedDiff": "diff --git a/src/twisted/python/util.py b/src/twisted/python/util.py\nindex 94a2081..8ed5115 100644\n--- a/src/twisted/python/util.py\n+++ b/src/twisted/python/util.py\n@@ -585,9 +585,6 @@ class FancyStrMixin:\n \n     def __str__(self) -> str:\n         r = [\"<\", getattr(self, \"fancybasename\", self.__class__.__name__)]\n-        # The casts help mypy understand which type from the Union applies\n-        # in each 'if' case.\n-        #   https://github.com/python/mypy/issues/9171\n         for attr in self.showAttributes:\n             if isinstance(attr, str):\n                 r.append(f\" {attr}={getattr(self, attr)!r}\")\n",
+        "applyMode": "exact",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2020-08-03T06:56:42.000Z",
+          "outlivedDays": 2332
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/twisted/bin/python -m twisted.trial -j 8 twisted",
+        "baselineDurationMs": 17151,
+        "patchedDurationMs": 18487
+      }
+    },
+    {
+      "id": "src/twisted/trial/_synctest.py:1334:python/cpython/issue/51574",
+      "record": {
+        "file": "src/twisted/trial/_synctest.py",
+        "line": 1334,
+        "comment": "# With 3.11 or older mkdtemp returns a relative path.\n        # With newer it is absolute.\n        # Here we make sure we always handle a relative path.\n        # See https://github.com/python/cpython/issues/51574",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 51574,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "tempfile.mkdtemp() does not return absolute pathname when relative dir is specified",
+        "closed_at": "2023-04-27T16:28:48Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/twisted/trial/_synctest.py b/src/twisted/trial/_synctest.py\n@@\n-        # With 3.11 or older mkdtemp returns a relative path.\n-        # With newer it is absolute.\n-        # Here we make sure we always handle a relative path.\n-        # See https://github.com/python/cpython/issues/51574\n 1338:         dirname = os.path.relpath(tempfile.mkdtemp(\"\", \"\", base))\n 1339:         return os.path.join(dirname, \"temp\")\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2023-04-27T16:28:48.000Z",
+          "outlivedDays": 1334
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/twisted/bin/python -m twisted.trial -j 8 twisted",
+        "baselineDurationMs": 16959
+      }
+    }
+  ],
+  "finished": "2026-12-22T16:26:29.366Z"
+}

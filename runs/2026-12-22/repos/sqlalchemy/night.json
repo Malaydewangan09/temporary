@@ -1,0 +1,573 @@
+{
+  "started": "2026-12-22T16:53:36.347Z",
+  "hours": 7,
+  "candidates": [
+    {
+      "id": "lib/sqlalchemy/dialects/sqlite/aiosqlite.py:230:omnilib/aiosqlite/pull-request/238",
+      "record": {
+        "file": "lib/sqlalchemy/dialects/sqlite/aiosqlite.py",
+        "line": 230,
+        "comment": "# this is undocumented for aiosqlite, that ValueError\n            # was raised if .close() was called more than once, which is\n            # both not customary for DBAPI and is also not a DBAPI.Error\n            # exception. This is now fixed in aiosqlite via my PR\n            # https://github.com/omnilib/aiosqlite/pull/238, so we can be\n            # assured this will not become some other kind of exception,\n            # since it doesn't raise anymore.",
+        "owner": "omnilib",
+        "repo": "aiosqlite",
+        "number": 238,
+        "kind": "pull-request",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "make .close() method idempotent",
+        "closed_at": "2023-05-07T17:15:38Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/lib/sqlalchemy/dialects/sqlite/aiosqlite.py b/lib/sqlalchemy/dialects/sqlite/aiosqlite.py\n--- a/lib/sqlalchemy/dialects/sqlite/aiosqlite.py\n+++ b/lib/sqlalchemy/dialects/sqlite/aiosqlite.py\n@@ -226,15 +226,5 @@\n         try:\n             await_(self._connection.close())\n-        except ValueError:\n-            # this is undocumented for aiosqlite, that ValueError\n-            # was raised if .close() was called more than once, which is\n-            # both not customary for DBAPI and is also not a DBAPI.Error\n-            # exception. This is now fixed in aiosqlite via my PR\n-            # https://github.com/omnilib/aiosqlite/pull/238, so we can be\n-            # assured this will not become some other kind of exception,\n-            # since it doesn't raise anymore.\n-\n-            pass\n         except Exception as error:\n             self._handle_exception(error)\n",
+        "appliedDiff": "diff --git a/lib/sqlalchemy/dialects/sqlite/aiosqlite.py b/lib/sqlalchemy/dialects/sqlite/aiosqlite.py\nindex 6273c45..d2fbef4 100644\n--- a/lib/sqlalchemy/dialects/sqlite/aiosqlite.py\n+++ b/lib/sqlalchemy/dialects/sqlite/aiosqlite.py\n@@ -226,16 +226,6 @@ class AsyncAdapt_aiosqlite_connection(\n     def close(self) -> None:\n         try:\n             await_(self._connection.close())\n-        except ValueError:\n-            # this is undocumented for aiosqlite, that ValueError\n-            # was raised if .close() was called more than once, which is\n-            # both not customary for DBAPI and is also not a DBAPI.Error\n-            # exception. This is now fixed in aiosqlite via my PR\n-            # https://github.com/omnilib/aiosqlite/pull/238, so we can be\n-            # assured this will not become some other kind of exception,\n-            # since it doesn't raise anymore.\n-\n-            pass\n         except Exception as error:\n             self._handle_exception(error)\n \n",
+        "applyMode": "recount",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2023-05-07T17:15:38.000Z",
+          "outlivedDays": 1324
+        },
+        "testCommand": "env PYTHONPATH=lib /Users/malay/dev/projects/night-shift/crew/.venvs/sqlalchemy/bin/python -m pytest -q -n 8 -p no:cacheprovider test --ignore=test/typing",
+        "baselineDurationMs": 383443,
+        "patchedDurationMs": 293878
+      }
+    },
+    {
+      "id": "lib/sqlalchemy/orm/bulk_persistence.py:1007:python/mypy/issue/14027",
+      "record": {
+        "file": "lib/sqlalchemy/orm/bulk_persistence.py",
+        "line": 1007,
+        "comment": "# workaround for mypy https://github.com/python/mypy/issues/14027",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 14027,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "latest mypy 0.990 crashes with SQLAlchemy main",
+        "closed_at": "2022-11-11T20:08:31Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/lib/sqlalchemy/orm/bulk_persistence.py b/lib/sqlalchemy/orm/bulk_persistence.py\nindex 0000000..1111111 100644\n--- a/lib/sqlalchemy/orm/bulk_persistence.py\n+++ b/lib/sqlalchemy/orm/bulk_persistence.py\n@@ -1007,5 +1007,1 @@\n-            # workaround for mypy https://github.com/python/mypy/issues/14027\n-            def _eval_condition(obj):\n-                return True\n-\n-            eval_condition = _eval_condition\n+            eval_condition = lambda obj: True\n",
+        "appliedDiff": "diff --git a/lib/sqlalchemy/orm/bulk_persistence.py b/lib/sqlalchemy/orm/bulk_persistence.py\nindex 90c4efe..da205e7 100644\n--- a/lib/sqlalchemy/orm/bulk_persistence.py\n+++ b/lib/sqlalchemy/orm/bulk_persistence.py\n@@ -1004,11 +1004,7 @@ class _BulkUDCompileState(_ORMDMLState):\n         if crit:\n             eval_condition = evaluator_compiler.process(*crit)\n         else:\n-            # workaround for mypy https://github.com/python/mypy/issues/14027\n-            def _eval_condition(obj):\n-                return True\n-\n-            eval_condition = _eval_condition\n+            eval_condition = lambda obj: True\n \n         return eval_condition\n \n",
+        "applyMode": "zero-context",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2022-11-11T20:08:31.000Z",
+          "outlivedDays": 1501
+        },
+        "testCommand": "env PYTHONPATH=lib /Users/malay/dev/projects/night-shift/crew/.venvs/sqlalchemy/bin/python -m pytest -q -n 8 -p no:cacheprovider test --ignore=test/typing",
+        "baselineDurationMs": 326417,
+        "patchedDurationMs": 346331
+      }
+    },
+    {
+      "id": "lib/sqlalchemy/sql/base.py:186:python/mypy/issue/14640",
+      "record": {
+        "file": "lib/sqlalchemy/sql/base.py",
+        "line": 186,
+        "comment": "# Remove when https://github.com/python/mypy/issues/14640 will be fixed",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 14640,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "`Self` as return type annotation in base class method breaks multi-inheritance",
+        "closed_at": "2025-01-16T02:25:35Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Removing the _Self TypeVar breaks the _clone method’s type hints, which may cause runtime errors if annotations are evaluated.",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2025-01-16T02:25:35.000Z",
+          "outlivedDays": 705
+        }
+      }
+    },
+    {
+      "id": "lib/sqlalchemy/testing/assertions.py:490:python-greenlet/greenlet/issue/242",
+      "record": {
+        "file": "lib/sqlalchemy/testing/assertions.py",
+        "line": 490,
+        "comment": "# it's generally a good idea to not carry traceback objects outside\n    # of the except: block, but in this case especially we seem to have\n    # hit some bug in either python 3.10.0b2 or greenlet or both which\n    # this seems to fix:\n    # https://github.com/python-greenlet/greenlet/issues/242",
+        "owner": "python-greenlet",
+        "repo": "greenlet",
+        "number": 242,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "segfault appears as of Python 3.10.0b2",
+        "closed_at": "2021-06-03T15:03:04Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "unusable",
+        "reason": "agent did not return a diff or KEEP line",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2021-06-03T15:03:04.000Z",
+          "outlivedDays": 2028
+        }
+      }
+    },
+    {
+      "id": "lib/sqlalchemy/connectors/aioodbc.py:29:aio-libs/aioodbc/issue/451",
+      "record": {
+        "file": "lib/sqlalchemy/connectors/aioodbc.py",
+        "line": 29,
+        "comment": "# see https://github.com/aio-libs/aioodbc/issues/451",
+        "owner": "aio-libs",
+        "repo": "aioodbc",
+        "number": 451,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "implement pyodbc.setinputsizes",
+        "closed_at": "2023-10-28T18:50:56Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The comment refers to aioodbc issue 451, which is unrelated to the linked pyodbc issue, so it isn’t a workaround for that issue and should remain.",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2023-10-28T18:50:56.000Z",
+          "outlivedDays": 1150
+        }
+      }
+    },
+    {
+      "id": "lib/sqlalchemy/connectors/aioodbc.py:61:aio-libs/aioodbc/issue/448",
+      "record": {
+        "file": "lib/sqlalchemy/connectors/aioodbc.py",
+        "line": 61,
+        "comment": "# https://github.com/aio-libs/aioodbc/issues/448\n        # self._connection.autocommit = value",
+        "owner": "aio-libs",
+        "repo": "aioodbc",
+        "number": 448,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "please release the bugfix for .autocommit (0.4.1) ?",
+        "closed_at": "2023-10-28T19:12:18Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "unusable",
+        "reason": "agent did not return a diff or KEEP line",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2023-10-28T19:12:18.000Z",
+          "outlivedDays": 1150
+        }
+      }
+    },
+    {
+      "id": "lib/sqlalchemy/connectors/asyncio.py:317:aio-libs/aioodbc/issue/451",
+      "record": {
+        "file": "lib/sqlalchemy/connectors/asyncio.py",
+        "line": 317,
+        "comment": "# NOTE: this is overridden in aioodbc due to\n        # see https://github.com/aio-libs/aioodbc/issues/451\n        # right now",
+        "owner": "aio-libs",
+        "repo": "aioodbc",
+        "number": 451,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "implement pyodbc.setinputsizes",
+        "closed_at": "2023-10-28T18:50:56Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "the comment refers to an aioodbc issue unrelated to the linked pyodbc.setinputsizes issue, so it is not a workaround for that issue.",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2023-10-28T18:50:56.000Z",
+          "outlivedDays": 1150
+        }
+      }
+    },
+    {
+      "id": "lib/sqlalchemy/dialects/oracle/provision.py:201:oracle/python-cx_Oracle/issue/530",
+      "record": {
+        "file": "lib/sqlalchemy/dialects/oracle/provision.py",
+        "line": 201,
+        "comment": "# this was meant to work around this issue:\n        # https://github.com/oracle/python-cx_Oracle/issues/530\n        # invalidate oracle connections that had 2pc set up\n        # however things are too complex with some of the 2pc tests,\n        # so just block cx_oracle from being used in 2pc tests (use oracledb\n        # instead)\n        # if \"cx_oracle_xid\" in connection_record.info:\n        #    connection_record.invalidate()",
+        "owner": "oracle",
+        "repo": "python-cx_Oracle",
+        "number": 530,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "how to return cx_Oracle connection to \"normal\" state after using begin() w xid, e.g. xa_end (?)",
+        "closed_at": "2021-05-19T02:09:12Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "unusable",
+        "reason": "agent did not return a diff or KEEP line",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2021-05-19T02:09:12.000Z",
+          "outlivedDays": 2043
+        }
+      }
+    },
+    {
+      "id": "lib/sqlalchemy/dialects/oracle/provision.py:210:oracle/python-cx_Oracle/issue/519",
+      "record": {
+        "file": "lib/sqlalchemy/dialects/oracle/provision.py",
+        "line": 210,
+        "comment": "# clear statement cache on all connections that were used\n        # https://github.com/oracle/python-cx_Oracle/issues/519\n        # TODO: oracledb claims to have this feature built in somehow,\n        # see if that's in use and/or if it needs to be enabled\n        # (or if this doesn't even apply to the newer oracle's we're using)",
+        "owner": "oracle",
+        "repo": "python-cx_Oracle",
+        "number": 519,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "the widely not understood ORA-03106 can be reproduced w/ cx_Oracle's stmt cache feature ( as well as ORA-00932)",
+        "closed_at": "2022-06-06T02:22:55Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "unusable",
+        "reason": "agent did not return a diff or KEEP line",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2022-06-06T02:22:55.000Z",
+          "outlivedDays": 1660
+        }
+      }
+    },
+    {
+      "id": "lib/sqlalchemy/dialects/postgresql/asyncpg.py:1117:MagicStack/asyncpg/pull-request/1189",
+      "record": {
+        "file": "lib/sqlalchemy/dialects/postgresql/asyncpg.py",
+        "line": 1117,
+        "comment": "# class 10 (XQuery) has an exception class only as of asyncpg 0.30.0\n        # (https://github.com/MagicStack/asyncpg/pull/1189)",
+        "owner": "MagicStack",
+        "repo": "asyncpg",
+        "number": 1189,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Test on PostgreSQL 17",
+        "closed_at": "2024-10-18T15:15:31Z"
+      },
+      "status": "pending"
+    },
+    {
+      "id": "lib/sqlalchemy/dialects/postgresql/psycopg.py:456:psycopg/psycopg/issue/83",
+      "record": {
+        "file": "lib/sqlalchemy/dialects/postgresql/psycopg.py",
+        "line": 456,
+        "comment": "# see https://github.com/psycopg/psycopg/issues/83",
+        "owner": "psycopg",
+        "repo": "psycopg",
+        "number": 83,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Add context that can be used to register adapters",
+        "closed_at": "2021-09-26T18:47:39Z"
+      },
+      "status": "pending"
+    },
+    {
+      "id": "lib/sqlalchemy/dialects/sqlite/base.py:2199:python/cpython/issue/93421",
+      "record": {
+        "file": "lib/sqlalchemy/dialects/sqlite/base.py",
+        "line": 2199,
+        "comment": "# sqlite issue:\n    # https://github.com/python/cpython/issues/93421\n    # note this parameter is no longer used by the ORM or default dialect\n    # see #9414",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 93421,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "SQLite rowcount is corrupted when combining UPDATE RETURNING w/ table that is dropped and recreated ",
+        "closed_at": "2022-06-08T10:43:54Z"
+      },
+      "status": "pending"
+    },
+    {
+      "id": "lib/sqlalchemy/engine/base.py:1331:python/mypy/issue/20651",
+      "record": {
+        "file": "lib/sqlalchemy/engine/base.py",
+        "line": 1331,
+        "comment": "# special case to handle mypy issue:\n    # https://github.com/python/mypy/issues/20651",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 20651,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Incorrect type inference with PEP 646 Unpack and self-type annotations",
+        "closed_at": "2026-09-23T12:59:38Z"
+      },
+      "status": "pending"
+    },
+    {
+      "id": "lib/sqlalchemy/engine/result.py:1121:python/mypy/issue/20651",
+      "record": {
+        "file": "lib/sqlalchemy/engine/result.py",
+        "line": 1121,
+        "comment": "# special case to handle mypy issue:\n    # https://github.com/python/mypy/issues/20651",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 20651,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Incorrect type inference with PEP 646 Unpack and self-type annotations",
+        "closed_at": "2026-09-23T12:59:38Z"
+      },
+      "status": "pending"
+    },
+    {
+      "id": "lib/sqlalchemy/ext/asyncio/engine.py:746:python/mypy/issue/20651",
+      "record": {
+        "file": "lib/sqlalchemy/ext/asyncio/engine.py",
+        "line": 746,
+        "comment": "# special case to handle mypy issue:\n    # https://github.com/python/mypy/issues/20651",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 20651,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Incorrect type inference with PEP 646 Unpack and self-type annotations",
+        "closed_at": "2026-09-23T12:59:38Z"
+      },
+      "status": "pending"
+    },
+    {
+      "id": "lib/sqlalchemy/ext/asyncio/session.py:662:python/mypy/issue/20651",
+      "record": {
+        "file": "lib/sqlalchemy/ext/asyncio/session.py",
+        "line": 662,
+        "comment": "# special case to handle mypy issue:\n    # https://github.com/python/mypy/issues/20651",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 20651,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Incorrect type inference with PEP 646 Unpack and self-type annotations",
+        "closed_at": "2026-09-23T12:59:38Z"
+      },
+      "status": "pending"
+    },
+    {
+      "id": "lib/sqlalchemy/ext/mutable.py:815:python/mypy/issue/14858",
+      "record": {
+        "file": "lib/sqlalchemy/ext/mutable.py",
+        "line": 815,
+        "comment": "# from https://github.com/python/mypy/issues/14858",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 14858,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "mypy 1.1.1 spits out invalid python suggestions for overloads",
+        "closed_at": "2023-08-14T16:34:11Z"
+      },
+      "status": "pending"
+    },
+    {
+      "id": "lib/sqlalchemy/orm/decl_api.py:735:microsoft/pylance-release/issue/3484",
+      "record": {
+        "file": "lib/sqlalchemy/orm/decl_api.py",
+        "line": 735,
+        "comment": "# pyright/pylance do not consider a classmethod a ClassVar so use Any\n        # https://github.com/microsoft/pylance-release/issues/3484",
+        "owner": "microsoft",
+        "repo": "pylance-release",
+        "number": 3484,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Is a classmethod a classvar?",
+        "closed_at": "2022-12-04T20:38:07Z"
+      },
+      "status": "pending"
+    },
+    {
+      "id": "lib/sqlalchemy/orm/session.py:2564:python/mypy/issue/20651",
+      "record": {
+        "file": "lib/sqlalchemy/orm/session.py",
+        "line": 2564,
+        "comment": "# special case to handle mypy issue:\n    # https://github.com/python/mypy/issues/20651",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 20651,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Incorrect type inference with PEP 646 Unpack and self-type annotations",
+        "closed_at": "2026-09-23T12:59:38Z"
+      },
+      "status": "pending"
+    },
+    {
+      "id": "lib/sqlalchemy/sql/compiler.py:2464:python/mypy/issue/14027",
+      "record": {
+        "file": "lib/sqlalchemy/sql/compiler.py",
+        "line": 2464,
+        "comment": "# work around mypy https://github.com/python/mypy/issues/14027",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 14027,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "latest mypy 0.990 crashes with SQLAlchemy main",
+        "closed_at": "2022-11-11T20:08:31Z"
+      },
+      "status": "pending"
+    },
+    {
+      "id": "lib/sqlalchemy/testing/plugin/pytestplugin.py:483:pytest-dev/pytest/issue/9343",
+      "record": {
+        "file": "lib/sqlalchemy/testing/plugin/pytestplugin.py",
+        "line": 483,
+        "comment": "# this is now after all the fixture teardown have run, the class can be\n    # finalized. Since pytest v7 this finalizer can no longer be added in\n    # pytest_runtest_setup since the class has not yet been setup at that\n    # time.\n    # See https://github.com/pytest-dev/pytest/issues/9343",
+        "owner": "pytest-dev",
+        "repo": "pytest",
+        "number": 9343,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Slowdown of pytest collection in sqlalchemy in python 3.9+",
+        "closed_at": "2021-11-28T16:55:52Z"
+      },
+      "status": "pending"
+    },
+    {
+      "id": "lib/sqlalchemy/util/concurrency.py:86:python-greenlet/greenlet/pull-request/198",
+      "record": {
+        "file": "lib/sqlalchemy/util/concurrency.py",
+        "line": 86,
+        "comment": "# If greenlet.gr_context is present in current version of greenlet,\n            # it will be set with the current context on creation.\n            # Refs: https://github.com/python-greenlet/greenlet/pull/198",
+        "owner": "python-greenlet",
+        "repo": "greenlet",
+        "number": 198,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Add the ability to modify a greenlet's contextvars context",
+        "closed_at": "2020-11-11T16:11:06Z"
+      },
+      "status": "pending"
+    },
+    {
+      "id": "lib/sqlalchemy/util/concurrency.py:91:python-greenlet/greenlet/issue/173",
+      "record": {
+        "file": "lib/sqlalchemy/util/concurrency.py",
+        "line": 91,
+        "comment": "# implementation based on snaury gist at\n            # https://gist.github.com/snaury/202bf4f22c41ca34e56297bae5f33fef\n            # Issue for context: https://github.com/python-greenlet/greenlet/issues/173 # noqa: E501",
+        "owner": "python-greenlet",
+        "repo": "greenlet",
+        "number": 173,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Strange interaction with multiple greenlets with the same parent and asyncio/coroutine/generator",
+        "closed_at": "2020-07-10T18:03:47Z"
+      },
+      "status": "pending"
+    },
+    {
+      "id": "lib/sqlalchemy/util/langhelpers.py:1354:python/mypy/issue/12440",
+      "record": {
+        "file": "lib/sqlalchemy/util/langhelpers.py",
+        "line": 1354,
+        "comment": "# despite many attempts to get Mypy to recognize an overridden descriptor\n# where one is memoized and the other isn't, there seems to be no reliable\n# way other than completely deceiving the type checker into thinking there\n# is just one single descriptor type everywhere.  Otherwise, if a superclass\n# has non-memoized and subclass has memoized, that requires\n# \"class memoized(non_memoized)\".  but then if a superclass has memoized and\n# superclass has non-memoized, the class hierarchy of the descriptors\n# would need to be reversed; \"class non_memoized(memoized)\".  so there's no\n# way to achieve this.\n# additional issues, RO properties:\n# https://github.com/python/mypy/issues/12440",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 12440,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "mypy claims compatible types are incompatible when non-related mixin classes are present",
+        "closed_at": "2025-02-09T18:26:43Z"
+      },
+      "status": "pending"
+    },
+    {
+      "id": "lib/sqlalchemy/util/typing.py:113:microsoft/pyright/issue/3025",
+      "record": {
+        "file": "lib/sqlalchemy/util/typing.py",
+        "line": 113,
+        "comment": "# work around https://github.com/microsoft/pyright/issues/3025",
+        "owner": "microsoft",
+        "repo": "pyright",
+        "number": 3025,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "pyright is confused by Literal['*'] when the Literal symbol was imported from a module that is not \"typing\"",
+        "closed_at": "2022-02-10T18:14:16Z"
+      },
+      "status": "pending"
+    }
+  ],
+  "stoppedReason": "agent_unavailable"
+}

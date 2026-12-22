@@ -1,0 +1,342 @@
+{
+  "started": "2026-12-22T14:13:24.961Z",
+  "hours": 7,
+  "candidates": [
+    {
+      "id": "mypy/dmypy/client.py:554:python/cpython/issue/74261",
+      "record": {
+        "file": "mypy/dmypy/client.py",
+        "line": 554,
+        "comment": "# Enable ANSI color codes for Windows cmd using this strange workaround\n        # ( see https://github.com/python/cpython/issues/74261 )",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 74261,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Printing ANSI Escape Sequences on Windows 10",
+        "closed_at": "2017-04-21T23:43:22Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/mypy/dmypy/client.py b/mypy/dmypy/client.py\n@@\n-    if os.name == \"nt\":\n-        # Enable ANSI color codes for Windows cmd using this strange workaround\n-        # ( see https://github.com/python/cpython/issues/74261 )\n-        os.system(\"\")\n \n*** End of File ***\n",
+        "age": {
+          "writtenAt": "2025-05-15T20:07:42.000Z",
+          "fixedAt": "2017-04-21T23:43:22.000Z",
+          "outlivedDays": 3531
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 10 -p no:cacheprovider mypy/test mypyc/test --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testPep561TestIncremental --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedNamespaceSubpackage",
+        "baselineDurationMs": 801435
+      }
+    },
+    {
+      "id": "mypy/semanal.py:7324:mypyc/mypyc/issue/892",
+      "record": {
+        "file": "mypy/semanal.py",
+        "line": 7324,
+        "comment": "# I promise this type checks; I'm just making mypyc issues go away.\n        # mypyc is absolutely convinced that `symbol_node` narrows to a Var in the following,\n        # when it can also be a FuncBase. Once fixed, `f` in the following can be removed.\n        # See also https://github.com/mypyc/mypyc/issues/892",
+        "owner": "mypyc",
+        "repo": "mypyc",
+        "number": 892,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "isinstance failure with complex class hierarchy",
+        "closed_at": "2025-01-21T14:57:43Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "unusable",
+        "reason": "agent did not return a diff or KEEP line",
+        "age": {
+          "writtenAt": "2022-02-17T14:51:47.000Z",
+          "fixedAt": "2025-01-21T14:57:43.000Z",
+          "outlivedDays": 699
+        }
+      }
+    },
+    {
+      "id": "mypy/checker.py:7441:mypyc/mypyc/issue/586",
+      "record": {
+        "file": "mypy/checker.py",
+        "line": 7441,
+        "comment": "# Refactoring these two indexing replay functions is surprisingly\n                    # tricky -- see https://github.com/python/mypy/pull/7917, which\n                    # was blocked by https://github.com/mypyc/mypyc/issues/586",
+        "owner": "mypyc",
+        "repo": "mypyc",
+        "number": 586,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Support protocols",
+        "closed_at": "2020-06-02T16:02:09Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "unclear what plain code should replace the workaround functions.",
+        "age": {
+          "writtenAt": "2019-11-13T02:02:59.000Z",
+          "fixedAt": "2020-06-02T16:02:09.000Z",
+          "outlivedDays": 2393
+        }
+      }
+    },
+    {
+      "id": "mypy/nodes.py:5221:python/cpython/pull-request/99958",
+      "record": {
+        "file": "mypy/nodes.py",
+        "line": 5221,
+        "comment": "# Specified outside of PEP 681:\n        # frozen_default was added to CPythonin https://github.com/python/cpython/pull/99958 citing\n        # positive discussion in typing-sig",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 99958,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "gh-99957: Add `frozen_default` parameter on `dataclass_transform`",
+        "closed_at": "2022-12-06T03:35:43Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/mypy/nodes.py b/mypy/nodes.py\n@@\n         *,\n         eq_default: bool | None = None,\n         order_default: bool | None = None,\n         kw_only_default: bool | None = None,\n         field_specifiers: tuple[str, ...] | None = None,\n-        # Specified outside of PEP 681:\n-        # frozen_default was added to CPythonin https://github.com/python/cpython/pull/99958 citing\n-        # positive discussion in typing-sig\n         frozen_default: bool | None = None,\n     ) -> None:\n",
+        "age": {
+          "writtenAt": "2023-02-08T10:49:29.000Z",
+          "fixedAt": "2022-12-06T03:35:43.000Z",
+          "outlivedDays": 1477
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 10 -p no:cacheprovider mypy/test mypyc/test --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testPep561TestIncremental --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedNamespaceSubpackage",
+        "baselineDurationMs": 711283
+      }
+    },
+    {
+      "id": "mypy/plugins/attrs.py:647:python-attrs/attrs/pull-request/1457",
+      "record": {
+        "file": "mypy/plugins/attrs.py",
+        "line": 647,
+        "comment": "# The class decorator kw_only value can be overridden by the attribute value\n    # See https://github.com/python-attrs/attrs/pull/1457",
+        "owner": "python-attrs",
+        "repo": "attrs",
+        "number": 1457,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Make `kw_only=True` behavior consistent with dataclasses",
+        "closed_at": "2025-08-04T06:49:22Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/mypy/plugins/attrs.py b/mypy/plugins/attrs.py\n@@\n-    # The class decorator kw_only value can be overridden by the attribute value\n-    # See https://github.com/python-attrs/attrs/pull/1457\n     kw_only = _get_bool_argument(ctx, rvalue, \"kw_only\", class_kw_only)\n",
+        "age": {
+          "writtenAt": "2026-03-03T22:42:21.000Z",
+          "fixedAt": "2025-08-04T06:49:22.000Z",
+          "outlivedDays": 505
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 10 -p no:cacheprovider mypy/test mypyc/test --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testPep561TestIncremental --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedNamespaceSubpackage",
+        "baselineDurationMs": 696405,
+        "failingOutput": "    | Enable tracemalloc to get traceback where the object was allocated.\n    | See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n    +---------------- 2 ----------------\n    | Traceback (most recent call last):\n    |   File \"/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/subprocess.py\", line 1140, in __del__\n    |     _warn(\"subprocess %s is still running\" % self.pid,\n    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |           ResourceWarning, source=self)\n    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    | ResourceWarning: subprocess 10204 is still running\n    | \n    | The above exception was the direct cause of the following exception:\n    | \n    | Traceback (most recent call last):\n    |   File \"/Users/malay/dev/projects/night-shift/crew/.venvs/mypy/lib/python3.13/site-packages/_pytest/unraisableexception.py\", line 67, in collect_unraisable\n    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))\n    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    | pytest.PytestUnraisableExceptionWarning: Exception ignored in: <function Popen.__del__ at 0x10158c540>\n    | Enable tracemalloc to get traceback where the object was allocated.\n    | See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n    +------------------------------------\n------------------------------ Captured log call -------------------------------\nINFO     root:dist.py:1044 running build_ext\nINFO     root:build_ext.py:552 building 'testgroup__mypyc' extension\nINFO     compilers.C.base:base.py:1176 cc -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -I/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-Q1KDiC/copy/mypyc/lib-rt -Ibuild -I/Users/malay/dev/projects/night-shift/crew/.venvs/mypy/include -I/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/include/python3.13 -c build/__native_testgroup.c -o build/temp.macosx-11.0-arm64-cpython-313/build/__native_testgroup.o -O0 -g1 -fvisibility=hidden -Werror -Wno-unused-function -Wno-unused-label -Wno-unreachable-code -Wno-unused-variable -Wno-unused-command-line-argument -Wno-unknown-warning-option -Wno-unused-but-set-variable -Wno-ignored-optimization-argument -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -Wno-cpp -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -UNDEBUG\nINFO     compilers.C.base:base.py:1176 cc -bundle -undefined dynamic_lookup -arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40 build/temp.macosx-11.0-arm64-cpython-313/build/__native_testgroup.o -L/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib -o build/lib.macosx-11.0-arm64-cpython-313/testgroup__mypyc.cpython-313-darwin.so\nINFO     root:build_ext.py:552 building 'native' extension\nINFO     compilers.C.base:base.py:1176 cc -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -I/Users/malay/dev/projects/night-shift/crew/.venvs/mypy/include -I/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/include/python3.13 -c build/native.c -o build/temp.macosx-11.0-arm64-cpython-313/build/native.o -O0 -g1 -fvisibility=hidden -Werror -Wno-unused-function -Wno-unused-label -Wno-unreachable-code -Wno-unused-variable -Wno-unused-command-line-argument -Wno-unknown-warning-option -Wno-unused-but-set-variable -Wno-ignored-optimization-argument -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -Wno-cpp -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -UNDEBUG\nINFO     compilers.C.base:base.py:1176 cc -bundle -undefined dynamic_lookup -arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40 build/temp.macosx-11.0-arm64-cpython-313/build/native.o -L/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib -o build/lib.macosx-11.0-arm64-cpython-313/native.cpython-313-darwin.so\nINFO     root:build_ext.py:552 building 'other_target' extension\nINFO     compilers.C.base:base.py:1176 cc -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -I/Users/malay/dev/projects/night-shift/crew/.venvs/mypy/include -I/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/include/python3.13 -c build/other_target.c -o build/temp.macosx-11.0-arm64-cpython-313/build/other_target.o -O0 -g1 -fvisibility=hidden -Werror -Wno-unused-function -Wno-unused-label -Wno-unreachable-code -Wno-unused-variable -Wno-unused-command-line-argument -Wno-unknown-warning-option -Wno-unused-but-set-variable -Wno-ignored-optimization-argument -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -Wno-cpp -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -UNDEBUG\nINFO     compilers.C.base:base.py:1176 cc -bundle -undefined dynamic_lookup -arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40 build/temp.macosx-11.0-arm64-cpython-313/build/other_target.o -L/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib -o build/lib.macosx-11.0-arm64-cpython-313/other_target.cpython-313-darwin.so\nINFO     root:file_util.py:128 copying build/lib.macosx-11.0-arm64-cpython-313/testgroup__mypyc.cpython-313-darwin.so -> \nINFO     root:file_util.py:128 copying build/lib.macosx-11.0-arm64-cpython-313/native.cpython-313-darwin.so -> \nINFO     root:file_util.py:128 copying build/lib.macosx-11.0-arm64-cpython-313/other_target.cpython-313-darwin.so ->\n=========================== short test summary info ============================\nFAILED mypyc/test/test_run.py::TestRunSeparate::run-multimodule.test::testPackageCycleInheritedEq_separate\nFAILED mypyc/test/test_run.py::TestRunSeparate::run-multimodule.test::testNativeModuleDoesNotReexecuteAfterFinalizationFailure_separate\n2 failed, 14926 passed, 354 skipped, 11 xfailed, 50 subtests passed in 695.93s (0:11:35)\n"
+      }
+    },
+    {
+      "id": "mypy/stubtest.py:1292:python/typeshed/issue/7344",
+      "record": {
+        "file": "mypy/stubtest.py",
+        "line": 1292,
+        "comment": "# Don't raise an error if the stub is a coroutine, but the runtime isn't.\n    # That results in false positives.\n    # See https://github.com/python/typeshed/issues/7344",
+        "owner": "python",
+        "repo": "typeshed",
+        "number": 7344,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Stubtest failed on Tue Feb 22 2022",
+        "closed_at": "2022-02-22T01:05:46Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/mypy/stubtest.py b/mypy/stubtest.py\n@@\n-1292:     # Don't raise an error if the stub is a coroutine, but the runtime isn't.\n-1293:     # That results in false positives.\n-1294:     # See https://github.com/python/typeshed/issues/7344\n-1295:     if runtime_is_coroutine and not stub.is_coroutine:\n-1296:         yield Error(\n-1297:             object_path,\n-1298:             'is an \"async def\" function at runtime, but not in the stub',\n-1299:             stub,\n-1300:             runtime,\n-1301:             stub_desc=stub_desc,\n-1302:             runtime_desc=runtime_sig_desc,\n-1303:         )\n-1304: \n+1292: \n+1304: \n",
+        "age": {
+          "writtenAt": "2022-02-27T22:33:50.000Z",
+          "fixedAt": "2022-02-22T01:05:46.000Z",
+          "outlivedDays": 1764
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 10 -p no:cacheprovider mypy/test mypyc/test --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testPep561TestIncremental --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedNamespaceSubpackage",
+        "baselineDurationMs": 673834
+      }
+    },
+    {
+      "id": "mypy/stubtest.py:2072:python/typeshed/pull-request/5762",
+      "record": {
+        "file": "mypy/stubtest.py",
+        "line": 2072,
+        "comment": "# inspect.signature throws ValueError all the time\n        # catch RuntimeError because of https://bugs.python.org/issue39504\n        # catch TypeError because of https://github.com/python/typeshed/pull/5762\n        # catch AttributeError because of inspect.signature(_curses.window.border)",
+        "owner": "python",
+        "repo": "typeshed",
+        "number": 5762,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Add setuptools stubs",
+        "closed_at": "2021-09-19T02:45:23Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The surrounding try/except block is a safety net for various runtime errors in inspect.signature; removing it or altering its behavior could cause unhandled exceptions during runtime signature resolution, which may break callers that rely on the fallback to None.",
+        "age": {
+          "writtenAt": "2021-08-02T00:51:16.000Z",
+          "fixedAt": "2021-09-19T02:45:23.000Z",
+          "outlivedDays": 1920
+        }
+      }
+    },
+    {
+      "id": "mypyc/build.py:866:mypyc/mypyc/issue/956",
+      "record": {
+        "file": "mypyc/build.py",
+        "line": 866,
+        "comment": "# Disables C Preprocessor (cpp) warnings\n            # See https://github.com/mypyc/mypyc/issues/956",
+        "owner": "mypyc",
+        "repo": "mypyc",
+        "number": 956,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Cannot test/install mypyc on Arch Linux",
+        "closed_at": "2022-11-03T12:55:18Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/mypybuild/build.py b/mypybuild/build.py\nindex 9f4c2a1..3d2e9b6 100644\n--- a/mypybuild/build.py\n+++ b/mypybuild/build.py\n@@\n     \"-Wno-stringop-overflow\",\n-    # Disables C Preprocessor (cpp) warnings\n-    # See https://github.com/mypyc/mypyc/issues/956\n-    \"-Wno-cpp\",\n     \"-Wno-array-bounds\",\n     \"-Wno-stringop-overread\",\n     \"-Wno-stringop-overflow\",\n   ]\"\n",
+        "age": {
+          "writtenAt": "2026-01-21T13:37:51.000Z",
+          "fixedAt": "2022-11-03T12:55:18.000Z",
+          "outlivedDays": 1510
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 10 -p no:cacheprovider mypy/test mypyc/test --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testPep561TestIncremental --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedNamespaceSubpackage",
+        "baselineDurationMs": 703975,
+        "failingOutput": "../temporary-trial-cpwdBY/copy/mypy/test/testpep561.py:92: in test_pep561\n    install_package(pkg, python_executable, editable)\n../temporary-trial-cpwdBY/copy/mypy/test/testpep561.py:71: in install_package\n    raise Exception(proc.stdout.decode(\"utf-8\") + proc.stderr.decode(\"utf-8\"))\nE   Exception: Processing ./.\nE     Installing build dependencies: started\nE     Installing build dependencies: finished with status 'error'\nE     error: subprocess-exited-with-error\nE     \nE     × installing build dependencies did not run successfully.\nE     │ exit code: 1\nE     ╰─> [16 lines of output]\nE         WARNING: Cache entry deserialization failed, entry ignored\nE         Collecting hatchling==1.18\nE           Using cached hatchling-1.18.0-py3-none-any.whl.metadata (3.8 kB)\nE         WARNING: Cache entry deserialization failed, entry ignored\nE         Collecting editables>=0.3 (from hatchling==1.18)\nE           Using cached editables-0.6-py3-none-any.whl.metadata (3.1 kB)\nE         WARNING: Cache entry deserialization failed, entry ignored\nE         Collecting packaging>=21.3 (from hatchling==1.18)\nE           Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)\nE         WARNING: Cache entry deserialization failed, entry ignored\nE         Collecting pathspec>=0.10.1 (from hatchling==1.18)\nE           Using cached pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)\nE         WARNING: Cache entry deserialization failed, entry ignored\nE         INFO: pip is looking at multiple versions of hatchling to determine which version is compatible with other requirements. This could take a while.\nE         ERROR: Could not find a version that satisfies the requirement pluggy>=1.0.0 (from hatchling) (from versions: none)\nE         ERROR: No matching distribution found for pluggy>=1.0.0\nE         [end of output]\nE     \nE     note: This error originates from a subprocess, and is likely not a problem with pip.\nE   WARNING: Cache entry deserialization failed, entry ignored\nE   \nE   [notice] A new release of pip is available: 26.0.1 -> 26.3.1\nE   [notice] To update, run: /var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/tmpukufmiph/bin/python -m pip install --upgrade pip\nE   ERROR: Failed to build 'file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-cpwdBY/copy/test-data/packages/typedpkg' when installing build dependencies\n=========================== short test summary info ============================\nFAILED mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedPkgNoSitePkgsIgnoredImports\n1 failed, 14927 passed, 354 skipped, 11 xfailed, 50 subtests passed in 703.55s (0:11:43)\n"
+      }
+    },
+    {
+      "id": "mypyc/ir/ops.py:1520:mypyc/mypyc/issue/932",
+      "record": {
+        "file": "mypyc/ir/ops.py",
+        "line": 1520,
+        "comment": "# We can't have this in the IntOp class body, because of\n# https://github.com/mypyc/mypyc/issues/932.",
+        "owner": "mypyc",
+        "repo": "mypyc",
+        "number": 932,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Crash on accessing class attribute in class body",
+        "closed_at": "2026-10-08T12:11:09Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/mypy/ir/ops.py b/mypy/ir/ops.py\n@@\n-1520: # We can't have this in the IntOp class body, because of\n-1521: # https://github.com/mypyc/mypyc/issues/932.\n+1520: \n 1522: int_op_to_id: Final = {op: op_id for op_id, op in IntOp.op_str.items()}\n \n 1523: \n 1524: @final\n 1525: class ComparisonOp(RegisterOp):\n 1526:     \"\"\"Low-level comparison op for integers and pointers.\n 1527: \n 1528:     Both unsigned and signed comparisons are supported. Supports\n 1529:     comparisons between fixed-width integer types and pointer types.\n 1530:     The operands should have matching sizes.\n 1531: \n 1532:     The result is always a bit (representing a boolean).\n 1533: \n 1534:     Python semantics, such as calling __eq__, are not supported.\n 1535:     \"\"\"\n 1536: \n 1537:     # Must be ERR_NEVER or ERR_FALSE. ERR_FALSE means that a false result\n 1538:     # indicates that an exception has been raised and should be propagated.\n 1539:     error_kind = ERR_NEVER\n 1540: \n 1541:     # S for signed and U for unsigned\n 1542:     EQ: Final = 100\n 1543:     NEQ: Final = 101\n 1544:     SLT: Final = 102\n 1545:     SGT: Final = 103\n 1546:     SLE: Final = 104\n 1547:     SGE: Final = 105\n 1548:     ULT: Final = 106\n 1549:     UGT: Final = 107\n 1550:     ULE: Final = 108\n 1551:     UGE: Final = 109\n 1552: \n 1553:     op_str: Final = {\n 1554:         EQ: \"==\",\n 1555:         NEQ: \"!=\",\n 1556:         SLT: \"<\",\n 1557:         SGT: \">\",\n 1558:         SLE: \"<=\",\n 1559:         SGE: \">=\",\n",
+        "age": {
+          "writtenAt": "2022-06-11T18:19:19.000Z",
+          "fixedAt": "2026-10-08T12:11:09.000Z",
+          "outlivedDays": 75
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 10 -p no:cacheprovider mypy/test mypyc/test --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testPep561TestIncremental --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedNamespaceSubpackage",
+        "baselineDurationMs": 675238,
+        "failingOutput": "INFO     compilers.C.base:base.py:1176 cc -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -I/Users/malay/dev/projects/night-shift/crew/.venvs/mypy/include -I/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/include/python3.13 -c build/native.c -o build/temp.macosx-11.0-arm64-cpython-313/build/native.o -O0 -g1 -fvisibility=hidden -Werror -Wno-unused-function -Wno-unused-label -Wno-unreachable-code -Wno-unused-variable -Wno-unused-command-line-argument -Wno-unknown-warning-option -Wno-unused-but-set-variable -Wno-ignored-optimization-argument -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -Wno-cpp -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -UNDEBUG\nINFO     compilers.C.base:base.py:1176 cc -bundle -undefined dynamic_lookup -arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40 build/temp.macosx-11.0-arm64-cpython-313/build/native.o -L/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib -o build/lib.macosx-11.0-arm64-cpython-313/native.cpython-313-darwin.so\nINFO     root:build_ext.py:552 building 'other__mypyc' extension\nINFO     compilers.C.base:base.py:1176 cc -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -I/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-9oxvfg/copy/mypyc/lib-rt -Ibuild -I/Users/malay/dev/projects/night-shift/crew/.venvs/mypy/include -I/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/include/python3.13 -c build/__native_other.c -o build/temp.macosx-11.0-arm64-cpython-313/build/__native_other.o -O0 -g1 -fvisibility=hidden -Werror -Wno-unused-function -Wno-unused-label -Wno-unreachable-code -Wno-unused-variable -Wno-unused-command-line-argument -Wno-unknown-warning-option -Wno-unused-but-set-variable -Wno-ignored-optimization-argument -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -Wno-cpp -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -UNDEBUG\nINFO     compilers.C.base:base.py:1176 cc -bundle -undefined dynamic_lookup -arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40 build/temp.macosx-11.0-arm64-cpython-313/build/__native_other.o -L/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib -o build/lib.macosx-11.0-arm64-cpython-313/other__mypyc.cpython-313-darwin.so\nINFO     root:build_ext.py:552 building 'other.__init__' extension\nINFO     compilers.C.base:base.py:1176 cc -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -I/Users/malay/dev/projects/night-shift/crew/.venvs/mypy/include -I/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/include/python3.13 -c build/other.c -o build/temp.macosx-11.0-arm64-cpython-313/build/other.o -O0 -g1 -fvisibility=hidden -Werror -Wno-unused-function -Wno-unused-label -Wno-unreachable-code -Wno-unused-variable -Wno-unused-command-line-argument -Wno-unknown-warning-option -Wno-unused-but-set-variable -Wno-ignored-optimization-argument -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -Wno-cpp -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -UNDEBUG\nINFO     compilers.C.base:base.py:1176 cc -bundle -undefined dynamic_lookup -arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40 build/temp.macosx-11.0-arm64-cpython-313/build/other.o -L/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib -o build/lib.macosx-11.0-arm64-cpython-313/other/__init__.cpython-313-darwin.so\nINFO     root:build_ext.py:552 building 'other.other_child__mypyc' extension\nINFO     compilers.C.base:base.py:1176 cc -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -I/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-9oxvfg/copy/mypyc/lib-rt -Ibuild -I/Users/malay/dev/projects/night-shift/crew/.venvs/mypy/include -I/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/include/python3.13 -c build/other/__native_other_child.c -o build/temp.macosx-11.0-arm64-cpython-313/build/other/__native_other_child.o -O0 -g1 -fvisibility=hidden -Werror -Wno-unused-function -Wno-unused-label -Wno-unreachable-code -Wno-unused-variable -Wno-unused-command-line-argument -Wno-unknown-warning-option -Wno-unused-but-set-variable -Wno-ignored-optimization-argument -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -Wno-cpp -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -UNDEBUG\nINFO     compilers.C.base:base.py:1176 cc -bundle -undefined dynamic_lookup -arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40 build/temp.macosx-11.0-arm64-cpython-313/build/other/__native_other_child.o -L/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib -o build/lib.macosx-11.0-arm64-cpython-313/other/other_child__mypyc.cpython-313-darwin.so\nINFO     root:build_ext.py:552 building 'other.other_child' extension\nINFO     compilers.C.base:base.py:1176 cc -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -I/Users/malay/dev/projects/night-shift/crew/.venvs/mypy/include -I/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/include/python3.13 -c build/other/other_child.c -o build/temp.macosx-11.0-arm64-cpython-313/build/other/other_child.o -O0 -g1 -fvisibility=hidden -Werror -Wno-unused-function -Wno-unused-label -Wno-unreachable-code -Wno-unused-variable -Wno-unused-command-line-argument -Wno-unknown-warning-option -Wno-unused-but-set-variable -Wno-ignored-optimization-argument -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -Wno-cpp -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -UNDEBUG\nINFO     compilers.C.base:base.py:1176 cc -bundle -undefined dynamic_lookup -arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40 build/temp.macosx-11.0-arm64-cpython-313/build/other/other_child.o -L/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib -o build/lib.macosx-11.0-arm64-cpython-313/other/other_child.cpython-313-darwin.so\nINFO     root:build_ext.py:552 building 'other.other_subpkg__mypyc' extension\nINFO     compilers.C.base:base.py:1176 cc -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -I/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-9oxvfg/copy/mypyc/lib-rt -Ibuild -I/Users/malay/dev/projects/night-shift/crew/.venvs/mypy/include -I/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/include/python3.13 -c build/other/__native_other_subpkg.c -o build/temp.macosx-11.0-arm64-cpython-313/build/other/__native_other_subpkg.o -O0 -g1 -fvisibility=hidden -Werror -Wno-unused-function -Wno-unused-label -Wno-unreachable-code -Wno-unused-variable -Wno-unused-command-line-argument -Wno-unknown-warning-option -Wno-unused-but-set-variable -Wno-ignored-optimization-argument -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -Wno-cpp -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -UNDEBUG\nINFO     compilers.C.base:base.py:1176 cc -bundle -undefined dynamic_lookup -arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40 build/temp.macosx-11.0-arm64-cpython-313/build/other/__native_other_subpkg.o -L/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib -o build/lib.macosx-11.0-arm64-cpython-313/other/other_subpkg__mypyc.cpython-313-darwin.so\nINFO     root:build_ext.py:552 building 'other.other_subpkg.__init__' extension\nINFO     compilers.C.base:base.py:1176 cc -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -I/Users/malay/dev/projects/night-shift/crew/.venvs/mypy/include -I/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/include/python3.13 -c build/other/other_subpkg.c -o build/temp.macosx-11.0-arm64-cpython-313/build/other/other_subpkg.o -O0 -g1 -fvisibility=hidden -Werror -Wno-unused-function -Wno-unused-label -Wno-unreachable-code -Wno-unused-variable -Wno-unused-command-line-argument -Wno-unknown-warning-option -Wno-unused-but-set-variable -Wno-ignored-optimization-argument -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -Wno-cpp -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -UNDEBUG\nINFO     compilers.C.base:base.py:1176 cc -bundle -undefined dynamic_lookup -arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40 build/temp.macosx-11.0-arm64-cpython-313/build/other/other_subpkg.o -L/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib -o build/lib.macosx-11.0-arm64-cpython-313/other/other_subpkg/__init__.cpython-313-darwin.so\nINFO     root:build_ext.py:552 building 'other.other_subpkg.other_base__mypyc' extension\nINFO     compilers.C.base:base.py:1176 cc -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -I/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-9oxvfg/copy/mypyc/lib-rt -Ibuild -I/Users/malay/dev/projects/night-shift/crew/.venvs/mypy/include -I/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/include/python3.13 -c build/other/other_subpkg/__native_other_base.c -o build/temp.macosx-11.0-arm64-cpython-313/build/other/other_subpkg/__native_other_base.o -O0 -g1 -fvisibility=hidden -Werror -Wno-unused-function -Wno-unused-label -Wno-unreachable-code -Wno-unused-variable -Wno-unused-command-line-argument -Wno-unknown-warning-option -Wno-unused-but-set-variable -Wno-ignored-optimization-argument -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -Wno-cpp -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -UNDEBUG\nINFO     compilers.C.base:base.py:1176 cc -bundle -undefined dynamic_lookup -arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40 build/temp.macosx-11.0-arm64-cpython-313/build/other/other_subpkg/__native_other_base.o -L/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib -o build/lib.macosx-11.0-arm64-cpython-313/other/other_subpkg/other_base__mypyc.cpython-313-darwin.so\nINFO     root:build_ext.py:552 building 'other.other_subpkg.other_base' extension\nINFO     compilers.C.base:base.py:1176 cc -fno-strict-overflow -Wsign-compare -Wunreachable-code -DNDEBUG -g -O3 -Wall -O3 -arch arm64 -mmacosx-version-min=11.0 -Wno-nullability-completeness -Wno-expansion-to-defined -Wno-undef-prefix -fPIC -I/Users/malay/dev/projects/night-shift/crew/.venvs/mypy/include -I/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/include/python3.13 -c build/other/other_subpkg/other_base.c -o build/temp.macosx-11.0-arm64-cpython-313/build/other/other_subpkg/other_base.o -O0 -g1 -fvisibility=hidden -Werror -Wno-unused-function -Wno-unused-label -Wno-unreachable-code -Wno-unused-variable -Wno-unused-command-line-argument -Wno-unknown-warning-option -Wno-unused-but-set-variable -Wno-ignored-optimization-argument -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -Wno-cpp -Wno-array-bounds -Wno-stringop-overread -Wno-stringop-overflow -UNDEBUG\nINFO     compilers.C.base:base.py:1176 cc -bundle -undefined dynamic_lookup -arch arm64 -mmacosx-version-min=11.0 -Wl,-headerpad,40 build/temp.macosx-11.0-arm64-cpython-313/build/other/other_subpkg/other_base.o -L/Users/malay/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib -o build/lib.macosx-11.0-arm64-cpython-313/other/other_subpkg/other_base.cpython-313-darwin.so\nINFO     root:file_util.py:128 copying build/lib.macosx-11.0-arm64-cpython-313/native__mypyc.cpython-313-darwin.so -> \nINFO     root:file_util.py:128 copying build/lib.macosx-11.0-arm64-cpython-313/native.cpython-313-darwin.so -> \nINFO     root:file_util.py:128 copying build/lib.macosx-11.0-arm64-cpython-313/other__mypyc.cpython-313-darwin.so -> \nINFO     root:file_util.py:128 copying build/lib.macosx-11.0-arm64-cpython-313/other/__init__.cpython-313-darwin.so -> other\nINFO     root:file_util.py:128 copying build/lib.macosx-11.0-arm64-cpython-313/other/other_child__mypyc.cpython-313-darwin.so -> other\nINFO     root:file_util.py:128 copying build/lib.macosx-11.0-arm64-cpython-313/other/other_child.cpython-313-darwin.so -> other\nINFO     root:file_util.py:128 copying build/lib.macosx-11.0-arm64-cpython-313/other/other_subpkg__mypyc.cpython-313-darwin.so -> other\nINFO     root:file_util.py:128 copying build/lib.macosx-11.0-arm64-cpython-313/other/other_subpkg/__init__.cpython-313-darwin.so -> other/other_subpkg\nINFO     root:file_util.py:128 copying build/lib.macosx-11.0-arm64-cpython-313/other/other_subpkg/other_base__mypyc.cpython-313-darwin.so -> other/other_subpkg\nINFO     root:file_util.py:128 copying build/lib.macosx-11.0-arm64-cpython-313/other/other_subpkg/other_base.cpython-313-darwin.so -> other/other_subpkg\n=========================== short test summary info ============================\nFAILED mypyc/test/test_run.py::TestRunSeparate::run-multimodule.test::testPackageCycleInheritedEq_separate\n1 failed, 14927 passed, 354 skipped, 11 xfailed, 50 subtests passed in 674.82s (0:11:14)\n"
+      }
+    },
+    {
+      "id": "mypyc/ir/ops.py:1624:mypyc/mypyc/issue/932",
+      "record": {
+        "file": "mypyc/ir/ops.py",
+        "line": 1624,
+        "comment": "# We can't have this in the FloatOp class body, because of\n# https://github.com/mypyc/mypyc/issues/932.",
+        "owner": "mypyc",
+        "repo": "mypyc",
+        "number": 932,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Crash on accessing class attribute in class body",
+        "closed_at": "2026-10-08T12:11:09Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/mypy/ir/ops.py b/mypy/ir/ops.py\n--- a/mypy/ir/ops.py\n+++ b/mypy/ir/ops.py\n@@\n-# We can't have this in the FloatOp class body, because of\n-# https://github.com/mypyc/mypyc/issues/932.\n float_op_to_id: Final = {op: op_id for op_id, op in FloatOp.op_str.items()}\n",
+        "age": {
+          "writtenAt": "2023-03-14T19:26:11.000Z",
+          "fixedAt": "2026-10-08T12:11:09.000Z",
+          "outlivedDays": 75
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 10 -p no:cacheprovider mypy/test mypyc/test --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testPep561TestIncremental --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedNamespaceSubpackage",
+        "baselineDurationMs": 686107
+      }
+    },
+    {
+      "id": "mypyc/ir/ops.py:1682:mypyc/mypyc/issue/932",
+      "record": {
+        "file": "mypyc/ir/ops.py",
+        "line": 1682,
+        "comment": "# We can't have this in the FloatOp class body, because of\n# https://github.com/mypyc/mypyc/issues/932.",
+        "owner": "mypyc",
+        "repo": "mypyc",
+        "number": 932,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Crash on accessing class attribute in class body",
+        "closed_at": "2026-10-08T12:11:09Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/mypyci/ir/ops.py b/mypyci/ir/ops.py\n@@\n-# We can't have this in the FloatOp class body, because of\n-# https://github.com/mypyc/mypyc/issues/932.\n",
+        "age": {
+          "writtenAt": "2023-03-14T19:26:11.000Z",
+          "fixedAt": "2026-10-08T12:11:09.000Z",
+          "outlivedDays": 75
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 10 -p no:cacheprovider mypy/test mypyc/test --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testPep561TestIncremental --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedNamespaceSubpackage",
+        "baselineDurationMs": 701735
+      }
+    }
+  ],
+  "finished": "2026-12-22T15:48:04.233Z"
+}

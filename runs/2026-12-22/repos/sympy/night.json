@@ -1,0 +1,481 @@
+{
+  "started": "2026-12-22T12:23:09.193Z",
+  "hours": 7,
+  "candidates": [
+    {
+      "id": "sympy/core/backend.py:75:symengine/symengine.py/issue/363",
+      "record": {
+        "file": "sympy/core/backend.py",
+        "line": 75,
+        "comment": "#\n# XXX: Handling of immutable and mutable matrices in SymEngine is inconsistent\n# with SymPy's matrix classes in at least SymEngine version 0.7.0. Until that\n# is fixed the function below is needed for consistent behaviour when\n# attempting to simplify a matrix.\n#\n# Expected behaviour of a SymPy mutable/immutable matrix .simplify() method:\n#\n#   Matrix.simplify() : works in place, returns None\n#   ImmutableMatrix.simplify() : returns a simplified copy\n#\n# In SymEngine both mutable and immutable matrices simplify in place and return\n# None. This is inconsistent with the matrix being \"immutable\" and also the\n# returned None leads to problems in the mechanics module.\n#\n# The simplify function should not be used because simplify(M) sympifies the\n# matrix M and the SymEngine matrices all sympify to SymPy matrices. If we want\n# to work with SymEngine matrices then we need to use their .simplify() method\n# but that method does not work correctly with immutable matrices.\n#\n# The _simplify_matrix function can be removed when the SymEngine bug is fixed.\n# Since this should be a temporary problem we do not make this function part of\n# the public API.\n#\n#   SymEngine issue: https://github.com/symengine/symengine.py/issues/363\n#",
+        "owner": "symengine",
+        "repo": "symengine.py",
+        "number": 363,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Inconsistent behaviour of ImmutableMatrix",
+        "closed_at": "2023-03-20T22:58:26Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Removing _simplify_matrix may break callers that rely on it.",
+        "age": {
+          "writtenAt": "2021-09-01T16:09:10.000Z",
+          "fixedAt": "2023-03-20T22:58:26.000Z",
+          "outlivedDays": 1372
+        }
+      }
+    },
+    {
+      "id": "sympy/core/function.py:2127:numpy/numpy/issue/1697",
+      "record": {
+        "file": "sympy/core/function.py",
+        "line": 2127,
+        "comment": "# Lambda only ever has 1 value in nargs\n            # XXX: exception message must be in exactly this format to\n            # make it work with NumPy's functions like vectorize(). See,\n            # for example, https://github.com/numpy/numpy/issues/1697.\n            # The ideal solution would be just to attach metadata to\n            # the exception and change NumPy to take advantage of this.\n            ## XXX does this apply to Lambda? If not, remove this comment.",
+        "owner": "numpy",
+        "repo": "numpy",
+        "number": 1697,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "vectorize incompatible with python 2.6 (Trac #1099)",
+        "closed_at": "2012-10-19T20:47:35Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/sympy/core/function.py b/sympy/core/function.py\n--- a/sympy/core/function.py\n+++ b/sympy/core/function.py\n@@ -2128,6 +2128,0 @@\n-            # XXX: exception message must be in exactly this format to\n-            # make it work with NumPy's functions like vectorize(). See,\n-            # for example, https://github.com/numpy/numpy/issues/1697.\n-            # The ideal solution would be just to attach metadata to\n-            # the exception and change NumPy to take advantage of this.\n-            ## XXX does this apply to Lambda? If not, remove this comment.\n",
+        "appliedDiff": "diff --git a/sympy/core/function.py b/sympy/core/function.py\nindex 00f7906071..bc7e554262 100644\n--- a/sympy/core/function.py\n+++ b/sympy/core/function.py\n@@ -2125,12 +2125,6 @@ def free_symbols(self):\n     def __call__(self, *args):\n         n = len(args)\n         if n not in self.nargs:  # Lambda only ever has 1 value in nargs\n-            # XXX: exception message must be in exactly this format to\n-            # make it work with NumPy's functions like vectorize(). See,\n-            # for example, https://github.com/numpy/numpy/issues/1697.\n-            # The ideal solution would be just to attach metadata to\n-            # the exception and change NumPy to take advantage of this.\n-            ## XXX does this apply to Lambda? If not, remove this comment.\n             temp = ('%(name)s takes exactly %(args)s '\n                    'argument%(plural)s (%(given)s given)')\n             raise BadArgumentsError(temp % {\n",
+        "applyMode": "zero-context",
+        "age": {
+          "writtenAt": "2013-12-21T02:12:22.000Z",
+          "fixedAt": "2012-10-19T20:47:35.000Z",
+          "outlivedDays": 5176
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python -m pytest -q -n 8 -p no:cacheprovider sympy/core sympy/utilities sympy/polys sympy/plotting",
+        "baselineDurationMs": 68757,
+        "patchedDurationMs": 43298,
+        "failingOutput": "E            *                                                                            *\nE            *                       This file is part of 'project'                       *...\nE         \nE         ...Full output truncated, use '-vv' to show\n\nsympy/utilities/tests/test_codegen.py:76: AssertionError\n________________________ test_empty_f_code_with_header _________________________\n[gw2] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python\n\n    def test_empty_f_code_with_header():\n        code_gen = FCodeGen()\n        source = get_string(code_gen.dump_f95, [], header=True)\n        assert source[:82] == (\n            \"!******************************************************************************\\n!*\"\n        )\n              #   \"                    Code generated with SymPy 0.7.2-git                    \"\n>       assert source[158:] == (                                                              \"*\\n\"\n                \"!*                                                                            *\\n\"\n                \"!*              See http://www.sympy.org/ for more information.               *\\n\"\n                \"!*                                                                            *\\n\"\n                \"!*                       This file is part of 'project'                       *\\n\"\n                \"!******************************************************************************\\n\"\n                )\nE       AssertionError: assert 'ed*\\n!*     ...***********\\n' == '*\\n!*       ...***********\\n'\nE         \nE         - *\nE         + ed*\nE           !*                                                                            *\nE           !*              See http://www.sympy.org/ for more information.               *\nE           !*                                                                            *\nE           !*                       This file is part of 'project'                       *\nE           !******************************************************************************\n\nsympy/utilities/tests/test_codegen.py:669: AssertionError\n                                DO *NOT* COMMIT!                                \n=========================== short test summary info ============================\nFAILED sympy/utilities/tests/test_codegen.py::test_empty_c_code_with_comment\nFAILED sympy/utilities/tests/test_codegen.py::test_empty_f_code_with_header\n2 failed, 5093 passed, 348 skipped, 175 xfailed in 42.06s\n"
+      }
+    },
+    {
+      "id": "sympy/plotting/backends/matplotlibbackend/matplotlib.py:118:matplotlib/matplotlib/issue/17130",
+      "record": {
+        "file": "sympy/plotting/backends/matplotlibbackend/matplotlib.py",
+        "line": 118,
+        "comment": "# XXX Workaround for matplotlib issue\n        # https://github.com/matplotlib/matplotlib/issues/17130",
+        "owner": "matplotlib",
+        "repo": "matplotlib",
+        "number": 17130,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "autoscale_view is not working with Line3DCollection",
+        "closed_at": "2024-06-24T13:29:15Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Removing the workaround may break later autoscaling logic that relies on the xlims, ylims, and zlims variables.",
+        "age": {
+          "writtenAt": "2023-08-02T10:33:22.000Z",
+          "fixedAt": "2024-06-24T13:29:15.000Z",
+          "outlivedDays": 910
+        }
+      }
+    },
+    {
+      "id": "sympy/plotting/backends/matplotlibbackend/matplotlib.py:217:matplotlib/matplotlib/issue/17130",
+      "record": {
+        "file": "sympy/plotting/backends/matplotlibbackend/matplotlib.py",
+        "line": 217,
+        "comment": "# XXX Workaround for matplotlib issue\n            # https://github.com/matplotlib/matplotlib/issues/17130",
+        "owner": "matplotlib",
+        "repo": "matplotlib",
+        "number": 17130,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "autoscale_view is not working with Line3DCollection",
+        "closed_at": "2024-06-24T13:29:15Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Removing the workaround would leave an empty else block causing a syntax error.",
+        "age": {
+          "writtenAt": "2023-08-02T10:33:22.000Z",
+          "fixedAt": "2024-06-24T13:29:15.000Z",
+          "outlivedDays": 910
+        }
+      }
+    },
+    {
+      "id": "sympy/plotting/backends/matplotlibbackend/matplotlib.py:305:ipython/ipython/issue/1255",
+      "record": {
+        "file": "sympy/plotting/backends/matplotlibbackend/matplotlib.py",
+        "line": 305,
+        "comment": "#TODO after fixing https://github.com/ipython/ipython/issues/1255\n        # you can uncomment the next line and remove the pyplot.show() call\n        #self.fig.show()",
+        "owner": "ipython",
+        "repo": "ipython",
+        "number": 1255,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "figure.show() raises an error with the inline backend",
+        "closed_at": "2012-04-12T19:47:04Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/sympy/plotting/backends/matplotlibbackend/matplotlib.py b/sympy/plotting/backends/matplotlibbackend/matplotlib.py\n--- a/sympy/plotting/backends/matplotlibbackend/matplotlib.py\n+++ b/sympy/plotting/backends/matplotlibbackend/matplotlib.py\n@@ -305,3 +305,0 @@\n-        #TODO after fixing https://github.com/ipython/ipython/issues/1255\n-        # you can uncomment the next line and remove the pyplot.show() call\n-        #self.fig.show()\n",
+        "appliedDiff": "diff --git a/sympy/plotting/backends/matplotlibbackend/matplotlib.py b/sympy/plotting/backends/matplotlibbackend/matplotlib.py\nindex eecb3fd0d7..2627dfc5cf 100644\n--- a/sympy/plotting/backends/matplotlibbackend/matplotlib.py\n+++ b/sympy/plotting/backends/matplotlibbackend/matplotlib.py\n@@ -302,9 +302,6 @@ def process_series(self):\n \n     def show(self):\n         self.process_series()\n-        #TODO after fixing https://github.com/ipython/ipython/issues/1255\n-        # you can uncomment the next line and remove the pyplot.show() call\n-        #self.fig.show()\n         if base_backend._show:\n             self.fig.tight_layout()\n             self.plt.show()\n",
+        "applyMode": "zero-context",
+        "age": {
+          "writtenAt": "2023-08-02T10:33:22.000Z",
+          "fixedAt": "2012-04-12T19:47:04.000Z",
+          "outlivedDays": 5366
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python -m pytest -q -n 8 -p no:cacheprovider sympy/core sympy/utilities sympy/polys sympy/plotting",
+        "baselineDurationMs": 64110,
+        "patchedDurationMs": 32440,
+        "failingOutput": "E            *                                                                            *\nE            *                       This file is part of 'project'                       *...\nE         \nE         ...Full output truncated, use '-vv' to show\n\nsympy/utilities/tests/test_codegen.py:76: AssertionError\n________________________ test_empty_f_code_with_header _________________________\n[gw3] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python\n\n    def test_empty_f_code_with_header():\n        code_gen = FCodeGen()\n        source = get_string(code_gen.dump_f95, [], header=True)\n        assert source[:82] == (\n            \"!******************************************************************************\\n!*\"\n        )\n              #   \"                    Code generated with SymPy 0.7.2-git                    \"\n>       assert source[158:] == (                                                              \"*\\n\"\n                \"!*                                                                            *\\n\"\n                \"!*              See http://www.sympy.org/ for more information.               *\\n\"\n                \"!*                                                                            *\\n\"\n                \"!*                       This file is part of 'project'                       *\\n\"\n                \"!******************************************************************************\\n\"\n                )\nE       AssertionError: assert 'ed*\\n!*     ...***********\\n' == '*\\n!*       ...***********\\n'\nE         \nE         - *\nE         + ed*\nE           !*                                                                            *\nE           !*              See http://www.sympy.org/ for more information.               *\nE           !*                                                                            *\nE           !*                       This file is part of 'project'                       *\nE           !******************************************************************************\n\nsympy/utilities/tests/test_codegen.py:669: AssertionError\n                                DO *NOT* COMMIT!                                \n=========================== short test summary info ============================\nFAILED sympy/utilities/tests/test_codegen.py::test_empty_c_code_with_comment\nFAILED sympy/utilities/tests/test_codegen.py::test_empty_f_code_with_header\n2 failed, 5093 passed, 348 skipped, 175 xfailed in 31.73s\n"
+      }
+    },
+    {
+      "id": "conftest.py:33:pytest-dev/pytest/issue/2891",
+      "record": {
+        "file": "conftest.py",
+        "line": 33,
+        "comment": "# warnings in conftest has issues: https://github.com/pytest-dev/pytest/issues/2891",
+        "owner": "pytest-dev",
+        "repo": "pytest",
+        "number": 2891,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Warnings from conftest.py should show up in warning summary",
+        "closed_at": "2020-09-04T14:57:16Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "error: corrupt patch at /var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-p84RI5/proposed.diff:13",
+        "agentDiff": "diff --git a/conftest.py b/conftest.py\nindex 0000000..1111111 100644\n--- a/conftest.py\n+++ b/conftest.py\n@@ -33,3 +33,1 @@\n-    # warnings in conftest has issues: https://github.com/pytest-dev/pytest/issues/2891\n-    warnings.warn(\"conftest.py:22: Could not find %s, --quickcheck and --veryquickcheck will have no effect.\\n\" % durations_path)\n-    veryslow_group, slow_group = [], []\n+    veryslow_group, slow_group = [], []\n@@ -40,3 +38,2 @@\n-    warnings.warn(\"conftest.py:28: Could not find %s, no tests will be skipped due to blacklisting\\n\" % blacklist_path)\n-    blacklist_group = []\n+    blacklist_group = []\n",
+        "age": {
+          "writtenAt": "2018-02-16T09:43:45.000Z",
+          "fixedAt": "2020-09-04T14:57:16.000Z",
+          "outlivedDays": 2299
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python -m pytest -q -n 8 -p no:cacheprovider sympy/core sympy/utilities sympy/polys sympy/plotting",
+        "baselineDurationMs": 39774
+      }
+    },
+    {
+      "id": "doc/src/conf.py:138:executablebooks/MyST-Parser/pull-request/686",
+      "record": {
+        "file": "doc/src/conf.py",
+        "line": 138,
+        "comment": "# Make - [ ] checkboxes from the tasklist extension checkable\n# Requires https://github.com/executablebooks/MyST-Parser/pull/686",
+        "owner": "executablebooks",
+        "repo": "MyST-Parser",
+        "number": 686,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "👌 Add `myst_enable_checkboxes` config",
+        "closed_at": "2023-01-17T00:30:01Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/doc/src/conf.py b/doc/src/conf.py\n--- a/doc/src/conf.py\n+++ b/doc/src/conf.py\n@@ -138,4 +138,2 @@\n-# Make - [ ] checkboxes from the tasklist extension checkable\n-# Requires https://github.com/executablebooks/MyST-Parser/pull/686\n myst_enable_checkboxes = True\n # myst_update_mathjax = False\n",
+        "appliedDiff": "diff --git a/doc/src/conf.py b/doc/src/conf.py\nindex ddea2b7744..5a14a34a27 100644\n--- a/doc/src/conf.py\n+++ b/doc/src/conf.py\n@@ -135,8 +135,6 @@\n # https://myst-parser.readthedocs.io/en/latest/syntax/optional.html\n myst_enable_extensions = [\"dollarmath\", \"linkify\", \"tasklist\"]\n myst_heading_anchors = 6\n-# Make - [ ] checkboxes from the tasklist extension checkable\n-# Requires https://github.com/executablebooks/MyST-Parser/pull/686\n myst_enable_checkboxes = True\n # myst_update_mathjax = False\n \n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2023-01-17T00:27:18.000Z",
+          "fixedAt": "2023-01-17T00:30:01.000Z",
+          "outlivedDays": 1435
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python -m pytest -q -n 8 -p no:cacheprovider sympy/core sympy/utilities sympy/polys sympy/plotting",
+        "baselineDurationMs": 40091,
+        "patchedDurationMs": 22127,
+        "failingOutput": "E            *                                                                            *\nE            *                       This file is part of 'project'                       *...\nE         \nE         ...Full output truncated, use '-vv' to show\n\nsympy/utilities/tests/test_codegen.py:76: AssertionError\n________________________ test_empty_f_code_with_header _________________________\n[gw3] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python\n\n    def test_empty_f_code_with_header():\n        code_gen = FCodeGen()\n        source = get_string(code_gen.dump_f95, [], header=True)\n        assert source[:82] == (\n            \"!******************************************************************************\\n!*\"\n        )\n              #   \"                    Code generated with SymPy 0.7.2-git                    \"\n>       assert source[158:] == (                                                              \"*\\n\"\n                \"!*                                                                            *\\n\"\n                \"!*              See http://www.sympy.org/ for more information.               *\\n\"\n                \"!*                                                                            *\\n\"\n                \"!*                       This file is part of 'project'                       *\\n\"\n                \"!******************************************************************************\\n\"\n                )\nE       AssertionError: assert 'ed*\\n!*     ...***********\\n' == '*\\n!*       ...***********\\n'\nE         \nE         - *\nE         + ed*\nE           !*                                                                            *\nE           !*              See http://www.sympy.org/ for more information.               *\nE           !*                                                                            *\nE           !*                       This file is part of 'project'                       *\nE           !******************************************************************************\n\nsympy/utilities/tests/test_codegen.py:669: AssertionError\n                                DO *NOT* COMMIT!                                \n=========================== short test summary info ============================\nFAILED sympy/utilities/tests/test_codegen.py::test_empty_c_code_with_comment\nFAILED sympy/utilities/tests/test_codegen.py::test_empty_f_code_with_header\n2 failed, 5093 passed, 348 skipped, 175 xfailed in 21.49s\n"
+      }
+    },
+    {
+      "id": "doc/src/conf.py:541:sphinx-doc/sphinx/issue/10785",
+      "record": {
+        "file": "doc/src/conf.py",
+        "line": 541,
+        "comment": "# A sphinx bug means that TypeVar doesn't work:\n    # https://github.com/sphinx-doc/sphinx/issues/10785",
+        "owner": "sphinx-doc",
+        "repo": "sphinx",
+        "number": 10785,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "`autodoc`-documented type aliases can't be referenced from type annotations",
+        "closed_at": "2025-08-04T20:42:04Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "error: corrupt patch at /var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-klCK18/proposed.diff:17",
+        "agentDiff": "diff --git a/doc/src/conf.py b/doc/src/conf.py\n--- a/doc/src/conf.py\n+++ b/doc/src/conf.py\n@@ -539,13 +539,0 @@\n-    def resolve_type_aliases(app, env, node, contnode):\n-        \"\"\"Resolve :class: references to our type aliases as :attr: instead.\"\"\"\n-        # A sphinx bug means that TypeVar doesn't work:\n-        # https://github.com/sphinx-doc/sphinx/issues/10785\n-        if (\n-            node[\"refdomain\"] == \"py\"\n-            and node[\"reftype\"] == \"class\"\n-            and node[\"reftarget\"] in [\"sympy.utilities.decorator.T\"]\n-        ):\n-            return app.env.get_domain(\"py\").resolve_xref(\n-                env, node[\"refdoc\"], app.builder, \"attr\", node[\"reftarget\"], node, contnode\n-            )\n@@ -554,1 +541,0 @@\n-    app.connect(\"missing-reference\", resolve_type_aliases)\n",
+        "age": {
+          "writtenAt": "2024-11-03T23:04:25.000Z",
+          "fixedAt": "2025-08-04T20:42:04.000Z",
+          "outlivedDays": 504
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python -m pytest -q -n 8 -p no:cacheprovider sympy/core sympy/utilities sympy/polys sympy/plotting",
+        "baselineDurationMs": 39190
+      }
+    },
+    {
+      "id": "sympy/core/function.py:496:numpy/numpy/issue/1697",
+      "record": {
+        "file": "sympy/core/function.py",
+        "line": 496,
+        "comment": "# XXX: exception message must be in exactly this format to\n            # make it work with NumPy's functions like vectorize(). See,\n            # for example, https://github.com/numpy/numpy/issues/1697.\n            # The ideal solution would be just to attach metadata to\n            # the exception and change NumPy to take advantage of this.",
+        "owner": "numpy",
+        "repo": "numpy",
+        "number": 1697,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "vectorize incompatible with python 2.6 (Trac #1099)",
+        "closed_at": "2012-10-19T20:47:35Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/sympy/core/function.py b/sympy/core/function.py\n--- a/sympy/core/function.py\n+++ b/sympy/core/function.py\n@@ -496,5 +496,0 @@\n-            # XXX: exception message must be in exactly this format to\n-            # make it work with NumPy's functions like vectorize(). See,\n-            # for example, https://github.com/numpy/numpy/issues/1697.\n-            # The ideal solution would be just to attach metadata to\n-            # the exception and change NumPy to take advantage of this.\n",
+        "appliedDiff": "diff --git a/sympy/core/function.py b/sympy/core/function.py\nindex 00f7906071..8953a73671 100644\n--- a/sympy/core/function.py\n+++ b/sympy/core/function.py\n@@ -493,11 +493,6 @@ def _new_(cls, *args, **options) -> Expr:\n         n = len(args)\n \n         if not cls._valid_nargs(n):\n-            # XXX: exception message must be in exactly this format to\n-            # make it work with NumPy's functions like vectorize(). See,\n-            # for example, https://github.com/numpy/numpy/issues/1697.\n-            # The ideal solution would be just to attach metadata to\n-            # the exception and change NumPy to take advantage of this.\n             temp = ('%(name)s takes %(qual)s %(args)s '\n                    'argument%(plural)s (%(given)s given)')\n             from sympy.sets.fancysets import Range, Naturals\n",
+        "applyMode": "zero-context",
+        "age": {
+          "writtenAt": "2013-12-25T18:40:25.000Z",
+          "fixedAt": "2012-10-19T20:47:35.000Z",
+          "outlivedDays": 5176
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python -m pytest -q -n 8 -p no:cacheprovider sympy/core sympy/utilities sympy/polys sympy/plotting",
+        "baselineDurationMs": 39889,
+        "patchedDurationMs": 25142,
+        "failingOutput": "E            *                                                                            *\nE            *                       This file is part of 'project'                       *...\nE         \nE         ...Full output truncated, use '-vv' to show\n\nsympy/utilities/tests/test_codegen.py:76: AssertionError\n________________________ test_empty_f_code_with_header _________________________\n[gw0] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python\n\n    def test_empty_f_code_with_header():\n        code_gen = FCodeGen()\n        source = get_string(code_gen.dump_f95, [], header=True)\n        assert source[:82] == (\n            \"!******************************************************************************\\n!*\"\n        )\n              #   \"                    Code generated with SymPy 0.7.2-git                    \"\n>       assert source[158:] == (                                                              \"*\\n\"\n                \"!*                                                                            *\\n\"\n                \"!*              See http://www.sympy.org/ for more information.               *\\n\"\n                \"!*                                                                            *\\n\"\n                \"!*                       This file is part of 'project'                       *\\n\"\n                \"!******************************************************************************\\n\"\n                )\nE       AssertionError: assert 'ed*\\n!*     ...***********\\n' == '*\\n!*       ...***********\\n'\nE         \nE         - *\nE         + ed*\nE           !*                                                                            *\nE           !*              See http://www.sympy.org/ for more information.               *\nE           !*                                                                            *\nE           !*                       This file is part of 'project'                       *\nE           !******************************************************************************\n\nsympy/utilities/tests/test_codegen.py:669: AssertionError\n                                DO *NOT* COMMIT!                                \n=========================== short test summary info ============================\nFAILED sympy/utilities/tests/test_codegen.py::test_empty_c_code_with_comment\nFAILED sympy/utilities/tests/test_codegen.py::test_empty_f_code_with_header\n2 failed, 5093 passed, 348 skipped, 175 xfailed in 24.39s\n"
+      }
+    },
+    {
+      "id": "sympy/core/sympify.py:473:numpy/numpy/issue/10404",
+      "record": {
+        "file": "sympy/core/sympify.py",
+        "line": 473,
+        "comment": "# float and int can coerce size-one numpy arrays to their lone\n            # element.  See issue https://github.com/numpy/numpy/issues/10404.",
+        "owner": "numpy",
+        "repo": "numpy",
+        "number": 10404,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "deprecate scalar conversions for rank>0 arrays",
+        "closed_at": "2023-04-20T16:01:01Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "unusable",
+        "reason": "agent did not return a diff or KEEP line",
+        "age": {
+          "writtenAt": "2018-05-15T22:41:31.000Z",
+          "fixedAt": "2023-04-20T16:01:01.000Z",
+          "outlivedDays": 1341
+        }
+      }
+    },
+    {
+      "id": "sympy/polys/series/ringflint.py:300:flintlib/python-flint/issue/304",
+      "record": {
+        "file": "sympy/polys/series/ringflint.py",
+        "line": 300,
+        "comment": "# XXX: This shold simply be: fmpz_series(s, prec=ring_prec)\n        # https://github.com/flintlib/python-flint/issues/304",
+        "owner": "flintlib",
+        "repo": "python-flint",
+        "number": 304,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "The initialization of fmpz_series and fmpq_series objects isn’t correct when another series is passed as the val.",
+        "closed_at": "2025-07-25T00:25:49Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/sympy/polys/series/ringflint.py b/sympy/polys/series/ringflint.py\n--- a/sympy/polys/series/ringflint.py\n+++ b/sympy/polys/series/ringflint.py\n@@ -300,4 +300,1 @@\n-        # XXX: This shold simply be: fmpz_series(s, prec=ring_prec)\n-        # https://github.com/flintlib/python-flint/issues/304\n-        prec = min(_get_series_precision(s), ring_prec)\n-        return fmpz_series(s.coeffs(), prec=prec)\n+        return fmpz_series(s, prec=ring_prec)\n",
+        "appliedDiff": "diff --git a/sympy/polys/series/ringflint.py b/sympy/polys/series/ringflint.py\nindex 638250c054..17c23daf4a 100644\n--- a/sympy/polys/series/ringflint.py\n+++ b/sympy/polys/series/ringflint.py\n@@ -297,10 +297,7 @@ def positive(self, s: ZZSeries) -> ZZSeries:\n                 return fmpz_series(s, prec=ring_prec)\n             return s\n \n-        # XXX: This shold simply be: fmpz_series(s, prec=ring_prec)\n-        # https://github.com/flintlib/python-flint/issues/304\n-        prec = min(_get_series_precision(s), ring_prec)\n-        return fmpz_series(s.coeffs(), prec=prec)\n+        return fmpz_series(s, prec=ring_prec)\n \n     def negative(self, s: ZZSeries) -> ZZSeries:\n         \"\"\"Return the unary negative of a power series.\"\"\"\n",
+        "applyMode": "zero-context",
+        "age": {
+          "writtenAt": "2025-07-24T16:43:59.000Z",
+          "fixedAt": "2025-07-25T00:25:49.000Z",
+          "outlivedDays": 515
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python -m pytest -q -n 8 -p no:cacheprovider sympy/core sympy/utilities sympy/polys sympy/plotting",
+        "baselineDurationMs": 53178,
+        "patchedDurationMs": 21052,
+        "failingOutput": "E            *                                                                            *\nE            *                       This file is part of 'project'                       *...\nE         \nE         ...Full output truncated, use '-vv' to show\n\nsympy/utilities/tests/test_codegen.py:76: AssertionError\n________________________ test_empty_f_code_with_header _________________________\n[gw3] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python\n\n    def test_empty_f_code_with_header():\n        code_gen = FCodeGen()\n        source = get_string(code_gen.dump_f95, [], header=True)\n        assert source[:82] == (\n            \"!******************************************************************************\\n!*\"\n        )\n              #   \"                    Code generated with SymPy 0.7.2-git                    \"\n>       assert source[158:] == (                                                              \"*\\n\"\n                \"!*                                                                            *\\n\"\n                \"!*              See http://www.sympy.org/ for more information.               *\\n\"\n                \"!*                                                                            *\\n\"\n                \"!*                       This file is part of 'project'                       *\\n\"\n                \"!******************************************************************************\\n\"\n                )\nE       AssertionError: assert 'ed*\\n!*     ...***********\\n' == '*\\n!*       ...***********\\n'\nE         \nE         - *\nE         + ed*\nE           !*                                                                            *\nE           !*              See http://www.sympy.org/ for more information.               *\nE           !*                                                                            *\nE           !*                       This file is part of 'project'                       *\nE           !******************************************************************************\n\nsympy/utilities/tests/test_codegen.py:669: AssertionError\n                                DO *NOT* COMMIT!                                \n=========================== short test summary info ============================\nFAILED sympy/utilities/tests/test_codegen.py::test_empty_c_code_with_comment\nFAILED sympy/utilities/tests/test_codegen.py::test_empty_f_code_with_header\n2 failed, 5093 passed, 348 skipped, 175 xfailed in 20.34s\n"
+      }
+    },
+    {
+      "id": "sympy/polys/series/ringflint.py:508:flintlib/python-flint/issue/304",
+      "record": {
+        "file": "sympy/polys/series/ringflint.py",
+        "line": 508,
+        "comment": "# XXX: This should simply be: return fmpz_series(s, prec=n)\n        # https://github.com/flintlib/python-flint/issues/304",
+        "owner": "flintlib",
+        "repo": "python-flint",
+        "number": 304,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "The initialization of fmpz_series and fmpq_series objects isn’t correct when another series is passed as the val.",
+        "closed_at": "2025-07-25T00:25:49Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/sympy/polys/series/ringflint.py b/sympy/polys/series/ringflint.py\n--- a/sympy/polys/series/ringflint.py\n+++ b/sympy/polys/series/ringflint.py\n@@ -508,4 +508,1 @@\n-        # XXX: This should simply be: return fmpz_series(s, prec=n)\n-        # https://github.com/flintlib/python-flint/issues/304\n-        coeffs = s.coeffs()[:n]\n-        return fmpz_series(coeffs, prec=n)\n+        return fmpz_series(s, prec=n)\n",
+        "appliedDiff": "diff --git a/sympy/polys/series/ringflint.py b/sympy/polys/series/ringflint.py\nindex 638250c054..3aca542bbb 100644\n--- a/sympy/polys/series/ringflint.py\n+++ b/sympy/polys/series/ringflint.py\n@@ -505,10 +505,7 @@ def truncate(self, s: ZZSeries, n: int) -> ZZSeries:\n         if len(s) <= n:\n             return s\n \n-        # XXX: This should simply be: return fmpz_series(s, prec=n)\n-        # https://github.com/flintlib/python-flint/issues/304\n-        coeffs = s.coeffs()[:n]\n-        return fmpz_series(coeffs, prec=n)\n+        return fmpz_series(s, prec=n)\n \n     def differentiate(self, s: ZZSeries) -> ZZSeries:\n         \"\"\"Compute the derivative of a power series.\"\"\"\n",
+        "applyMode": "zero-context",
+        "age": {
+          "writtenAt": "2025-07-24T16:43:59.000Z",
+          "fixedAt": "2025-07-25T00:25:49.000Z",
+          "outlivedDays": 515
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python -m pytest -q -n 8 -p no:cacheprovider sympy/core sympy/utilities sympy/polys sympy/plotting",
+        "baselineDurationMs": 44825,
+        "patchedDurationMs": 21021,
+        "failingOutput": "E            *                                                                            *\nE            *                       This file is part of 'project'                       *...\nE         \nE         ...Full output truncated, use '-vv' to show\n\nsympy/utilities/tests/test_codegen.py:76: AssertionError\n________________________ test_empty_f_code_with_header _________________________\n[gw7] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python\n\n    def test_empty_f_code_with_header():\n        code_gen = FCodeGen()\n        source = get_string(code_gen.dump_f95, [], header=True)\n        assert source[:82] == (\n            \"!******************************************************************************\\n!*\"\n        )\n              #   \"                    Code generated with SymPy 0.7.2-git                    \"\n>       assert source[158:] == (                                                              \"*\\n\"\n                \"!*                                                                            *\\n\"\n                \"!*              See http://www.sympy.org/ for more information.               *\\n\"\n                \"!*                                                                            *\\n\"\n                \"!*                       This file is part of 'project'                       *\\n\"\n                \"!******************************************************************************\\n\"\n                )\nE       AssertionError: assert 'ed*\\n!*     ...***********\\n' == '*\\n!*       ...***********\\n'\nE         \nE         - *\nE         + ed*\nE           !*                                                                            *\nE           !*              See http://www.sympy.org/ for more information.               *\nE           !*                                                                            *\nE           !*                       This file is part of 'project'                       *\nE           !******************************************************************************\n\nsympy/utilities/tests/test_codegen.py:669: AssertionError\n                                DO *NOT* COMMIT!                                \n=========================== short test summary info ============================\nFAILED sympy/utilities/tests/test_codegen.py::test_empty_c_code_with_comment\nFAILED sympy/utilities/tests/test_codegen.py::test_empty_f_code_with_header\n2 failed, 5093 passed, 348 skipped, 175 xfailed in 20.34s\n"
+      }
+    },
+    {
+      "id": "sympy/polys/series/ringflint.py:759:flintlib/python-flint/issue/304",
+      "record": {
+        "file": "sympy/polys/series/ringflint.py",
+        "line": 759,
+        "comment": "# XXX: This should simply be: fmpq_series(s, prec=ring_prec)\n        # https://github.com/flintlib/python-flint/issues/304",
+        "owner": "flintlib",
+        "repo": "python-flint",
+        "number": 304,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "The initialization of fmpz_series and fmpq_series objects isn’t correct when another series is passed as the val.",
+        "closed_at": "2025-07-25T00:25:49Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/sympy/polys/series/ringflint.py b/sympy/polys/series/ringflint.py\n--- a/sympy/polys/series/ringflint.py\n+++ b/sympy/polys/series/ringflint.py\n@@ -759,4 +759,1 @@\n-        # XXX: This should simply be: fmpq_series(s, prec=ring_prec)\n-        # https://github.com/flintlib/python-flint/issues/304\n-        prec = min(_get_series_precision(s), ring_prec)\n-        return fmpq_series(s.coeffs(), prec=prec)\n+        return fmpq_series(s, prec=ring_prec)\n",
+        "appliedDiff": "diff --git a/sympy/polys/series/ringflint.py b/sympy/polys/series/ringflint.py\nindex 638250c054..98a76d9e36 100644\n--- a/sympy/polys/series/ringflint.py\n+++ b/sympy/polys/series/ringflint.py\n@@ -756,10 +756,7 @@ def positive(self, s: QQSeries) -> QQSeries:\n                 return fmpq_series(s, prec=ring_prec)\n             return s\n \n-        # XXX: This should simply be: fmpq_series(s, prec=ring_prec)\n-        # https://github.com/flintlib/python-flint/issues/304\n-        prec = min(_get_series_precision(s), ring_prec)\n-        return fmpq_series(s.coeffs(), prec=prec)\n+        return fmpq_series(s, prec=ring_prec)\n \n     def negative(self, s: QQSeries) -> QQSeries:\n         \"\"\"Return the unary negative of a power series.\"\"\"\n",
+        "applyMode": "zero-context",
+        "age": {
+          "writtenAt": "2025-07-24T16:43:59.000Z",
+          "fixedAt": "2025-07-25T00:25:49.000Z",
+          "outlivedDays": 515
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python -m pytest -q -n 8 -p no:cacheprovider sympy/core sympy/utilities sympy/polys sympy/plotting",
+        "baselineDurationMs": 42062,
+        "patchedDurationMs": 22140,
+        "failingOutput": "E            *                                                                            *\nE            *                       This file is part of 'project'                       *...\nE         \nE         ...Full output truncated, use '-vv' to show\n\nsympy/utilities/tests/test_codegen.py:76: AssertionError\n________________________ test_empty_f_code_with_header _________________________\n[gw3] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python\n\n    def test_empty_f_code_with_header():\n        code_gen = FCodeGen()\n        source = get_string(code_gen.dump_f95, [], header=True)\n        assert source[:82] == (\n            \"!******************************************************************************\\n!*\"\n        )\n              #   \"                    Code generated with SymPy 0.7.2-git                    \"\n>       assert source[158:] == (                                                              \"*\\n\"\n                \"!*                                                                            *\\n\"\n                \"!*              See http://www.sympy.org/ for more information.               *\\n\"\n                \"!*                                                                            *\\n\"\n                \"!*                       This file is part of 'project'                       *\\n\"\n                \"!******************************************************************************\\n\"\n                )\nE       AssertionError: assert 'ed*\\n!*     ...***********\\n' == '*\\n!*       ...***********\\n'\nE         \nE         - *\nE         + ed*\nE           !*                                                                            *\nE           !*              See http://www.sympy.org/ for more information.               *\nE           !*                                                                            *\nE           !*                       This file is part of 'project'                       *\nE           !******************************************************************************\n\nsympy/utilities/tests/test_codegen.py:669: AssertionError\n                                DO *NOT* COMMIT!                                \n=========================== short test summary info ============================\nFAILED sympy/utilities/tests/test_codegen.py::test_empty_c_code_with_comment\nFAILED sympy/utilities/tests/test_codegen.py::test_empty_f_code_with_header\n2 failed, 5093 passed, 348 skipped, 175 xfailed in 21.26s\n"
+      }
+    },
+    {
+      "id": "sympy/polys/series/ringflint.py:981:flintlib/python-flint/issue/304",
+      "record": {
+        "file": "sympy/polys/series/ringflint.py",
+        "line": 981,
+        "comment": "# XXX: This should simply be: return fmpq_series(s, prec=n)\n        # https://github.com/flintlib/python-flint/issues/304",
+        "owner": "flintlib",
+        "repo": "python-flint",
+        "number": 304,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "The initialization of fmpz_series and fmpq_series objects isn’t correct when another series is passed as the val.",
+        "closed_at": "2025-07-25T00:25:49Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/sympy/polys/series/ringflint.py b/sympy/polys/series/ringflint.py\n--- a/sympy/polys/series/ringflint.py\n+++ b/sympy/polys/series/ringflint.py\n@@ -981,4 +981,1 @@\n-        # XXX: This should simply be: return fmpq_series(s, prec=n)\n-        # https://github.com/flintlib/python-flint/issues/304\n-        coeffs = s.coeffs()[:n]\n-        return fmpq_series(coeffs, prec=n)\n+        return fmpq_series(s, prec=n)\n",
+        "appliedDiff": "diff --git a/sympy/polys/series/ringflint.py b/sympy/polys/series/ringflint.py\nindex 638250c054..16c00e06c7 100644\n--- a/sympy/polys/series/ringflint.py\n+++ b/sympy/polys/series/ringflint.py\n@@ -978,10 +978,7 @@ def truncate(self, s: QQSeries, n: int) -> QQSeries:\n         if len(s) <= n:\n             return s\n \n-        # XXX: This should simply be: return fmpq_series(s, prec=n)\n-        # https://github.com/flintlib/python-flint/issues/304\n-        coeffs = s.coeffs()[:n]\n-        return fmpq_series(coeffs, prec=n)\n+        return fmpq_series(s, prec=n)\n \n     def differentiate(self, s: QQSeries) -> QQSeries:\n         \"\"\"Compute the derivative of a power series.\"\"\"\n",
+        "applyMode": "zero-context",
+        "age": {
+          "writtenAt": "2025-07-24T16:43:59.000Z",
+          "fixedAt": "2025-07-25T00:25:49.000Z",
+          "outlivedDays": 515
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python -m pytest -q -n 8 -p no:cacheprovider sympy/core sympy/utilities sympy/polys sympy/plotting",
+        "baselineDurationMs": 42777,
+        "patchedDurationMs": 21391,
+        "failingOutput": "E            *                                                                            *\nE            *                       This file is part of 'project'                       *...\nE         \nE         ...Full output truncated, use '-vv' to show\n\nsympy/utilities/tests/test_codegen.py:76: AssertionError\n________________________ test_empty_f_code_with_header _________________________\n[gw0] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python\n\n    def test_empty_f_code_with_header():\n        code_gen = FCodeGen()\n        source = get_string(code_gen.dump_f95, [], header=True)\n        assert source[:82] == (\n            \"!******************************************************************************\\n!*\"\n        )\n              #   \"                    Code generated with SymPy 0.7.2-git                    \"\n>       assert source[158:] == (                                                              \"*\\n\"\n                \"!*                                                                            *\\n\"\n                \"!*              See http://www.sympy.org/ for more information.               *\\n\"\n                \"!*                                                                            *\\n\"\n                \"!*                       This file is part of 'project'                       *\\n\"\n                \"!******************************************************************************\\n\"\n                )\nE       AssertionError: assert 'ed*\\n!*     ...***********\\n' == '*\\n!*       ...***********\\n'\nE         \nE         - *\nE         + ed*\nE           !*                                                                            *\nE           !*              See http://www.sympy.org/ for more information.               *\nE           !*                                                                            *\nE           !*                       This file is part of 'project'                       *\nE           !******************************************************************************\n\nsympy/utilities/tests/test_codegen.py:669: AssertionError\n                                DO *NOT* COMMIT!                                \n=========================== short test summary info ============================\nFAILED sympy/utilities/tests/test_codegen.py::test_empty_c_code_with_comment\nFAILED sympy/utilities/tests/test_codegen.py::test_empty_f_code_with_header\n2 failed, 5093 passed, 348 skipped, 175 xfailed in 20.67s\n"
+      }
+    },
+    {
+      "id": "sympy/utilities/lambdify.py:954:tensorflow/tensorflow/issue/33022",
+      "record": {
+        "file": "sympy/utilities/lambdify.py",
+        "line": 954,
+        "comment": "# Tensorflow 2.0 has issues with importing a specific\n                    # function from its submodule.\n                    # https://github.com/tensorflow/tensorflow/issues/33022",
+        "owner": "tensorflow",
+        "repo": "tensorflow",
+        "number": 33022,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "No module named `tensorflow.data`",
+        "closed_at": "2019-10-03T16:03:06Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "unusable",
+        "reason": "agent did not return a diff or KEEP line",
+        "age": {
+          "writtenAt": "2019-10-26T14:01:02.000Z",
+          "fixedAt": "2019-10-03T16:03:06.000Z",
+          "outlivedDays": 2636
+        }
+      }
+    }
+  ],
+  "finished": "2026-12-22T12:35:28.750Z"
+}

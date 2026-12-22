@@ -1,0 +1,69 @@
+{
+  "started": "2026-12-22T16:16:40.260Z",
+  "hours": 7,
+  "candidates": [
+    {
+      "id": "django/core/mail/backends/smtp.py:238:python/cpython/issue/81074",
+      "record": {
+        "file": "django/core/mail/backends/smtp.py",
+        "line": 238,
+        "comment": "# PY315: Non-ASCII local-part is valid with SMTPUTF8. This check\n            # can be removed once the minimum supported Python version is 3.15\n            # (so the fix for https://github.com/python/cpython/issues/81074\n            # is in all supported versions).",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 81074,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "email.headerregistry.Address blocks Unicode local part addr_spec accepted elsewhere",
+        "closed_at": "2026-05-01T18:00:47Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/django/core/mail/backends/smtp.py b/django/core/mail/backends/smtp.py\n@@\n-            # PY315: Non-ASCII local-part is valid with SMTPUTF8. This check\n-            # can be removed once the minimum supported Python version is 3.15\n-            # (so the fix for https://github.com/python/cpython/issues/81074\n-            # is in all supported versions).\n-            defects.discard(\"local-part contains non-ASCII characters)\")\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2026-05-01T18:00:47.000Z",
+          "outlivedDays": 234
+        },
+        "testCommand": "sh -c 'cd tests && /Users/malay/dev/projects/night-shift/crew/.venvs/django/bin/python runtests.py --parallel 8'",
+        "baselineDurationMs": 108019
+      }
+    },
+    {
+      "id": "django/core/mail/message.py:585:python/cpython/issue/83938",
+      "record": {
+        "file": "django/core/mail/message.py",
+        "line": 585,
+        "comment": "# Avoids a problem where Python's email incorrectly converts non-ASCII\n        # domains to RFC 2047 encoded-words:\n        # https://github.com/python/cpython/issues/83938.\n        # This applies to the domain only, not to the localpart (username).\n        # There is no RFC that permits any 7-bit encoding for non-ASCII\n        # characters before the '@'.",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 83938,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "EmailMessage bad encoding for international domain",
+        "closed_at": "2026-05-01T17:52:08Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/django/core/mail/message.py b/django/core/mail/message.py\n@@\n-# Avoids a problem where Python's email incorrectly converts non-ASCII\n-# domains to RFC 2047 encoded-words:\n-# https://github.com/python/cpython/issues/83938.\n-# This applies to the domain only, not to the localpart (username).\n-# There is no RFC that permits any 7-bit encoding for non-ASCII\n-# characters before the '@'.\n-            if not getattr(msg.policy, \"utf8\", False):\n+            if not getattr(msg.policy, \"utf8\", False):\n                 # Not using SMTPUTF8, so apply IDNA encoding in all address\n                 # headers. IDNA encoding does not alter domains that are already\n                 # ASCII.\n                 for field, value in msg.items():\n*** End of File ***\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2026-05-01T17:52:08.000Z",
+          "outlivedDays": 234
+        },
+        "testCommand": "sh -c 'cd tests && /Users/malay/dev/projects/night-shift/crew/.venvs/django/bin/python runtests.py --parallel 8'",
+        "baselineDurationMs": 114265
+      }
+    }
+  ],
+  "finished": "2026-12-22T16:20:38.474Z"
+}

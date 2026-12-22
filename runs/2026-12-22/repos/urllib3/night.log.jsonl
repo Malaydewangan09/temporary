@@ -1,0 +1,8 @@
+{"timestamp":"2026-12-22T13:28:01.418Z","event":"started","hours":7,"repo":"/Users/malay/dev/projects/night-shift/crew/urllib3"}
+{"timestamp":"2026-12-22T13:28:01.492Z","event":"candidate_started","candidateId":"noxfile.py:20:python-hyper/h2/issue/1236","repo":"/Users/malay/dev/projects/night-shift/crew/urllib3"}
+{"timestamp":"2026-12-22T13:28:03.496Z","event":"agent_answered","candidateId":"noxfile.py:20:python-hyper/h2/issue/1236","kind":"keep","durationMs":1885,"repo":"/Users/malay/dev/projects/night-shift/crew/urllib3"}
+{"timestamp":"2026-12-22T13:28:03.498Z","event":"candidate_started","candidateId":"src/urllib3/connection.py:1077:pyca/pyopenssl/pull-request/933","repo":"/Users/malay/dev/projects/night-shift/crew/urllib3"}
+{"timestamp":"2026-12-22T13:28:05.528Z","event":"agent_answered","candidateId":"src/urllib3/connection.py:1077:pyca/pyopenssl/pull-request/933","kind":"keep","durationMs":1873,"repo":"/Users/malay/dev/projects/night-shift/crew/urllib3"}
+{"timestamp":"2026-12-22T13:28:05.529Z","event":"candidate_started","candidateId":"src/urllib3/response.py:1091:python/cpython/issue/113199","repo":"/Users/malay/dev/projects/night-shift/crew/urllib3"}
+{"timestamp":"2026-12-22T13:28:07.573Z","event":"agent_answered","candidateId":"src/urllib3/response.py:1091:python/cpython/issue/113199","kind":"keep","durationMs":1927,"repo":"/Users/malay/dev/projects/night-shift/crew/urllib3"}
+{"timestamp":"2026-12-22T13:28:07.574Z","event":"finished","completed":3,"repo":"/Users/malay/dev/projects/night-shift/crew/urllib3"}

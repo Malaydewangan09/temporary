@@ -1,0 +1,130 @@
+{
+  "started": "2026-12-22T13:07:15.129Z",
+  "hours": 7,
+  "candidates": [
+    {
+      "id": "pylint/lint/expand_modules.py:32:pylint-dev/astroid/pull-request/3445",
+      "record": {
+        "file": "pylint/lint/expand_modules.py",
+        "line": 32,
+        "comment": "# check_modpath_has_init() consults is_namespace() from astroid, which reports\n        # \"not a namespace package\" as soon as one portion of the package lives in\n        # site-packages or in the standard library. Retry without requiring\n        # __init__.py files to still resolve such packages.\n        # See https://github.com/pylint-dev/pylint/issues/10278\n        # TODO: Remove this retry once the minimum astroid version has the\n        # path-aware is_namespace() from\n        # https://github.com/pylint-dev/astroid/pull/3445",
+        "owner": "pylint-dev",
+        "repo": "astroid",
+        "number": 3445,
+        "kind": "pull-request",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Accept a search path in is_namespace()",
+        "closed_at": "2026-11-15T08:53:50Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "error: patch failed: pylint/lint/expand_modules.py:31\nerror: pylint/lint/expand_modules.py: patch does not apply",
+        "agentDiff": "diff --git a/pylint/lint/expand_modules.py b/pylint/lint/expand_modules.py\n--- a/pylint/lint/expand_modules.py\n+++ b/pylint/lint/expand_modules.py\n@@ -31,12 +31,0 @@\n-        except ImportError:\n-            # check_modpath_has_init() consults is_namespace() from astroid, which reports\n-            # \"not a namespace package\" as soon as one portion of the package lives in\n-            # site-packages or in the standard library. Retry without requiring\n-            # __init__.py files to still resolve such packages.\n-            # See https://github.com/pylint-dev/pylint/issues/10278\n-            # TODO: Remove this retry once the minimum astroid version has the\n-            # path-aware is_namespace() from\n-            # https://github.com/pylint-dev/astroid/pull/3445\n-            return modutils.modpath_from_file_with_callback(  # type: ignore[no-any-return]\n-                filename, path=path, is_package_cb=_is_namespace_package_path\n-            )\n",
+        "age": {
+          "writtenAt": "2026-10-25T19:16:55.000Z",
+          "fixedAt": "2026-11-15T08:53:50.000Z",
+          "outlivedDays": 37
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/pylint/bin/python -m pytest -q -p no:cacheprovider tests --deselect tests/test_self.py::TestRunTC::test_do_not_import_files_from_local_directory",
+        "baselineDurationMs": 105363
+      }
+    },
+    {
+      "id": "pylint/lint/pylinter.py:94:python/typeshed/pull-request/5623",
+      "record": {
+        "file": "pylint/lint/pylinter.py",
+        "line": 94,
+        "comment": "# See https://github.com/python/typeshed/pull/5623 for rationale behind assertion",
+        "owner": "python",
+        "repo": "typeshed",
+        "number": 5623,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "use TextIOWrapper for sys.__stdin__, sys.__stdout__, sys.__stderr__",
+        "closed_at": "2021-06-12T20:53:27Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/pylint/lint/pylinter.py b/pylint/lint/pylinter.py\n--- a/pylint/lint/pylinter.py\n+++ b/pylint/lint/pylinter.py\n@@ -93,5 +93,3 @@\n def _read_stdin() -> str:\n-    # See https://github.com/python/typeshed/pull/5623 for rationale behind assertion\n-    assert isinstance(sys.stdin, TextIOWrapper)\n     sys.stdin = TextIOWrapper(sys.stdin.detach(), encoding=\"utf-8\")\n     return sys.stdin.read()\n",
+        "appliedDiff": "diff --git a/pylint/lint/pylinter.py b/pylint/lint/pylinter.py\nindex 4b0a4ed16..8782f6cde 100644\n--- a/pylint/lint/pylinter.py\n+++ b/pylint/lint/pylinter.py\n@@ -91,8 +91,6 @@ class GetAstProtocol(Protocol):\n \n \n def _read_stdin() -> str:\n-    # See https://github.com/python/typeshed/pull/5623 for rationale behind assertion\n-    assert isinstance(sys.stdin, TextIOWrapper)\n     sys.stdin = TextIOWrapper(sys.stdin.detach(), encoding=\"utf-8\")\n     return sys.stdin.read()\n \n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2022-04-21T10:29:01.000Z",
+          "fixedAt": "2021-06-12T20:53:27.000Z",
+          "outlivedDays": 2018
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/pylint/bin/python -m pytest -q -p no:cacheprovider tests --deselect tests/test_self.py::TestRunTC::test_do_not_import_files_from_local_directory",
+        "baselineDurationMs": 98854,
+        "patchedDurationMs": 98500
+      }
+    },
+    {
+      "id": "pylint/lint/run.py:117:python/cpython/issue/94242",
+      "record": {
+        "file": "pylint/lint/run.py",
+        "line": 117,
+        "comment": "# See also https://github.com/python/cpython/issues/94242",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 94242,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Off-by-one error in _winapi.WaitForMultipleObjects",
+        "closed_at": "2026-09-05T13:40:44Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "error: patch failed: pylint/lint/run.py:116\nerror: pylint/lint/run.py: patch does not apply",
+        "agentDiff": "diff --git a/pylint/lint/run.py b/pylint/lint/run.py\n--- a/pylint/lint/run.py\n+++ b/pylint/lint/run.py\n@@ -116,3 +116,0 @@\n-        if sys.platform == \"win32\":\n-            # See also https://github.com/python/cpython/issues/94242\n-            cpu_count = min(cpu_count, 56)  # pragma: no cover\n",
+        "age": {
+          "writtenAt": "2022-06-25T07:52:13.000Z",
+          "fixedAt": "2026-09-05T13:40:44.000Z",
+          "outlivedDays": 107
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/pylint/bin/python -m pytest -q -p no:cacheprovider tests --deselect tests/test_self.py::TestRunTC::test_do_not_import_files_from_local_directory",
+        "baselineDurationMs": 98645
+      }
+    },
+    {
+      "id": "pylint/reporters/junit_reporter.py:27:python/cpython/issue/49416",
+      "record": {
+        "file": "pylint/reporters/junit_reporter.py",
+        "line": 27,
+        "comment": "# Characters that XML 1.0 forbids anywhere in a document, even escaped.\n# ``ElementTree`` writes them as they are, which makes the output invalid XML:\n# https://github.com/python/cpython/issues/49416",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 49416,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "ElementTree and minidom don't prevent creation of not well-formed XML",
+        "closed_at": "2019-04-27T11:39:43Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "cannot determine if _escape_illegal_xml_chars is used elsewhere, removal may break functionality.",
+        "age": {
+          "writtenAt": "2026-09-24T07:09:31.000Z",
+          "fixedAt": "2019-04-27T11:39:43.000Z",
+          "outlivedDays": 2796
+        }
+      }
+    }
+  ],
+  "finished": "2026-12-22T13:16:09.800Z"
+}

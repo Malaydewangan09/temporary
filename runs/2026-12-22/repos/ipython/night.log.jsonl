@@ -1,0 +1,16 @@
+{"timestamp":"2026-12-22T13:20:37.219Z","event":"started","hours":7,"repo":"/Users/malay/dev/projects/night-shift/crew/ipython"}
+{"timestamp":"2026-12-22T13:20:37.309Z","event":"candidate_started","candidateId":"IPython/core/payloadpage.py:9:ipython/ipykernel/issue/1304","repo":"/Users/malay/dev/projects/night-shift/crew/ipython"}
+{"timestamp":"2026-12-22T13:20:39.239Z","event":"agent_answered","candidateId":"IPython/core/payloadpage.py:9:ipython/ipykernel/issue/1304","kind":"diff","durationMs":1768,"repo":"/Users/malay/dev/projects/night-shift/crew/ipython"}
+{"timestamp":"2026-12-22T13:22:19.152Z","event":"test_result","candidateId":"IPython/core/payloadpage.py:9:ipython/ipykernel/issue/1304","status":"keep","repo":"/Users/malay/dev/projects/night-shift/crew/ipython"}
+{"timestamp":"2026-12-22T13:22:19.153Z","event":"candidate_started","candidateId":"IPython/utils/coloransi.py:1:ipython/ipyparallel/pull-request/924","repo":"/Users/malay/dev/projects/night-shift/crew/ipython"}
+{"timestamp":"2026-12-22T13:22:20.968Z","event":"agent_answered","candidateId":"IPython/utils/coloransi.py:1:ipython/ipyparallel/pull-request/924","kind":"diff","durationMs":1714,"repo":"/Users/malay/dev/projects/night-shift/crew/ipython"}
+{"timestamp":"2026-12-22T13:24:21.268Z","event":"test_result","candidateId":"IPython/utils/coloransi.py:1:ipython/ipyparallel/pull-request/924","status":"keep","repo":"/Users/malay/dev/projects/night-shift/crew/ipython"}
+{"timestamp":"2026-12-22T13:24:21.269Z","event":"candidate_started","candidateId":"IPython/core/debugger.py:172:python/cpython/pull-request/106676","repo":"/Users/malay/dev/projects/night-shift/crew/ipython"}
+{"timestamp":"2026-12-22T13:24:23.054Z","event":"agent_answered","candidateId":"IPython/core/debugger.py:172:python/cpython/pull-request/106676","kind":"keep","durationMs":1664,"repo":"/Users/malay/dev/projects/night-shift/crew/ipython"}
+{"timestamp":"2026-12-22T13:24:23.055Z","event":"candidate_started","candidateId":"IPython/terminal/shortcuts/filters.py:117:python/mypy/issue/3603","repo":"/Users/malay/dev/projects/night-shift/crew/ipython"}
+{"timestamp":"2026-12-22T13:24:26.122Z","event":"agent_answered","candidateId":"IPython/terminal/shortcuts/filters.py:117:python/mypy/issue/3603","kind":"diff","durationMs":2948,"repo":"/Users/malay/dev/projects/night-shift/crew/ipython"}
+{"timestamp":"2026-12-22T13:26:08.065Z","event":"test_result","candidateId":"IPython/terminal/shortcuts/filters.py:117:python/mypy/issue/3603","status":"keep","repo":"/Users/malay/dev/projects/night-shift/crew/ipython"}
+{"timestamp":"2026-12-22T13:26:08.066Z","event":"candidate_started","candidateId":"IPython/utils/text.py:512:python/typeshed/pull-request/11377","repo":"/Users/malay/dev/projects/night-shift/crew/ipython"}
+{"timestamp":"2026-12-22T13:26:11.167Z","event":"agent_answered","candidateId":"IPython/utils/text.py:512:python/typeshed/pull-request/11377","kind":"diff","durationMs":2842,"repo":"/Users/malay/dev/projects/night-shift/crew/ipython"}
+{"timestamp":"2026-12-22T13:27:58.575Z","event":"test_result","candidateId":"IPython/utils/text.py:512:python/typeshed/pull-request/11377","status":"needed","repo":"/Users/malay/dev/projects/night-shift/crew/ipython"}
+{"timestamp":"2026-12-22T13:27:58.577Z","event":"finished","completed":5,"repo":"/Users/malay/dev/projects/night-shift/crew/ipython"}

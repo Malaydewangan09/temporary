@@ -1,0 +1,193 @@
+{
+  "started": "2026-12-22T15:54:47.535Z",
+  "hours": 7,
+  "candidates": [
+    {
+      "id": "lib/cli-engine/formatters/stylish.js:139:nodejs/node/issue/56717",
+      "record": {
+        "file": "lib/cli-engine/formatters/stylish.js",
+        "line": 139,
+        "comment": "/*\n\t * We can't use a single `styleText` call like `styleText([summaryColor, \"bold\"], text)` here.\n\t * This is a bug in `util.styleText` in Node.js versions earlier than v22.15.0 (https://github.com/nodejs/node/issues/56717).\n\t * As a workaround, we use nested `styleText` calls.\n\t */",
+        "owner": "nodejs",
+        "repo": "node",
+        "number": 56717,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "`util.styleText` is not respecting `NO_COLOR` when first argument is an array.",
+        "closed_at": "2025-01-29T09:43:59Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/lib/cli-engine/formatters/stylish.js b/lib/cli-engine/formatters/stylish.js\n@@\n-139: \t/*\n-140: \t * We can't use a single `styleText` call like `styleText([summaryColor, \"bold\"], text)` here.\n-141: \t * This is a bug in `util.styleText` in Node.js versions earlier than v22.15.0 (https://github.com/nodejs/node/issues/56717).\n-142: \t * As a workaround, we use nested `styleText` calls.\n-143: \t */\n-144: \tif (total > 0) {\n-145: \t\toutput += `${styleText(\n-146: \t\t\tsummaryColor,\n-147: \t\t\tstyleText(\n-148: \t\t\t\t\"bold\",\n-149: \t\t\t\t[\n-150: \t\t\t\t\t\"\\u2716 \",\n-151: \t\t\t\t\ttotal,\n-152: \t\t\t\t\tpluralize(\" problem\", total),\n-153: \t\t\t\t\t\" (\",\n-154: \t\t\t\t\terrorCount,\n-155: \t\t\t\t\tpluralize(\" error\", errorCount),\n-156: \t\t\t\t\t\", \",\n-157: \t\t\t\t\twarningCount,\n-158: \t\t\t\t\tpluralize(\" warning\", warningCount),\n-159: \t\t\t\t\t\")\",\n-160: \t\t\t\t].join(\"\"),\n-161: \t\t\t),\n-162: \t\t)}\\n`;\n-164: \t\tif (fixableErrorCount > 0 || fixableWarningCount > 0) {\n-165: \t\t\toutput += `${styleText(\n-166: \t\t\t\tsummaryColor,\n-167: \t\t\t\tstyleText(\n-168: \t\t\t\t\t\"bold\",\n-169: \t\t\t\t\t[\n-170: \t\t\t\t\t\t\"  \",\n-171: \t\t\t\t\t\tfixableErrorCount,\n-172: \t\t\t\t\t\tpluralize(\" error\", fixableErrorCount),\n-173: \t\t\t\t\t\t\" and \",\n-174: \t\t\t\t\t\tfixableWarningCount,\n-175: \t\t\t\t\t\tpluralize(\" warning\", fixableWarningCount),\n-176: \t\t\t\t\t\t\" potentially fixable with the `--fix` option.\",\n-177: \t\t\t\t\t].join(\"\"),\n-178: \t\t\t\t),\n-179: \t\t\t)}\\n`;\n-180: \t\t}\n+139: \tif (total > 0) {\n+140: \t\toutput += `${styleText(\n+141: \t\t\t[summaryColor, \"bold\"],\n+142: \t\t\t[\n+143: \t\t\t\t\"\\u2716 \",\n+144: \t\t\t\ttotal,\n+145: \t\t\t\tpluralize(\" problem\", total),\n+146: \t\t\t\t\" (\",\n+147: \t\t\t\terrorCount,\n+148: \t\t\t\tpluralize(\" error\", errorCount),\n+149: \t\t\t\t\", \",\n+150: \t\t\t\twarningCount,\n+151: \t\t\t\tpluralize(\" warning\", warningCount),\n+152: \t\t\t\t\")\",\n+153: \t\t\t].join(\"\")\n+154: \t\t)}\\n`;\n+155: \t\tif (fixableErrorCount > 0 || fixableWarningCount > 0) {\n+156: \t\t\toutput += `${styleText(\n+157: \t\t\t\t[summaryColor, \"bold\"],\n+158: \t\t\t\t[\n+159: \t\t\t\t\t\"  \",\n+160: \t\t\t\t\tfixableErrorCount,\n+161: \t\t\t\t\tpluralize(\" error\", fixableErrorCount),\n+162: \t\t\t\t\t\" and \",\n+163: \t\t\t\t\tfixableWarningCount,\n+164: \t\t\t\t\tpluralize(\" warning\", fixableWarningCount),\n+165: \t\t\t\t\t\" potentially fixable with the `--fix` option.\",\n+166: \t\t\t\t].join(\"\")\n+167: \t\t\t)}\\n`;\n+168: \t\t}\n*** End of File ***\n",
+        "age": {
+          "writtenAt": "2025-12-11T20:07:31.000Z",
+          "fixedAt": "2025-01-29T09:43:59.000Z",
+          "outlivedDays": 692
+        },
+        "testCommand": "npx mocha tests/lib/**/*.js",
+        "baselineDurationMs": 20421
+      }
+    },
+    {
+      "id": "bin/eslint.js:26:nodejs/node/issue/7439",
+      "record": {
+        "file": "bin/eslint.js",
+        "line": 26,
+        "comment": "/**\n * Read data from stdin til the end.\n *\n * Note: See\n * - https://github.com/nodejs/node/blob/master/doc/api/process.md#processstdin\n * - https://github.com/nodejs/node/blob/master/doc/api/process.md#a-note-on-process-io\n * - https://lists.gnu.org/archive/html/bug-gnu-emacs/2016-01/msg00419.html\n * - https://github.com/nodejs/node/issues/7439 (historical)\n *\n * On Windows using `fs.readFileSync(STDIN_FILE_DESCRIPTOR, \"utf8\")` seems\n * to read 4096 bytes before blocking and never drains to read further data.\n *\n * The investigation on the Emacs thread indicates:\n *\n * > Emacs on MS-Windows uses pipes to communicate with subprocesses; a\n * > pipe on Windows has a 4K buffer. So as soon as Emacs writes more than\n * > 4096 bytes to the pipe, the pipe becomes full, and Emacs then waits for\n * > the subprocess to read its end of the pipe, at which time Emacs will\n * > write the rest of the stuff.\n * @returns {Promise<string>} The read text.\n */",
+        "owner": "nodejs",
+        "repo": "node",
+        "number": 7439,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Can't read from process.stdin.fd in Node.js 6.10",
+        "closed_at": "2016-06-27T14:24:31Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "error: patch fragment without header at /var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-OPYWwe/proposed.diff:3: @@ -26,20 +26,0 @@",
+        "agentDiff": "diff --git a/bin/eslint.js b/bin/eslint.js\n@@ -26,20 +26,0 @@\n- /**\n-  * Read data from stdin til the end.\n-  *\n-  * Note: See\n-  * - https://github.com/nodejs/node/blob/master/doc/api/process.md#processstdin\n-  * - https://github.com/nodejs/node/blob/master/doc/api/process.md#a-note-on-process-io\n-  * - https://lists.gnu.org/archive/html/bug-gnu-emacs/2016-01/msg00419.html\n-  * - https://github.com/nodejs/node/issues/7439 (historical)\n-  *\n-  * On Windows using `fs.readFileSync(STDIN_FILE_DESCRIPTOR, \"utf8\")` seems\n-  * to read 4096 bytes before blocking and never drains to read further data.\n-  *\n-  * The investigation on the Emacs thread indicates:\n-  *\n-  * > Emacs on MS-Windows uses pipes to communicate with subprocesses; a\n-  * > pipe on Windows has a 4K buffer. So as soon as Emacs writes more than\n-  * > 4096 bytes to the pipe, the pipe becomes full, and Emacs then waits for\n-  * > the subprocess to read its end of the pipe, at which time Emacs will\n-  * > write the rest of the stuff.\n-  * @returns {Promise<string>} The read text.\n-  */\n",
+        "age": {
+          "writtenAt": "2020-04-24T17:39:17.000Z",
+          "fixedAt": "2016-06-27T14:24:31.000Z",
+          "outlivedDays": 3830
+        },
+        "testCommand": "npx mocha tests/lib/**/*.js",
+        "baselineDurationMs": 20800
+      }
+    },
+    {
+      "id": "docs/src/assets/js/focus-visible.js:276:WICG/focus-visible/issue/199",
+      "record": {
+        "file": "docs/src/assets/js/focus-visible.js",
+        "line": 276,
+        "comment": "// It is important to wrap all references to global window and document in\n// these checks to support server-side rendering use cases\n// @see https://github.com/WICG/focus-visible/issues/199",
+        "owner": "WICG",
+        "repo": "focus-visible",
+        "number": 199,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "v5 breaks server-side rendering",
+        "closed_at": "2019-06-20T20:41:49Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/docs/src/assets/js/focus-visible.js b/docs/src/assets/js/focus-visible.js\n@@\n-  // It is important to wrap all references to global window and document in\n-  // these checks to support server-side rendering use cases\n-  // @see https://github.com/WICG/focus-visible/issues/199\n-  if (typeof window !== \"undefined\" && typeof document !== \"undefined\") {\n@@\n-  }\n@@\n-  }\n \n  // Apply the polyfill to the global document, so that no JavaScript\n  // coordination is required to use the polyfill in the top-level document:\n  applyFocusVisiblePolyfill(document);\n",
+        "age": {
+          "writtenAt": "2022-05-04T22:49:36.000Z",
+          "fixedAt": "2019-06-20T20:41:49.000Z",
+          "outlivedDays": 2741
+        },
+        "testCommand": "npx mocha tests/lib/**/*.js",
+        "baselineDurationMs": 22889
+      }
+    },
+    {
+      "id": "lib/linter/linter.js:73:jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/issue/4",
+      "record": {
+        "file": "lib/linter/linter.js",
+        "line": 73,
+        "comment": "/* eslint-disable jsdoc/valid-types -- https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/issues/4#issuecomment-778805577 */",
+        "owner": "jsdoc-type-pratt-parser",
+        "repo": "jsdoc-type-pratt-parser",
+        "number": 4,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Implement typescript mode",
+        "closed_at": "2021-07-22T09:14:20Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/lib/linter/linter.js b/lib/linter/linter.js\n@@\n-73: /* eslint-disable jsdoc/valid-types -- https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/issues/4#issuecomment-778805577 */\n-74: /**\n-75:  * @template T\n-76:  * @typedef {{ [P in keyof T]-?: T[P] }} Required\n-77:  */\n-78: /* eslint-enable jsdoc/valid-types -- https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/issues/4#issuecomment-778805577 */\n",
+        "age": {
+          "writtenAt": "2021-08-20T00:39:17.000Z",
+          "fixedAt": "2021-07-22T09:14:20.000Z",
+          "outlivedDays": 1979
+        },
+        "testCommand": "npx mocha tests/lib/**/*.js",
+        "baselineDurationMs": 19107
+      }
+    },
+    {
+      "id": "lib/linter/linter.js:78:jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/issue/4",
+      "record": {
+        "file": "lib/linter/linter.js",
+        "line": 78,
+        "comment": "/* eslint-enable jsdoc/valid-types -- https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/issues/4#issuecomment-778805577 */",
+        "owner": "jsdoc-type-pratt-parser",
+        "repo": "jsdoc-type-pratt-parser",
+        "number": 4,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Implement typescript mode",
+        "closed_at": "2021-07-22T09:14:20Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/lib/linter/linter.js b/lib/linter/linter.js\n@@\n-73,1 +73,0 @@\n-/* eslint-disable jsdoc/valid-types -- https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/issues/4#issuecomment-778805577 */\n@@\n-78,1 +78,0 @@\n-/* eslint-enable jsdoc/valid-types -- https://github.com/jsdoc-type-pratt-parser/jsdoc-type-pratt-parser/issues/4#issuecomment-778805577 */\n",
+        "age": {
+          "writtenAt": "2021-08-21T04:54:50.000Z",
+          "fixedAt": "2021-07-22T09:14:20.000Z",
+          "outlivedDays": 1979
+        },
+        "testCommand": "npx mocha tests/lib/**/*.js",
+        "baselineDurationMs": 19155
+      }
+    },
+    {
+      "id": "lib/types/index.d.ts:1030:DefinitelyTyped/DefinitelyTyped/pull-request/68232",
+      "record": {
+        "file": "lib/types/index.d.ts",
+        "line": 1030,
+        "comment": "// Temporarily loosen type for just flat config files (see https://github.com/DefinitelyTyped/DefinitelyTyped/pull/68232)",
+        "owner": "DefinitelyTyped",
+        "repo": "DefinitelyTyped",
+        "number": 68232,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "@types/eslint allow non-ESTree AST for parsers in flat configs",
+        "closed_at": "2024-02-27T20:05:06Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/lib/types/index.d.ts b/lib/types/index.d.ts\n@@\n-1030,16 +1030,0 @@\n-  // Temporarily loosen type for just flat config files (see https://github.com/DefinitelyTyped/DefinitelyTyped/pull/68232)\n-  type NonESTreeParser = ESLint.ObjectMetaProperties &\n-    (\n-      | {\n-          parse(text: string, options?: any): unknown;\n-        }\n-      | {\n-          parseForESLint(\n-            text: string,\n-            options?: any,\n-          ): Omit<ESLintParseResult, \"ast\" | \"scopeManager\"> & {\n-            ast: unknown;\n-            scopeManager?: unknown;\n-          };\n-        }\n-    );\n@@\n-1052,1 +1052,1 @@\n-  type Parser = NonESTreeParser | ESTreeParser;\n+  type Parser = ESTreeParser;\n",
+        "age": {
+          "writtenAt": "2025-05-09T11:14:38.000Z",
+          "fixedAt": "2024-02-27T20:05:06.000Z",
+          "outlivedDays": 1028
+        },
+        "testCommand": "npx mocha tests/lib/**/*.js",
+        "baselineDurationMs": 21944
+      }
+    }
+  ],
+  "finished": "2026-12-22T15:58:18.398Z"
+}

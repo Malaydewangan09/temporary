@@ -1,0 +1,325 @@
+{
+  "started": "2026-12-22T12:35:37.813Z",
+  "hours": 7,
+  "candidates": [
+    {
+      "id": "src/_pytest/_code/code.py:475:python/cpython/issue/98778",
+      "record": {
+        "file": "src/_pytest/_code/code.py",
+        "line": 475,
+        "comment": "# Workaround for https://github.com/python/cpython/issues/98778 on\n        # some 3.10 and 3.11 patch versions.",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 98778,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "`urllib.error.HTTPError(..., fp=None)` raises a `KeyError` instead of an `AttributeError` on attribute access",
+        "closed_at": "2022-12-08T04:17:44Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/src/_pytest/_code/code.py b/src/_pytest/_code/code.py\n--- a/src/_pytest/_code/code.py\n+++ b/src/_pytest/_code/code.py\n@@ -472,11 +472,1 @@\n-    try:\n-        notes = getattr(exc, \"__notes__\", [])\n-    except KeyError:\n-        # Workaround for https://github.com/python/cpython/issues/98778 on\n-        # some 3.10 and 3.11 patch versions.\n-        HTTPError = getattr(sys.modules.get(\"urllib.error\", None), \"HTTPError\", ())\n-        if sys.version_info < (3, 12) and isinstance(exc, HTTPError):\n-            notes = []\n-        else:  # pragma: no cover\n-            # exception not related to above bug, reraise\n-            raise\n+    notes = getattr(exc, \"__notes__\", [])\n",
+        "appliedDiff": "diff --git a/src/_pytest/_code/code.py b/src/_pytest/_code/code.py\nindex f6d2f2767..c7481fa4c 100644\n--- a/src/_pytest/_code/code.py\n+++ b/src/_pytest/_code/code.py\n@@ -469,17 +469,7 @@ class Traceback(list[TracebackEntry]):\n def stringify_exception(\n     exc: BaseException, include_subexception_msg: bool = True\n ) -> str:\n-    try:\n-        notes = getattr(exc, \"__notes__\", [])\n-    except KeyError:\n-        # Workaround for https://github.com/python/cpython/issues/98778 on\n-        # some 3.10 and 3.11 patch versions.\n-        HTTPError = getattr(sys.modules.get(\"urllib.error\", None), \"HTTPError\", ())\n-        if sys.version_info < (3, 12) and isinstance(exc, HTTPError):\n-            notes = []\n-        else:  # pragma: no cover\n-            # exception not related to above bug, reraise\n-            raise\n+    notes = getattr(exc, \"__notes__\", [])\n     if not include_subexception_msg and isinstance(exc, BaseExceptionGroup):\n         message = exc.message\n     else:\n",
+        "applyMode": "zero-context",
+        "age": {
+          "writtenAt": "2025-02-21T12:01:57.000Z",
+          "fixedAt": "2022-12-08T04:17:44.000Z",
+          "outlivedDays": 1475
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pytest/bin/python -m pytest -q -n 8 testing",
+        "baselineDurationMs": 50406,
+        "patchedDurationMs": 33829
+      }
+    },
+    {
+      "id": "src/_pytest/_code/code.py:527:python/mypy/issue/7049",
+      "record": {
+        "file": "src/_pytest/_code/code.py",
+        "line": 527,
+        "comment": "# Ignoring error: \"Cannot use a covariant type variable as a parameter\".\n        # This is OK to ignore because this class is (conceptually) readonly.\n        # See https://github.com/python/mypy/issues/7049.",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 7049,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "[Question] why covariant type variable isn't allowed in instance method parameter?",
+        "closed_at": "2019-06-24T12:48:06Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/src/_pytest/_code/code.py b/src/_pytest/_code/code.py\nindex 0000000..0000000 100644\n--- a/src/_pytest/_code/code.py\n+++ b/src/_pytest/_code/code.py\n@@ -527,4 +527,1 @@\n-        # Ignoring error: \"Cannot use a covariant type variable as a parameter\".\n-        # This is OK to ignore because this class is (conceptually) readonly.\n-        # See https://github.com/python/mypy/issues/7049.\n-        exception: E,  # type: ignore[misc]\n+        exception: E,\n",
+        "appliedDiff": "diff --git a/src/_pytest/_code/code.py b/src/_pytest/_code/code.py\nindex f6d2f2767..8b2780acc 100644\n--- a/src/_pytest/_code/code.py\n+++ b/src/_pytest/_code/code.py\n@@ -524,10 +524,7 @@ class ExceptionInfo(Generic[E]):\n     @classmethod\n     def from_exception(\n         cls,\n-        # Ignoring error: \"Cannot use a covariant type variable as a parameter\".\n-        # This is OK to ignore because this class is (conceptually) readonly.\n-        # See https://github.com/python/mypy/issues/7049.\n-        exception: E,  # type: ignore[misc]\n+        exception: E,\n         exprinfo: str | None = None,\n     ) -> ExceptionInfo[E]:\n         \"\"\"Return an ExceptionInfo for an existing exception.\n",
+        "applyMode": "zero-context",
+        "age": {
+          "writtenAt": "2023-04-12T09:24:59.000Z",
+          "fixedAt": "2019-06-24T12:48:06.000Z",
+          "outlivedDays": 2737
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pytest/bin/python -m pytest -q -n 8 testing",
+        "baselineDurationMs": 36525,
+        "patchedDurationMs": 41568
+      }
+    },
+    {
+      "id": "src/_pytest/fixtures.py:384:pypy/pypy/issue/5257",
+      "record": {
+        "file": "src/_pytest/fixtures.py",
+        "line": 384,
+        "comment": "# Work around a bug in PyPy:\n                                # https://github.com/pypy/pypy/issues/5257\n                                # https://github.com/pytest-dev/pytest/issues/13312",
+        "owner": "pypy",
+        "repo": "pypy",
+        "number": 5257,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "[BUG] `_collections.OrderedDict` with duplicate keys causes `KeyError`",
+        "closed_at": "2025-05-31T09:31:10Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "not a workaround for the linked issue.",
+        "age": {
+          "writtenAt": "2025-05-26T20:28:42.000Z",
+          "fixedAt": "2025-05-31T09:31:10.000Z",
+          "outlivedDays": 570
+        }
+      }
+    },
+    {
+      "id": "src/_pytest/nodeid.py:60:python/cpython/issue/88815",
+      "record": {
+        "file": "src/_pytest/nodeid.py",
+        "line": 60,
+        "comment": "# Read ``_str_cache`` defensively: on Python 3.10.0, slotted dataclass\n        # fields with ``init=False`` and a default value are never set\n        # (https://github.com/python/cpython/issues/88815), so the attribute\n        # may be missing entirely.\n        # This may be cleaned up to `cache = self.__str_cache` once Python 3.10 is dropped.",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 88815,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "dataclasses slots with init=False field raises AttributeException",
+        "closed_at": "2021-11-22T13:29:26Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "error: corrupt patch at /var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-lVj4D3/proposed.diff:12",
+        "agentDiff": "diff --git a/src/_pytest/nodeid.py b/src/_pytest/nodeid.py\nindex 0000000..1111111 100644\n--- a/src/_pytest/nodeid.py\n+++ b/src/_pytest/nodeid.py\n@@ -60,7 +60,2 @@\n-        # Read ``_str_cache`` defensively: on Python 3.10.0, slotted dataclass\n-        # fields with ``init=False`` and a default value are never set\n-        # (https://github.com/python/cpython/issues/88815), so the attribute\n-        # may be missing entirely.\n-        # This may be cleaned up to `cache = self.__str_cache` once Python 3.10 is dropped.\n-        cache: str | None = getattr(self, \"_str_cache\", None)\n+        cache: str | None = self._str_cache\n",
+        "age": {
+          "writtenAt": "2026-11-15T14:11:52.000Z",
+          "fixedAt": "2021-11-22T13:29:26.000Z",
+          "outlivedDays": 1855
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pytest/bin/python -m pytest -q -n 8 testing",
+        "baselineDurationMs": 46317
+      }
+    },
+    {
+      "id": "testing/acceptance_test.py:552:python/cpython/issue/85308",
+      "record": {
+        "file": "testing/acceptance_test.py",
+        "line": 552,
+        "comment": "# Warning ignore because of:\n    # https://github.com/python/cpython/issues/85308\n    # Can be removed once Python<3.12 support is dropped.",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 85308,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "argparse uses default encoding when read arguments from file",
+        "closed_at": "2022-06-23T03:09:57Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "not a workaround for the specified issue.",
+        "age": {
+          "writtenAt": "2024-03-09T06:51:52.000Z",
+          "fixedAt": "2022-06-23T03:09:57.000Z",
+          "outlivedDays": 1643
+        }
+      }
+    },
+    {
+      "id": "testing/test_parseopt.py:167:python/cpython/issue/85308",
+      "record": {
+        "file": "testing/test_parseopt.py",
+        "line": 167,
+        "comment": "# Warning ignore because of:\n    # https://github.com/python/cpython/issues/85308\n    # Can be removed once Python<3.12 support is dropped.",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 85308,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "argparse uses default encoding when read arguments from file",
+        "closed_at": "2022-06-23T03:09:57Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/testing/test_parseopt.py b/testing/test_parseopt.py\n--- a/testing/test_parseopt.py\n+++ b/testing/test_parseopt.py\n@@ -167,4 +167,0 @@\n-    # Warning ignore because of:\n-    # https://github.com/python/cpython/issues/85308\n-    # Can be removed once Python<3.12 support is dropped.\n-    @pytest.mark.filterwarnings(\"ignore:'encoding' argument not specified\")\n",
+        "appliedDiff": "diff --git a/testing/test_parseopt.py b/testing/test_parseopt.py\nindex 8457cc6e6..559894928 100644\n--- a/testing/test_parseopt.py\n+++ b/testing/test_parseopt.py\n@@ -164,10 +164,6 @@ class TestParser:\n         args = parser.parse([Path(\".\")])\n         assert getattr(args, parseopt.FILE_OR_DIR)[0] == \".\"\n \n-    # Warning ignore because of:\n-    # https://github.com/python/cpython/issues/85308\n-    # Can be removed once Python<3.12 support is dropped.\n-    @pytest.mark.filterwarnings(\"ignore:'encoding' argument not specified\")\n     def test_parse_from_file(self, parser: parseopt.Parser, tmp_path: Path) -> None:\n         tests = [\".\", \"some.py::Test::test_method[param0]\", \"other/test_file.py\"]\n         args_file = tmp_path / \"tests.txt\"\n",
+        "applyMode": "zero-context",
+        "age": {
+          "writtenAt": "2024-03-09T06:51:52.000Z",
+          "fixedAt": "2022-06-23T03:09:57.000Z",
+          "outlivedDays": 1643
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pytest/bin/python -m pytest -q -n 8 testing",
+        "baselineDurationMs": 44264,
+        "patchedDurationMs": 53999
+      }
+    },
+    {
+      "id": "src/_pytest/_py/path.py:317:python/mypy/issue/12278",
+      "record": {
+        "file": "src/_pytest/_py/path.py",
+        "line": 317,
+        "comment": "# https://github.com/python/mypy/issues/12278",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 12278,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "`TypeVar` inside `ParamSpec` doesn't get inferred",
+        "closed_at": "2023-08-25T21:30:40Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/src/_pytest/_py/path.py b/src/_pytest/_py/path.py\n--- a/src/_pytest/_py/path.py\n+++ b/src/_pytest/_py/path.py\n@@ -315,4 +315,3 @@\n         def readlink(self) -> str:\n             \"\"\"Return value of a symbolic link.\"\"\"\n-            # https://github.com/python/mypy/issues/12278\n-            return error.checked_call(os.readlink, self.strpath)  # type: ignore[arg-type,return-value,unused-ignore]\n+            return error.checked_call(os.readlink, self.strpath)\n",
+        "appliedDiff": "diff --git a/src/_pytest/_py/path.py b/src/_pytest/_py/path.py\nindex 398079432..35a1abd21 100644\n--- a/src/_pytest/_py/path.py\n+++ b/src/_pytest/_py/path.py\n@@ -314,8 +314,7 @@ class LocalPath:\n \n         def readlink(self) -> str:\n             \"\"\"Return value of a symbolic link.\"\"\"\n-            # https://github.com/python/mypy/issues/12278\n-            return error.checked_call(os.readlink, self.strpath)  # type: ignore[arg-type,return-value,unused-ignore]\n+            return error.checked_call(os.readlink, self.strpath)\n \n         def mklinkto(self, oldname):\n             \"\"\"Posix style hard link to another name.\"\"\"\n",
+        "applyMode": "loose",
+        "age": {
+          "writtenAt": "2022-10-19T23:26:44.000Z",
+          "fixedAt": "2023-08-25T21:30:40.000Z",
+          "outlivedDays": 1214
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pytest/bin/python -m pytest -q -n 8 testing",
+        "baselineDurationMs": 49341,
+        "patchedDurationMs": 42148
+      }
+    },
+    {
+      "id": "src/_pytest/logging.py:784:python/mypy/issue/11193",
+      "record": {
+        "file": "src/_pytest/logging.py",
+        "line": 784,
+        "comment": "# https://github.com/python/mypy/issues/11193",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 11193,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "mypy does not honour `open()` overrides from typeshed.",
+        "closed_at": "2022-02-09T06:30:13Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/src/_pytest/logging.py b/src/_pytest/logging.py\n--- a/src/_pytest/logging.py\n+++ b/src/_pytest/logging.py\n@@ -784,2 +784,1 @@\n-        # https://github.com/python/mypy/issues/11193\n-        stream: io.TextIOWrapper = fpath.open(mode=self.log_file_mode, encoding=\"UTF-8\")  # type: ignore[assignment]\n+        stream = fpath.open(mode=self.log_file_mode, encoding=\"UTF-8\")\n",
+        "appliedDiff": "diff --git a/src/_pytest/logging.py b/src/_pytest/logging.py\nindex cd375fd9a..0909d92ce 100644\n--- a/src/_pytest/logging.py\n+++ b/src/_pytest/logging.py\n@@ -781,8 +781,7 @@ class LoggingPlugin:\n         if not fpath.parent.exists():\n             fpath.parent.mkdir(exist_ok=True, parents=True)\n \n-        # https://github.com/python/mypy/issues/11193\n-        stream: io.TextIOWrapper = fpath.open(mode=self.log_file_mode, encoding=\"UTF-8\")  # type: ignore[assignment]\n+        stream = fpath.open(mode=self.log_file_mode, encoding=\"UTF-8\")\n         old_stream = self.log_file_handler.setStream(stream)\n         if old_stream:\n             old_stream.close()\n",
+        "applyMode": "zero-context",
+        "age": {
+          "writtenAt": "2021-12-22T01:42:32.000Z",
+          "fixedAt": "2022-02-09T06:30:13.000Z",
+          "outlivedDays": 1777
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pytest/bin/python -m pytest -q -n 8 testing",
+        "baselineDurationMs": 41322,
+        "patchedDurationMs": 37518
+      }
+    },
+    {
+      "id": "testing/_py/test_local.py:871:pytest-dev/py/issue/30",
+      "record": {
+        "file": "testing/_py/test_local.py",
+        "line": 871,
+        "comment": "# https://github.com/pytest-dev/py/issues/30",
+        "owner": "pytest-dev",
+        "repo": "py",
+        "number": 30,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "make_numbered_dir() multi-process-safe",
+        "closed_at": "2021-09-24T13:54:09Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/testing/_py/test_local.py b/testing/_py/test_local.py\n--- a/testing/_py/test_local.py\n+++ b/testing/_py/test_local.py\n@@ -867,5 +867,1 @@\n-    @pytest.mark.xfail(\n-        reason=\"#11603\", raises=(error.EEXIST, error.ENOENT), strict=False\n-    )\n-    def test_make_numbered_dir_multiprocess_safe(self, tmpdir):\n-        # https://github.com/pytest-dev/py/issues/30\n+    def test_make_numbered_dir_multiprocess_safe(self, tmpdir):\n",
+        "appliedDiff": "diff --git a/testing/_py/test_local.py b/testing/_py/test_local.py\nindex a233b916a..dc7bde18f 100644\n--- a/testing/_py/test_local.py\n+++ b/testing/_py/test_local.py\n@@ -864,11 +864,7 @@ class TestLocalPath(CommonFSTests):\n             py_path.strpath, str_path\n         )\n \n-    @pytest.mark.xfail(\n-        reason=\"#11603\", raises=(error.EEXIST, error.ENOENT), strict=False\n-    )\n     def test_make_numbered_dir_multiprocess_safe(self, tmpdir):\n-        # https://github.com/pytest-dev/py/issues/30\n         with multiprocessing.Pool() as pool:\n             results = [\n                 pool.apply_async(batch_make_numbered_dirs, [tmpdir, 100])\n",
+        "applyMode": "zero-context",
+        "age": {
+          "writtenAt": "2022-10-20T01:42:11.000Z",
+          "fixedAt": "2021-09-24T13:54:09.000Z",
+          "outlivedDays": 1914
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pytest/bin/python -m pytest -q -n 8 testing",
+        "baselineDurationMs": 39098,
+        "patchedDurationMs": 36432
+      }
+    },
+    {
+      "id": "testing/test_assertrewrite.py:2123:pytest-dev/py/pull-request/207",
+      "record": {
+        "file": "testing/test_assertrewrite.py",
+        "line": 2123,
+        "comment": "# Setup conditions for py's fspath trying to import pathlib on py34\n        # always (previously triggered via xdist only).\n        # Ref: https://github.com/pytest-dev/py/pull/207",
+        "owner": "pytest-dev",
+        "repo": "py",
+        "number": 207,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "path.common: handle FileNotFoundError when trying to import pathlib",
+        "closed_at": "2019-04-05T20:58:46Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/testing/test_assertrewrite.py b/testing/test_assertrewrite.py\n--- a/testing/test_assertrewrite.py\n+++ b/testing/test_assertrewrite.py\n@@ -2123,5 +2123,0 @@\n-        # Setup conditions for py's fspath trying to import pathlib on py34\n-        # always (previously triggered via xdist only).\n-        # Ref: https://github.com/pytest-dev/py/pull/207\n-        monkeypatch.syspath_prepend(\"\")\n-        monkeypatch.delitem(sys.modules, \"pathlib\", raising=False)\n",
+        "appliedDiff": "diff --git a/testing/test_assertrewrite.py b/testing/test_assertrewrite.py\nindex 58173c1a5..009ab2a33 100644\n--- a/testing/test_assertrewrite.py\n+++ b/testing/test_assertrewrite.py\n@@ -2120,11 +2120,6 @@ class TestEarlyRewriteBailout:\n         sys.platform.startswith(\"sunos5\"), reason=\"cannot remove cwd on Solaris\"\n     )\n     def test_cwd_changed(self, pytester: Pytester, monkeypatch) -> None:\n-        # Setup conditions for py's fspath trying to import pathlib on py34\n-        # always (previously triggered via xdist only).\n-        # Ref: https://github.com/pytest-dev/py/pull/207\n-        monkeypatch.syspath_prepend(\"\")\n-        monkeypatch.delitem(sys.modules, \"pathlib\", raising=False)\n \n         pytester.makepyfile(\n             **{\n",
+        "applyMode": "zero-context",
+        "age": {
+          "writtenAt": "2019-02-13T21:42:04.000Z",
+          "fixedAt": "2019-04-05T20:58:46.000Z",
+          "outlivedDays": 2817
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pytest/bin/python -m pytest -q -n 8 testing",
+        "baselineDurationMs": 38367,
+        "patchedDurationMs": 45513
+      }
+    }
+  ],
+  "finished": "2026-12-22T12:47:42.574Z"
+}

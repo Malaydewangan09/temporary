@@ -1,0 +1,70 @@
+{
+  "started": "2026-12-22T16:30:21.947Z",
+  "hours": 7,
+  "candidates": [
+    {
+      "id": "networkx/linalg/algebraicconnectivity.py:283:scipy/scipy/issue/3592",
+      "record": {
+        "file": "networkx/linalg/algebraicconnectivity.py",
+        "line": 283,
+        "comment": "# Avoid LOBPCG when n < 10 due to\n                # https://github.com/scipy/scipy/issues/3592\n                # https://github.com/scipy/scipy/pull/3594",
+        "owner": "scipy",
+        "repo": "scipy",
+        "number": 3592,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "lobpcg does not compute smallest eigenvalues",
+        "closed_at": "2014-05-01T19:53:53Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "error: patch failed: networkx/linalg/algebraicconnectivity.py:282\nerror: networkx/linalg/algebraicconnectivity.py: patch does not apply",
+        "agentDiff": "diff --git a/networkx/linalg/algebraicconnectivity.py b/networkx/linalg/algebraicconnectivity.py\nindex 0000000..1111111 100644\n--- a/networkx/linalg/algebraicconnectivity.py\n+++ b/networkx/linalg/algebraicconnectivity.py\n@@ -282,5 +282,2 @@\n-        if method == \"lanczos\" or n < 10:\n-            # Avoid LOBPCG when n < 10 due to\n-            # https://github.com/scipy/scipy/issues/3592\n-            # https://github.com/scipy/scipy/pull/3594\n-            sigma, X = sp.sparse.linalg.eigsh(\n+        if method == \"lanczos\":\n+            sigma, X = sp.sparse.linalg.eigsh(\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2014-05-01T19:53:53.000Z",
+          "outlivedDays": 4617
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/networkx/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 23162
+      }
+    },
+    {
+      "id": "networkx/linalg/algebraicconnectivity.py:283:scipy/scipy/pull-request/3594",
+      "record": {
+        "file": "networkx/linalg/algebraicconnectivity.py",
+        "line": 283,
+        "comment": "# Avoid LOBPCG when n < 10 due to\n                # https://github.com/scipy/scipy/issues/3592\n                # https://github.com/scipy/scipy/pull/3594",
+        "owner": "scipy",
+        "repo": "scipy",
+        "number": 3594,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "BUG: lobpcg returned wrong values for small matrices (n < 10)",
+        "closed_at": "2014-05-01T14:37:22Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "error: patch failed: networkx/linalg/algebraicconnectivity.py:282\nerror: networkx/linalg/algebraicconnectivity.py: patch does not apply",
+        "agentDiff": "diff --git a/networkx/linalg/algebraicconnectivity.py b/networkx/linalg/algebraicconnectivity.py\nindex 0000000..1111111 100644\n--- a/networkx/linalg/algebraicconnectivity.py\n+++ b/networkx/linalg/algebraicconnectivity.py\n@@ -282,9 +282,9 @@\n-                if method == \"lanczos\" or n < 10:\n-                    # Avoid LOBPCG when n < 10 due to\n-                    # https://github.com/scipy/scipy/issues/3592\n-                    # https://github.com/scipy/scipy/pull/3594\n-                    sigma, X = sp.sparse.linalg.eigsh(\n-                        L, 2, which=\"SM\", tol=tol, return_eigenvectors=True\n-                    )\n-                    return sigma[1], X[:, 1]\n-                else:\n+                X = np.asarray(np.atleast_2d(x).T)\n+                M = sp.sparse.dia_array((1.0 / L.diagonal(), 0), shape=(n, n)).tocsr()\n+                Y = np.ones(n)\n+                if normalized:\n+                    Y /= D.diagonal()\n+                sigma, X = sp.sparse.linalg.lobpcg(\n+                    L, X, M=M, Y=np.atleast_2d(Y).T, tol=tol, maxiter=n, largest=False\n+                )\n+                return sigma[0], X[:, 0]\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2014-05-01T14:37:22.000Z",
+          "outlivedDays": 4618
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/networkx/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 22402
+      }
+    }
+  ],
+  "stoppedReason": "agent_unavailable",
+  "finished": "2026-12-22T16:50:30.436Z"
+}

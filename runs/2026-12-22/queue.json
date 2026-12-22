@@ -1,0 +1,129 @@
+{
+  "started": "2026-12-22T12:23:02.355Z",
+  "hours": 7,
+  "repos": [
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/sympy",
+      "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python -m pytest -q -n 8 -p no:cacheprovider sympy/core sympy/utilities sympy/polys sympy/plotting",
+      "timeoutMs": 1200000,
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/pytest",
+      "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pytest/bin/python -m pytest -q -n 8 testing",
+      "setupCommand": "cp /Users/malay/dev/projects/night-shift/crew/pytest/src/_pytest/_version.py src/_pytest/_version.py",
+      "timeoutMs": 1200000,
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/scrapy",
+      "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/scrapy/bin/python -m pytest -q -n 8 -p no:cacheprovider tests",
+      "timeoutMs": 1200000,
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/setuptools",
+      "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/setuptools/bin/python -m pytest -q -n 8 -p no:cacheprovider setuptools",
+      "timeoutMs": 1200000,
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/aiohttp",
+      "testCommand": "env AIOHTTP_NO_EXTENSIONS=1 PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/aiohttp/bin/python -m pytest -q -n 8 -p no:cacheprovider --no-cov tests",
+      "timeoutMs": 1200000,
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/pylint",
+      "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/pylint/bin/python -m pytest -q -p no:cacheprovider tests --deselect tests/test_self.py::TestRunTC::test_do_not_import_files_from_local_directory",
+      "timeoutMs": 1200000,
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/poetry",
+      "testCommand": "env PATH=/Users/malay/dev/projects/night-shift/crew/.venvs/poetry/bin:/usr/bin:/bin:/usr/sbin:/sbin PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/poetry/bin/python -m pytest -q -n 8 -p no:cacheprovider -p no:randomly tests",
+      "timeoutMs": 1200000,
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/ipython",
+      "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/ipython/bin/python -m pytest -q -p no:cacheprovider IPython tests",
+      "timeoutMs": 1200000,
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/urllib3",
+      "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/urllib3/bin/python -m pytest -q -n 8 -p no:cacheprovider test",
+      "setupCommand": "cp /Users/malay/dev/projects/night-shift/crew/urllib3/src/urllib3/_version.py src/urllib3/_version.py",
+      "timeoutMs": 1200000,
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/jsdom",
+      "testCommand": "npx mocha test/api/ test/to-port-to-wpts/ test/to-port-to-wpts/level1/ test/to-port-to-wpts/level2/",
+      "setupCommand": "npm run prepare",
+      "timeoutMs": 1200000,
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/prettier",
+      "testCommand": "npm test",
+      "timeoutMs": 1200000,
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/mypy",
+      "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 10 -p no:cacheprovider mypy/test mypyc/test --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testPep561TestIncremental --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedNamespaceSubpackage",
+      "timeoutMs": 2700000,
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/terser",
+      "testCommand": "npm test",
+      "setupCommand": "npm run build",
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/eslint",
+      "testCommand": "npx mocha tests/lib/**/*.js",
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/pip",
+      "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pip/bin/python -m pytest tests/unit -q -n 8 -p no:cacheprovider",
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/django",
+      "testCommand": "sh -c 'cd tests && /Users/malay/dev/projects/night-shift/crew/.venvs/django/bin/python runtests.py --parallel 8'",
+      "timeoutMs": 1800000,
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/twisted",
+      "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/twisted/bin/python -m twisted.trial -j 8 twisted",
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/python-prompt-toolkit",
+      "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/python-prompt-toolkit/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/networkx",
+      "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/networkx/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/astroid",
+      "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/astroid/bin/python -m pytest -q -n 8 -p no:cacheprovider tests --deselect tests/test_get_relative_base_path.py::TestModUtilsRelativePath::test_symlink_resolution --deselect tests/test_manager.py::AstroidManagerTest::test_identify_old_namespace_package_protocol",
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/sqlalchemy",
+      "testCommand": "env PYTHONPATH=lib /Users/malay/dev/projects/night-shift/crew/.venvs/sqlalchemy/bin/python -m pytest -q -n 8 -p no:cacheprovider test --ignore=test/typing",
+      "status": "running",
+      "timeoutMs": 1800000
+    }
+  ]
+}

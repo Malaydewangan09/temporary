@@ -1,0 +1,223 @@
+{
+  "started": "2026-12-22T12:56:07.051Z",
+  "hours": 7,
+  "candidates": [
+    {
+      "id": "setuptools/_distutils/command/build_ext.py:137:pypa/distutils/pull-request/368",
+      "record": {
+        "file": "setuptools/_distutils/command/build_ext.py",
+        "line": 137,
+        "comment": "# ``compiler`` holds three types across the command's lifecycle:\n        # ``None`` initially, the compiler name (``str``) after\n        # ``finalize_options`` (via ``set_undefined_options``), then a\n        # ``CCompiler`` once ``run`` calls ``new_compiler``.\n        # See https://github.com/pypa/distutils/pull/368#discussion_r3559726265",
+        "owner": "pypa",
+        "repo": "distutils",
+        "number": 368,
+        "kind": "pull-request",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "mypy: fix all assignment",
+        "closed_at": "2026-07-10T15:23:22Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/setuptools/_distutils/command/build_ext.py b/setuptools/_distutils/command/build_ext.py\n--- a/setuptools/_distutils/command/build_ext.py\n+++ b/setuptools/_distutils/command/build_ext.py\n@@ -137,5 +137,0 @@\n-        # ``compiler`` holds three types across the command's lifecycle:\n-        # ``None`` initially, the compiler name (``str``) after\n-        # ``finalize_options`` (via ``set_undefined_options``), then a\n-        # ``CCompiler`` once ``run`` calls ``new_compiler``.\n-        # See https://github.com/pypa/distutils/pull/368#discussion_r3559726265\n",
+        "age": {
+          "writtenAt": "2026-07-10T14:51:27.000Z",
+          "fixedAt": "2026-07-10T15:23:22.000Z",
+          "outlivedDays": 164
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/setuptools/bin/python -m pytest -q -n 8 -p no:cacheprovider setuptools",
+        "baselineDurationMs": 54948,
+        "failingOutput": "x...x....x..............................................sssx............ [ 64%]\n..............................x......................................x.. [ 69%]\n.........................F...s..................s....x.................. [ 75%]\n..s...................s.................................s..s............ [ 81%]\n........................................................................ [ 87%]\n.......s......xsx....................................................... [ 93%]\n.................................x.x............ssss........x....x..X... [ 99%]\n...........                                                              [100%]\n=================================== FAILURES ===================================\n________________ TestCustomBuildPy.test_safeguarded_from_errors ________________\n[gw1] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/setuptools/bin/python\n\nself = <setuptools.tests.test_editable_install.TestCustomBuildPy object at 0x111825bd0>\ntmp_path = PosixPath('/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-129/popen-gw1/test_safeguarded_from_errors0')\nvenv = <setuptools.tests.environment.VirtualEnv object at 0x111e0be00>\n\n    def test_safeguarded_from_errors(self, tmp_path, venv):\n        \"\"\"Ensure that errors in custom build_py are reported as warnings\"\"\"\n        # Warnings should show up\n        _, out = install_project(\"mypkg\", venv, tmp_path, self.FILES)\n>       assert \"SetuptoolsDeprecationWarning\" in out\nE       AssertionError: assert 'SetuptoolsDeprecationWarning' in 'Using pip 26.3.1 from /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-129/popen-gw1/t...cb2eb29e704584\\nSuccessfully built mypkg\\nInstalling collected packages: mypkg\\nSuccessfully installed mypkg-3.14159\\n'\n\nsetuptools/tests/test_editable_install.py:1123: AssertionError\n---------------------------- Captured stdout setup -----------------------------\nThe --no-wheel and --wheel options are deprecated. They have no effect for Python > 3.8 as wheel is no longer bundled in virtualenv.\ncreated virtual environment CPython3.13.13.final.0-64-arm64 in 247ms\n  creator CPython3Posix(dest=/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-129/popen-gw1/test_safeguarded_from_errors0/venv/.env, clear=False, no_vcs_ignore=False, global=False)\n  seeder FromAppData(download=False, pip=bundle, via=copy, app_data_dir=/Users/malay/Library/Caches/virtualenv)\n    added seed packages: pip==26.3.1\n  activators BashActivator,CShellActivator,FishActivator,NushellActivator,PowerShellActivator,PythonActivator\nProcessing /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-129/dist_build/setuptools-84.2.1-py3-none-any.whl\nInstalling collected packages: setuptools\nSuccessfully installed setuptools-84.2.1\n=========================== short test summary info ============================\nFAILED setuptools/tests/test_editable_install.py::TestCustomBuildPy::test_safeguarded_from_errors\n1 failed, 1187 passed, 29 skipped, 15 xfailed, 3 xpassed in 54.33s\nCloning into 'sampleproject'...\nCloning into 'sampleproject'...\n"
+      }
+    },
+    {
+      "id": "docs/conf.py:121:python-attrs/attrs/pull-request/571",
+      "record": {
+        "file": "docs/conf.py",
+        "line": 121,
+        "comment": "# Ref: https://github.com/python-attrs/attrs/pull/571/files\\\n#      #diff-85987f48f1258d9ee486e3191495582dR82",
+        "owner": "python-attrs",
+        "repo": "attrs",
+        "number": 571,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Add default_role for Sphinx.",
+        "closed_at": "2019-09-09T13:02:18Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/docs/conf.py b/docs/conf.py\nindex 0000000..0000000 100644\n--- a/docs/conf.py\n+++ b/docs/conf.py\n@@ -121,4 +121,0 @@\n-# Ref: https://github.com/python-attrs/attrs/pull/571/files\\\n-#      #diff-85987f48f1258d9ee486e3191495582dR82\n-default_role = 'any'\n-\n",
+        "age": {
+          "writtenAt": "2020-10-15T23:13:03.000Z",
+          "fixedAt": "2019-09-09T13:02:18.000Z",
+          "outlivedDays": 2660
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/setuptools/bin/python -m pytest -q -n 8 -p no:cacheprovider setuptools",
+        "baselineDurationMs": 53471,
+        "failingOutput": "........................................................................ [ 64%]\n.........sss...................................x........................ [ 69%]\n..............s...............s..................s.x.................... [ 75%]\n....................................s....................s.............. [ 81%]\n.......................................................................s [ 87%]\n....x...xs.............................................................. [ 93%]\n.......................x...F.s.........x............ssss......x.....x.X. [ 99%]\n...........                                                              [100%]\n=================================== FAILURES ===================================\n________________ TestCustomBuildPy.test_safeguarded_from_errors ________________\n[gw2] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/setuptools/bin/python\n\nself = <setuptools.tests.test_editable_install.TestCustomBuildPy object at 0x106a01e50>\ntmp_path = PosixPath('/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-130/popen-gw2/test_safeguarded_from_errors0')\nvenv = <setuptools.tests.environment.VirtualEnv object at 0x10706ca50>\n\n    def test_safeguarded_from_errors(self, tmp_path, venv):\n        \"\"\"Ensure that errors in custom build_py are reported as warnings\"\"\"\n        # Warnings should show up\n        _, out = install_project(\"mypkg\", venv, tmp_path, self.FILES)\n>       assert \"SetuptoolsDeprecationWarning\" in out\nE       AssertionError: assert 'SetuptoolsDeprecationWarning' in 'Using pip 26.3.1 from /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-130/popen-gw2/t...bc5c8d11977b17\\nSuccessfully built mypkg\\nInstalling collected packages: mypkg\\nSuccessfully installed mypkg-3.14159\\n'\n\nsetuptools/tests/test_editable_install.py:1123: AssertionError\n---------------------------- Captured stdout setup -----------------------------\nThe --no-wheel and --wheel options are deprecated. They have no effect for Python > 3.8 as wheel is no longer bundled in virtualenv.\ncreated virtual environment CPython3.13.13.final.0-64-arm64 in 281ms\n  creator CPython3Posix(dest=/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-130/popen-gw2/test_safeguarded_from_errors0/venv/.env, clear=False, no_vcs_ignore=False, global=False)\n  seeder FromAppData(download=False, pip=bundle, via=copy, app_data_dir=/Users/malay/Library/Caches/virtualenv)\n    added seed packages: pip==26.3.1\n  activators BashActivator,CShellActivator,FishActivator,NushellActivator,PowerShellActivator,PythonActivator\nProcessing /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-130/dist_build/setuptools-84.2.1-py3-none-any.whl\nInstalling collected packages: setuptools\nSuccessfully installed setuptools-84.2.1\n=========================== short test summary info ============================\nFAILED setuptools/tests/test_editable_install.py::TestCustomBuildPy::test_safeguarded_from_errors\n1 failed, 1187 passed, 29 skipped, 15 xfailed, 3 xpassed in 53.02s\nCloning into 'sampleproject'...\nCloning into 'sampleproject'...\n"
+      }
+    },
+    {
+      "id": "setuptools/_distutils/command/build_ext.py:579:pypa/distutils/pull-request/368",
+      "record": {
+        "file": "setuptools/_distutils/command/build_ext.py",
+        "line": 579,
+        "comment": "# run() replaces the compiler name with a CCompiler instance before\n        # extensions are built.\n        # https://github.com/pypa/distutils/pull/368#discussion_r3559726265",
+        "owner": "pypa",
+        "repo": "distutils",
+        "number": 368,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "mypy: fix all assignment",
+        "closed_at": "2026-07-10T15:23:22Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "the comment and associated assert are unrelated to the linked mypy issue, so removal is not applicable.",
+        "age": {
+          "writtenAt": "2026-07-10T15:15:07.000Z",
+          "fixedAt": "2026-07-10T15:23:22.000Z",
+          "outlivedDays": 164
+        }
+      }
+    },
+    {
+      "id": "setuptools/_distutils/command/build_ext.py:761:python/cpython/issue/80074",
+      "record": {
+        "file": "setuptools/_distutils/command/build_ext.py",
+        "line": 761,
+        "comment": "# Package name should be used for `__init__` modules\n        # https://github.com/python/cpython/issues/80074\n        # https://github.com/pypa/setuptools/issues/4826",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 80074,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "distutils fails to build extension on windows when it is a package.__init__",
+        "closed_at": "2021-02-03T18:10:58Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/setuptools/_distutils/command/build_ext.py b/setuptools/_distutils/command/build_ext.py\n--- a/setuptools/_distutils/command/build_ext.py\n+++ b/setuptools/_distutils/command/build_ext.py\n@@ -760,8 +760,3 @@\n     def _get_module_name_for_symbol(self, ext):\n-        # Package name should be used for `__init__` modules\n-        # https://github.com/python/cpython/issues/80074\n-        # https://github.com/pypa/setuptools/issues/4826\n         parts = ext.name.split(\".\")\n-        if parts[-1] == \"__init__\" and len(parts) >= 2:\n-            return parts[-2]\n         return parts[-1]\n",
+        "age": {
+          "writtenAt": "2025-02-17T13:39:10.000Z",
+          "fixedAt": "2021-02-03T18:10:58.000Z",
+          "outlivedDays": 2147
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/setuptools/bin/python -m pytest -q -n 8 -p no:cacheprovider setuptools",
+        "baselineDurationMs": 52091,
+        "failingOutput": "........................................................................ [ 64%]\n................s.........s......x...s...........................sss.... [ 69%]\n........................................................................ [ 75%]\n.....................................s....s............................. [ 81%]\n........................................................................ [ 87%]\n.....s..xs..x..x........................................................ [ 93%]\n..........x..x..........................sss..s..F.s.............x....... [ 99%]\n.x.....X...                                                              [100%]\n=================================== FAILURES ===================================\n________________ TestCustomBuildPy.test_safeguarded_from_errors ________________\n[gw1] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/setuptools/bin/python\n\nself = <setuptools.tests.test_editable_install.TestCustomBuildPy object at 0x10704da90>\ntmp_path = PosixPath('/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-131/popen-gw1/test_safeguarded_from_errors0')\nvenv = <setuptools.tests.environment.VirtualEnv object at 0x107907f00>\n\n    def test_safeguarded_from_errors(self, tmp_path, venv):\n        \"\"\"Ensure that errors in custom build_py are reported as warnings\"\"\"\n        # Warnings should show up\n        _, out = install_project(\"mypkg\", venv, tmp_path, self.FILES)\n>       assert \"SetuptoolsDeprecationWarning\" in out\nE       AssertionError: assert 'SetuptoolsDeprecationWarning' in 'Using pip 26.3.1 from /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-131/popen-gw1/t...48483540f3352e\\nSuccessfully built mypkg\\nInstalling collected packages: mypkg\\nSuccessfully installed mypkg-3.14159\\n'\n\nsetuptools/tests/test_editable_install.py:1123: AssertionError\n---------------------------- Captured stdout setup -----------------------------\nThe --no-wheel and --wheel options are deprecated. They have no effect for Python > 3.8 as wheel is no longer bundled in virtualenv.\ncreated virtual environment CPython3.13.13.final.0-64-arm64 in 250ms\n  creator CPython3Posix(dest=/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-131/popen-gw1/test_safeguarded_from_errors0/venv/.env, clear=False, no_vcs_ignore=False, global=False)\n  seeder FromAppData(download=False, pip=bundle, via=copy, app_data_dir=/Users/malay/Library/Caches/virtualenv)\n    added seed packages: pip==26.3.1\n  activators BashActivator,CShellActivator,FishActivator,NushellActivator,PowerShellActivator,PythonActivator\nProcessing /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-131/dist_build/setuptools-84.2.1-py3-none-any.whl\nInstalling collected packages: setuptools\nSuccessfully installed setuptools-84.2.1\n=========================== short test summary info ============================\nFAILED setuptools/tests/test_editable_install.py::TestCustomBuildPy::test_safeguarded_from_errors\n1 failed, 1187 passed, 29 skipped, 15 xfailed, 3 xpassed in 51.57s\nCloning into 'sampleproject'...\nCloning into 'sampleproject'...\n"
+      }
+    },
+    {
+      "id": "setuptools/_distutils/compilers/C/cygwin.py:94:numpy/numpy/pull-request/20333",
+      "record": {
+        "file": "setuptools/_distutils/compilers/C/cygwin.py",
+        "line": 94,
+        "comment": "# Older numpy depended on this existing to check for ancient\n        # gcc versions. This doesn't make much sense with clang etc so\n        # just hardcode to something recent.\n        # https://github.com/numpy/numpy/pull/20333",
+        "owner": "numpy",
+        "repo": "numpy",
+        "number": 20333,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "DEP: remove code for supporting GCC <4 in Mingw32CCompiler",
+        "closed_at": "2021-11-09T21:05:31Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Removing the gcc_version property may break callers that rely on this attribute.",
+        "age": {
+          "writtenAt": "2022-11-20T13:02:50.000Z",
+          "fixedAt": "2021-11-09T21:05:31.000Z",
+          "outlivedDays": 1868
+        }
+      }
+    },
+    {
+      "id": "setuptools/_entry_points.py:26:python/importlib_metadata/issue/488",
+      "record": {
+        "file": "setuptools/_entry_points.py",
+        "line": 26,
+        "comment": "# Why both? See https://github.com/python/importlib_metadata/issues/488",
+        "owner": "python",
+        "repo": "importlib_metadata",
+        "number": 488,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "AttributeError changed to AssertionError for invalid identifiers",
+        "closed_at": "2025-04-27T14:15:37Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/setuptools/_entry_points.py b/setuptools/_entry_points.py\n--- a/setuptools/_entry_points.py\n+++ b/setuptools/_entry_points.py\n@@ -23,5 +23,4 @@\n     try:\n         ep.extras  # noqa: B018 # evaluated to trigger validation/side effect\n-    except (AttributeError, AssertionError) as ex:\n-        # Why both? See https://github.com/python/importlib_metadata/issues/488\n+    except AssertionError as ex:\n         msg = (\n",
+        "age": {
+          "writtenAt": "2024-05-14T14:24:07.000Z",
+          "fixedAt": "2025-04-27T14:15:37.000Z",
+          "outlivedDays": 603
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/setuptools/bin/python -m pytest -q -n 8 -p no:cacheprovider setuptools",
+        "baselineDurationMs": 60769,
+        "failingOutput": "........................................x........................sx..... [ 64%]\nx..x..x................s.x........s..................................... [ 69%]\n.....x................................................sss............... [ 75%]\n...........x....................................s..s.................... [ 81%]\n........................................................................ [ 87%]\n.................s...xsx................................................ [ 93%]\n........................x..x...........................ssss...x...x..... [ 99%]\n..X.....F.s                                                              [100%]\n=================================== FAILURES ===================================\n________________ TestCustomBuildPy.test_safeguarded_from_errors ________________\n[gw4] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/setuptools/bin/python\n\nself = <setuptools.tests.test_editable_install.TestCustomBuildPy object at 0x107729bd0>\ntmp_path = PosixPath('/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-132/popen-gw4/test_safeguarded_from_errors0')\nvenv = <setuptools.tests.environment.VirtualEnv object at 0x1088e3cb0>\n\n    def test_safeguarded_from_errors(self, tmp_path, venv):\n        \"\"\"Ensure that errors in custom build_py are reported as warnings\"\"\"\n        # Warnings should show up\n        _, out = install_project(\"mypkg\", venv, tmp_path, self.FILES)\n>       assert \"SetuptoolsDeprecationWarning\" in out\nE       AssertionError: assert 'SetuptoolsDeprecationWarning' in 'Using pip 26.3.1 from /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-132/popen-gw4/t...ba94aaee91fd7f\\nSuccessfully built mypkg\\nInstalling collected packages: mypkg\\nSuccessfully installed mypkg-3.14159\\n'\n\nsetuptools/tests/test_editable_install.py:1123: AssertionError\n---------------------------- Captured stdout setup -----------------------------\nThe --no-wheel and --wheel options are deprecated. They have no effect for Python > 3.8 as wheel is no longer bundled in virtualenv.\ncreated virtual environment CPython3.13.13.final.0-64-arm64 in 100ms\n  creator CPython3Posix(dest=/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-132/popen-gw4/test_safeguarded_from_errors0/venv/.env, clear=False, no_vcs_ignore=False, global=False)\n  seeder FromAppData(download=False, pip=bundle, via=copy, app_data_dir=/Users/malay/Library/Caches/virtualenv)\n    added seed packages: pip==26.3.1\n  activators BashActivator,CShellActivator,FishActivator,NushellActivator,PowerShellActivator,PythonActivator\nProcessing /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-132/dist_build/setuptools-84.2.1-py3-none-any.whl\nInstalling collected packages: setuptools\nSuccessfully installed setuptools-84.2.1\n=========================== short test summary info ============================\nFAILED setuptools/tests/test_editable_install.py::TestCustomBuildPy::test_safeguarded_from_errors\n1 failed, 1187 passed, 29 skipped, 15 xfailed, 3 xpassed in 60.35s (0:01:00)\nCloning into 'sampleproject'...\nCloning into 'sampleproject'...\n"
+      }
+    },
+    {
+      "id": "setuptools/compat/py312.py:6:python/cpython/issue/77102",
+      "record": {
+        "file": "setuptools/compat/py312.py",
+        "line": 6,
+        "comment": "# Python 3.13 should support `.pth` files encoded in UTF-8\n    # See discussion in https://github.com/python/cpython/issues/77102",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 77102,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": ".pth files cannot contain folders with utf-8 names",
+        "closed_at": "2024-04-16T09:52:01Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/setuptools/compat/py312.py b/setuptools/compat/py312.py\n--- a/setuptools/compat/py312.py\n+++ b/setuptools/compat/py312.py\n@@ -5,9 +5,1 @@\n-    if sys.version_info >= (3, 12, 4):\n-        # Python 3.13 should support `.pth` files encoded in UTF-8\n-        # See discussion in https://github.com/python/cpython/issues/77102\n-        PTH_ENCODING: str | None = \"utf-8\"\n-    else:\n-        from .py39 import LOCALE_ENCODING\n-\n-        # PTH_ENCODING = \"locale\"\n-        PTH_ENCODING = LOCALE_ENCODING\n+PTH_ENCODING: str | None = \"utf-8\"\n",
+        "age": {
+          "writtenAt": "2024-04-16T12:41:26.000Z",
+          "fixedAt": "2024-04-16T09:52:01.000Z",
+          "outlivedDays": 980
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/setuptools/bin/python -m pytest -q -n 8 -p no:cacheprovider setuptools",
+        "baselineDurationMs": 61014,
+        "failingOutput": "........................................................................ [ 64%]\n....................................sss......x.......................... [ 69%]\n...................................x.......s......s..................... [ 75%]\n.................................s.s...s................................ [ 81%]\n....................................................................s... [ 87%]\n..x.xs.................................................................. [ 93%]\n.F...........sx.....................................ssss......x..x...... [ 99%]\nx.X........                                                              [100%]\n=================================== FAILURES ===================================\n________________ TestCustomBuildPy.test_safeguarded_from_errors ________________\n[gw0] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/setuptools/bin/python\n\nself = <setuptools.tests.test_editable_install.TestCustomBuildPy object at 0x11130de50>\ntmp_path = PosixPath('/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-133/popen-gw0/test_safeguarded_from_errors0')\nvenv = <setuptools.tests.environment.VirtualEnv object at 0x11188d090>\n\n    def test_safeguarded_from_errors(self, tmp_path, venv):\n        \"\"\"Ensure that errors in custom build_py are reported as warnings\"\"\"\n        # Warnings should show up\n        _, out = install_project(\"mypkg\", venv, tmp_path, self.FILES)\n>       assert \"SetuptoolsDeprecationWarning\" in out\nE       AssertionError: assert 'SetuptoolsDeprecationWarning' in 'Using pip 26.3.1 from /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-133/popen-gw0/t...aeb2e60d9169fb\\nSuccessfully built mypkg\\nInstalling collected packages: mypkg\\nSuccessfully installed mypkg-3.14159\\n'\n\nsetuptools/tests/test_editable_install.py:1123: AssertionError\n---------------------------- Captured stdout setup -----------------------------\nThe --no-wheel and --wheel options are deprecated. They have no effect for Python > 3.8 as wheel is no longer bundled in virtualenv.\ncreated virtual environment CPython3.13.13.final.0-64-arm64 in 174ms\n  creator CPython3Posix(dest=/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-133/popen-gw0/test_safeguarded_from_errors0/venv/.env, clear=False, no_vcs_ignore=False, global=False)\n  seeder FromAppData(download=False, pip=bundle, via=copy, app_data_dir=/Users/malay/Library/Caches/virtualenv)\n    added seed packages: pip==26.3.1\n  activators BashActivator,CShellActivator,FishActivator,NushellActivator,PowerShellActivator,PythonActivator\nProcessing /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/pytest-of-malay/pytest-133/dist_build/setuptools-84.2.1-py3-none-any.whl\nInstalling collected packages: setuptools\nSuccessfully installed setuptools-84.2.1\n=========================== short test summary info ============================\nFAILED setuptools/tests/test_editable_install.py::TestCustomBuildPy::test_safeguarded_from_errors\n1 failed, 1187 passed, 29 skipped, 15 xfailed, 3 xpassed in 59.58s\nCloning into 'sampleproject'...\nCloning into 'sampleproject'...\n"
+      }
+    }
+  ],
+  "finished": "2026-12-22T13:01:09.286Z"
+}

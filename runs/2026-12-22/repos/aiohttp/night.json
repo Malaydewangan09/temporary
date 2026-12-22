@@ -1,0 +1,124 @@
+{
+  "started": "2026-12-22T13:01:15.000Z",
+  "hours": 7,
+  "candidates": [
+    {
+      "id": "aiohttp/cookiejar.py:498:python/typeshed/pull-request/16346",
+      "record": {
+        "file": "aiohttp/cookiejar.py",
+        "line": 498,
+        "comment": "# TODO(https://github.com/python/typeshed/pull/16346): Remove cast",
+        "owner": "python",
+        "repo": "typeshed",
+        "number": 16346,
+        "kind": "pull-request",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Add Morsel.copy()",
+        "closed_at": "2026-09-05T11:10:48Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "unusable",
+        "reason": "agent did not return a diff or KEEP line",
+        "age": {
+          "writtenAt": "2026-09-05T01:53:07.000Z",
+          "fixedAt": "2026-09-05T11:10:48.000Z",
+          "outlivedDays": 108
+        }
+      }
+    },
+    {
+      "id": "aiohttp/http_writer.py:25:python/cpython/pull-request/127656",
+      "record": {
+        "file": "aiohttp/http_writer.py",
+        "line": 25,
+        "comment": "# writelines is not safe for use\n# on Python 3.12+ until 3.12.9\n# on Python 3.13+ until 3.13.2\n# and on older versions it not any faster than write\n# CVE-2024-12254: https://github.com/python/cpython/pull/127656",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 127656,
+        "kind": "pull-request",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "gh-127655: Ensure `_SelectorSocketTransport.writelines` pauses the protocol if needed",
+        "closed_at": "2024-12-06T04:33:04Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "unusable",
+        "reason": "agent did not return a diff or KEEP line",
+        "age": {
+          "writtenAt": "2025-02-05T17:18:30.000Z",
+          "fixedAt": "2024-12-06T04:33:04.000Z",
+          "outlivedDays": 746
+        }
+      }
+    },
+    {
+      "id": "aiohttp/connector.py:76:python/cpython/pull-request/118960",
+      "record": {
+        "file": "aiohttp/connector.py",
+        "line": 76,
+        "comment": "# Cleanup closed is no longer needed after https://github.com/python/cpython/pull/118960\n# which first appeared in Python 3.12.8 and 3.13.1",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 118960,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "gh-118950: Fix SSLProtocol.connection_lost not being called when OSError is thrown on asyncio.write.",
+        "closed_at": "2024-10-24T17:41:17Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "removing the version‑dependent NEEDS_CLEANUP_CLOSED variable and its comment may affect compatibility handling elsewhere in the file.",
+        "age": {
+          "writtenAt": "2024-11-09T13:34:27.000Z",
+          "fixedAt": "2024-10-24T17:41:17.000Z",
+          "outlivedDays": 788
+        }
+      }
+    },
+    {
+      "id": "aiohttp/helpers.py:898:python/mypy/issue/14209",
+      "record": {
+        "file": "aiohttp/helpers.py",
+        "line": 898,
+        "comment": "# https://github.com/python/mypy/issues/14209",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 14209,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "(🐞) `for`/`else` with `break` statement incorrect possibly-undefined error",
+        "closed_at": "2026-01-18T07:25:10Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/aiohttp/helpers.py b/aiohttp/helpers.py\n--- a/aiohttp/helpers.py\n+++ b/aiohttp/helpers.py\n@@ -898,3 +898,2 @@\n-        # https://github.com/python/mypy/issues/14209\n-        self._name = module + \".\" + name  # type: ignore[possibly-undefined]\n+        self._name = module + \".\" + name\n         self._t = t\n",
+        "appliedDiff": "diff --git a/aiohttp/helpers.py b/aiohttp/helpers.py\nindex 507d479c5..d7491f72b 100644\n--- a/aiohttp/helpers.py\n+++ b/aiohttp/helpers.py\n@@ -895,8 +895,7 @@ class BaseKey(Generic[_T]):\n         else:\n             raise RuntimeError(\"Failed to get module name.\")\n \n-        # https://github.com/python/mypy/issues/14209\n-        self._name = module + \".\" + name  # type: ignore[possibly-undefined]\n+        self._name = module + \".\" + name\n         self._t = t\n \n     def __lt__(self, other: object) -> bool:\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2023-07-27T17:13:41.000Z",
+          "fixedAt": "2026-01-18T07:25:10.000Z",
+          "outlivedDays": 338
+        },
+        "testCommand": "env AIOHTTP_NO_EXTENSIONS=1 PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/aiohttp/bin/python -m pytest -q -n 8 -p no:cacheprovider --no-cov tests",
+        "baselineDurationMs": 173300,
+        "patchedDurationMs": 170501
+      }
+    }
+  ],
+  "finished": "2026-12-22T13:07:09.117Z"
+}

@@ -1,0 +1,351 @@
+{
+  "started": "2026-12-22T16:26:43.159Z",
+  "hours": 7,
+  "candidates": [
+    {
+      "id": "src/prompt_toolkit/application/application.py:982:ipython/ipython/pull-request/14241",
+      "record": {
+        "file": "src/prompt_toolkit/application/application.py",
+        "line": 982,
+        "comment": "# workaround to make input hooks work for IPython until\n            # https://github.com/ipython/ipython/pull/14241 is merged.\n            # IPython was setting the input hook by installing an event loop\n            # previously.",
+        "owner": "ipython",
+        "repo": "ipython",
+        "number": 14241,
+        "kind": "pull-request",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Fix inputhook integration - Pass inputhook as an argument to Promptsesion.run().",
+        "closed_at": "2023-11-20T13:46:07Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/prompt_toolkit/application/application.py b/src/prompt_toolkit/application/application.py\n@@\n 981,1000\n-        elif _called_from_ipython():\n-            # workaround to make input hooks work for IPython until\n-            # https://github.com/ipython/ipython/pull/14241 is merged.\n-            # IPython was setting the input hook by installing an event loop\n-            # previously.\n-            try:\n-                # See whether a loop was installed already. If so, use that.\n-                # That's required for the input hooks to work, they are\n-                # installed using `set_event_loop`.\n-                loop = asyncio.get_event_loop()\n-            except RuntimeError:\n-                # No loop installed. Run like usual.\n-                return asyncio.run(coro)\n-            else:\n-                # Use existing loop.\n-                return loop.run_until_complete(coro)\n-\n-        else:\n-            # No loop installed. Run like usual.\n-            return asyncio.run(coro)\n+        return asyncio.run(coro)\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2023-11-20T13:46:07.000Z",
+          "outlivedDays": 1128
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/python-prompt-toolkit/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 10862
+      }
+    },
+    {
+      "id": "src/prompt_toolkit/cursor_shapes.py:25:ipython/ipython/pull-request/13501",
+      "record": {
+        "file": "src/prompt_toolkit/cursor_shapes.py",
+        "line": 25,
+        "comment": "# Default value that should tell the output implementation to never send\n    # cursor shape escape sequences. This is the default right now, because\n    # before this `CursorShape` functionality was introduced into\n    # prompt_toolkit itself, people had workarounds to send cursor shapes\n    # escapes into the terminal, by monkey patching some of prompt_toolkit's\n    # internals. We don't want the default prompt_toolkit implementation to\n    # interfere with that. E.g., IPython patches the `ViState.input_mode`\n    # property. See: https://github.com/ipython/ipython/pull/13501/files",
+        "owner": "ipython",
+        "repo": "ipython",
+        "number": 13501,
+        "kind": "pull-request",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Fixes #13472 by restoring user's terminal cursor after exiting IPython",
+        "closed_at": "2022-02-25T10:36:37Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/prompt_toolkit/cursor_shapes.py b/src/prompt_toolkit/cursor_shapes.py\n@@\n-24: class CursorShape(Enum):\n-25:     # Default value that should tell the output implementation to never send\n-26:     # cursor shape escape sequences. This is the default right now, because\n-27:     # before this `CursorShape` functionality was introduced into\n-28:     # prompt_toolkit itself, people had workarounds to send cursor shapes\n-29:     # escapes into the terminal, by monkey patching some of prompt_toolkit's\n-30:     # internals. We don't want the default prompt_toolkit implementation to\n-31:     # interfere with that. E.g., IPython patches the `ViState.input_mode`\n-32:     # property. See: https://github.com/ipython/ipython/pull/13501/files\n-33:     _NEVER_CHANGE = \"_NEVER_CHANGE\"\n+24: class CursorShape(Enum):\n+33:     _NEVER_CHANGE = \"_NEVER_CHANGE\"\n35:     BLOCK = \"BLOCK\"\n36:     BEAM = \"BEAM\"\n37:     UNDERLINE = \"UNDERLINE\"\n38:     BLINKING_BLOCK = \"BLINKING_BLOCK\"\n39:     BLINKING_BEAM = \"BLINKING_BEAM\"\n40:     BLINKING_UNDERLINE = \"BLINKING_UNDERLINE\"\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2022-02-25T10:36:37.000Z",
+          "outlivedDays": 1761
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/python-prompt-toolkit/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 8862
+      }
+    },
+    {
+      "id": "src/prompt_toolkit/application/application.py:444:dbcli/mycli/issue/797",
+      "record": {
+        "file": "src/prompt_toolkit/application/application.py",
+        "line": 444,
+        "comment": "# Don't schedule a redraw if we're not running.\n            # Otherwise, `get_running_loop()` in `call_soon_threadsafe` can fail.\n            # See: https://github.com/dbcli/mycli/issues/797",
+        "owner": "dbcli",
+        "repo": "mycli",
+        "number": 797,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Startup error",
+        "closed_at": "2025-12-30T20:15:59Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/prompt_toolkit/application/application.py b/src/prompt_toolkit/application/application.py\n--- a/src/prompt_toolkit/application/application.py\n+++ b/src/prompt_toolkit/application/application.py\n@@\n-        if not self._is_running:\n-            # Don't schedule a redraw if we're not running.\n-            # Otherwise, `get_running_loop()` in `call_soon_threadsafe` can fail.\n-            # See: https://github.com/dbcli/mycli/issues/797\n-            return\n-\n         # `invalidate()` called if we don't have a loop yet (not running?), or\n         if self.loop is None or self.loop.is_closed():\n             return\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2025-12-30T20:15:59.000Z",
+          "outlivedDays": 356
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/python-prompt-toolkit/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 7623
+      }
+    },
+    {
+      "id": "src/prompt_toolkit/buffer.py:1803:ipython/ipython/issue/9658",
+      "record": {
+        "file": "src/prompt_toolkit/buffer.py",
+        "line": 1803,
+        "comment": "# (Don't call `async_completer` again, but\n                            # recalculate completions. See:\n                            # https://github.com/ipython/ipython/issues/9658)",
+        "owner": "ipython",
+        "repo": "ipython",
+        "number": 9658,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Tab completion quirk",
+        "closed_at": "2017-01-13T14:12:28Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/prompt_toolkit/buffer.py b/src/prompt_toolkit/buffer.py\n@@\n                 common_part = get_common_complete_suffix(document, completions)\n                 if common_part:\n                     # Insert the common part, update completions.\n                     self.insert_text(common_part)\n                     if len(completions) > 1:\n-                # (Don't call `async_completer` again, but\n-                # recalculate completions. See:\n-                # https://github.com/ipython/ipython/issues/9658)\n-                completions[:] = [\n-                    c.new_completion_from_position(len(common_part))\n-                    for c in completions\n-                ]\n                         self._set_completions(completions=completions)\n                     else:\n                         self.complete_state = None\n                 else:\n                     # When we were asked to insert the \"common\"\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2017-01-13T14:12:28.000Z",
+          "outlivedDays": 3630
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/python-prompt-toolkit/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 4178
+      }
+    },
+    {
+      "id": "src/prompt_toolkit/input/vt100.py:224:jonathanslenders/python-prompt-toolkit/issue/392",
+      "record": {
+        "file": "src/prompt_toolkit/input/vt100.py",
+        "line": 224,
+        "comment": "# There are several reasons for ignoring errors:\n    # 1. To avoid the \"Inappropriate ioctl for device\" crash if somebody would\n    #    execute this code (In a Python REPL, for instance):\n    #\n    #         import os; f = open(os.devnull); os.dup2(f.fileno(), 0)\n    #\n    #    The result is that the eventloop will stop correctly, because it has\n    #    to logic to quit when stdin is closed. However, we should not fail at\n    #    this point. See:\n    #      https://github.com/jonathanslenders/python-prompt-toolkit/pull/393\n    #      https://github.com/jonathanslenders/python-prompt-toolkit/issues/392",
+        "owner": "jonathanslenders",
+        "repo": "python-prompt-toolkit",
+        "number": 392,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Fake EOF?",
+        "closed_at": "2018-05-15T14:58:56Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/prompt_toolkit/input/vt100.py b/src/prompt_toolkit/input/vt100.py\n@@\n-    # There are several reasons for ignoring errors:\n-    # 1. To avoid the \"Inappropriate ioctl for device\" crash if somebody would\n-    #    execute this code (In a Python REPL, for instance):\n-    #\n-    #         import os; f = open(os.devnull); os.dup2(f.fileno(), 0)\n-    #\n-    #    The result is that the eventloop will stop correctly, because it has\n-    #    to logic to quit when stdin is closed. However, we should not fail at\n-    #    this point. See:\n-    #      https://github.com/jonathanslenders/python-prompt-toolkit/pull/393\n-    #      https://github.com/jonathanslenders/python-prompt-toolkit/issues/392\n+    # 2. Related, when stdin is an SSH pipe, and no full terminal was allocated.\n+    #    See: https://github.com/jonathanslenders/python-prompt-toolkit/pull/165\n*** End of File ***\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2018-05-15T14:58:56.000Z",
+          "outlivedDays": 3143
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/python-prompt-toolkit/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 4048
+      }
+    },
+    {
+      "id": "src/prompt_toolkit/input/vt100.py:224:jonathanslenders/python-prompt-toolkit/pull-request/393",
+      "record": {
+        "file": "src/prompt_toolkit/input/vt100.py",
+        "line": 224,
+        "comment": "# There are several reasons for ignoring errors:\n    # 1. To avoid the \"Inappropriate ioctl for device\" crash if somebody would\n    #    execute this code (In a Python REPL, for instance):\n    #\n    #         import os; f = open(os.devnull); os.dup2(f.fileno(), 0)\n    #\n    #    The result is that the eventloop will stop correctly, because it has\n    #    to logic to quit when stdin is closed. However, we should not fail at\n    #    this point. See:\n    #      https://github.com/jonathanslenders/python-prompt-toolkit/pull/393\n    #      https://github.com/jonathanslenders/python-prompt-toolkit/issues/392",
+        "owner": "jonathanslenders",
+        "repo": "python-prompt-toolkit",
+        "number": 393,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Ignore errors when calling tcgetattr/tcsetattr.",
+        "closed_at": "2016-10-02T09:41:53Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/prompt_toolkit/input/vt100.py b/src/prompt_toolkit/input/vt100.py\n--- a/src/prompt_toolkit/input/vt100.py\n+++ b/src/prompt_toolkit/input/vt100.py\n@@\n@@ -224,14 +224,0 @@\n-    # There are several reasons for ignoring errors:\n-    # 1. To avoid the \"Inappropriate ioctl for device\" crash if somebody would\n-    #    execute this code (In a Python REPL, for instance):\n-    #\n-    #         import os; f = open(os.devnull); os.dup2(f.fileno(), 0)\n-    #\n-    #    The result is that the eventloop will stop correctly, because it has\n-    #    to logic to quit when stdin is closed. However, we should not fail at\n-    #    this point. See:\n-    #      https://github.com/jonathanslenders/python-prompt-toolkit/pull/393\n-    #      https://github.com/jonathanslenders/python-prompt-toolkit/issues/392\n-\n-    # 2. Related, when stdin is an SSH pipe, and no full terminal was allocated.\n-    #    See: https://github.com/jonathanslenders/python-prompt-toolkit/pull/165\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2016-10-02T09:41:53.000Z",
+          "outlivedDays": 3733
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/python-prompt-toolkit/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 4010
+      }
+    },
+    {
+      "id": "src/prompt_toolkit/input/win32.py:411:jonathanslenders/python-prompt-toolkit/issue/389",
+      "record": {
+        "file": "src/prompt_toolkit/input/win32.py",
+        "line": 411,
+        "comment": "# NOTE: We don't use `ev.uChar.AsciiChar`. That appears to be the\n        # unicode code point truncated to 1 byte. See also:\n        # https://github.com/ipython/ipython/issues/10004\n        # https://github.com/jonathanslenders/python-prompt-toolkit/issues/389",
+        "owner": "jonathanslenders",
+        "repo": "python-prompt-toolkit",
+        "number": 389,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "get_input won't respond to some Chinese characters.",
+        "closed_at": "2016-10-24T18:20:08Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/prompt_toolkit/input/win32.py b/src/prompt_toolkit/input/win32.py\n@@\n-        # NOTE: We don't use `ev.uChar.AsciiChar`. That appears to be the\n-        # unicode code point truncated to 1 byte. See also:\n-        # https://github.com/ipython/ipython/issues/10004\n-        # https://github.com/jonathanslenders/python-prompt-toolkit/issues/389\n+ \n*** End of File ***\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2016-10-24T18:20:08.000Z",
+          "outlivedDays": 3710
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/python-prompt-toolkit/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 3983
+      }
+    },
+    {
+      "id": "src/prompt_toolkit/input/win32.py:411:ipython/ipython/issue/10004",
+      "record": {
+        "file": "src/prompt_toolkit/input/win32.py",
+        "line": 411,
+        "comment": "# NOTE: We don't use `ev.uChar.AsciiChar`. That appears to be the\n        # unicode code point truncated to 1 byte. See also:\n        # https://github.com/ipython/ipython/issues/10004\n        # https://github.com/jonathanslenders/python-prompt-toolkit/issues/389",
+        "owner": "ipython",
+        "repo": "ipython",
+        "number": 10004,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Windows; can't input some Lithuanian characters",
+        "closed_at": "2016-10-16T21:22:24Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/prompt_toolkit/input/win32.py b/src/prompt_toolkit/input/win32.py\n@@\n-        # NOTE: We don't use `ev.uChar.AsciiChar`. That appears to be the\n-        # unicode code point truncated to 1 byte. See also:\n-        # https://github.com/ipython/ipython/issues/10004\n-        # https://github.com/jonathanslenders/python-prompt-toolkit/issues/389\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2016-10-16T21:22:24.000Z",
+          "outlivedDays": 3718
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/python-prompt-toolkit/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 3977
+      }
+    },
+    {
+      "id": "src/prompt_toolkit/key_binding/bindings/basic.py:241:ipython/ipython/issue/9737",
+      "record": {
+        "file": "src/prompt_toolkit/key_binding/bindings/basic.py",
+        "line": 241,
+        "comment": "# Be sure to use \\n as line ending.\n        # Some terminals (Like iTerm2) seem to paste \\r\\n line endings in a\n        # bracketed paste. See: https://github.com/ipython/ipython/issues/9737",
+        "owner": "ipython",
+        "repo": "ipython",
+        "number": 9737,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Crash when pasting continued line",
+        "closed_at": "2016-08-09T11:37:19Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/prompt_toolkit/key_binding/bindings/basic.py b/src/prompt_toolkit/key_binding/bindings/basic.py\n@@\n-241:         # Be sure to use \\n as line ending.\n-242:         # Some terminals (Like iTerm2) seem to paste \\r\\n line endings in a\n-243:         # bracketed paste. See: https://github.com/ipython/ipython/issues/9737\n-244:         data = data.replace(\"\\r\\n\", \"\\n\")\n-245:         data = data.replace(\"\\r\", \"\\n\")\n+241: \n+242: \n+243: \n+244: \n+245: \n 246:         event.current_buffer.insert_text(data)\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2016-08-09T11:37:19.000Z",
+          "outlivedDays": 3787
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/python-prompt-toolkit/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 3983
+      }
+    },
+    {
+      "id": "src/prompt_toolkit/output/vt100.py:478:ipython/ipython/issue/10071",
+      "record": {
+        "file": "src/prompt_toolkit/output/vt100.py",
+        "line": 478,
+        "comment": "# If terminal (incorrectly) reports its size as 0, pick a\n            # reasonable default.  See\n            # https://github.com/ipython/ipython/issues/10071",
+        "owner": "ipython",
+        "repo": "ipython",
+        "number": 10071,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "IPython terminal prompt missing after upgrading from 2.3.1 to 5.1.0",
+        "closed_at": "2022-03-27T19:03:11Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "hunk could not be located",
+        "agentDiff": "diff --git a/src/prompt_toolkit/output/vt100.py b/src/prompt_toolkit/output/vt100.py\n@@\n-        def get_size() -> Size:\n-            # If terminal (incorrectly) reports its size as 0, pick a\n-            # reasonable default.  See\n-            # https://github.com/ipython/ipython/issues/10071\n-            rows, columns = (None, None)\n+        def get_size() -> Size:\n+            rows, columns = (None, None)\n             # It is possible that `stdout` is no longer a TTY device at this\n             # point. In that case we get an `OSError` in the ioctl call in\n             # `get_size`. See:\n*** End of File ***\n",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2022-03-27T19:03:11.000Z",
+          "outlivedDays": 1730
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/python-prompt-toolkit/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 4116
+      }
+    },
+    {
+      "id": "src/prompt_toolkit/output/win32.py:203:ipython/ipython/issue/10070",
+      "record": {
+        "file": "src/prompt_toolkit/output/win32.py",
+        "line": 203,
+        "comment": "# Also see:\n        #    - https://github.com/ipython/ipython/issues/10070\n        #    - https://github.com/jonathanslenders/python-prompt-toolkit/issues/406\n        #    - https://github.com/jonathanslenders/python-prompt-toolkit/issues/86",
+        "owner": "ipython",
+        "repo": "ipython",
+        "number": 10070,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "ipython crash",
+        "closed_at": "2017-01-12T14:25:53Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/src/prompt_toolkit/output/win32.py b/src/prompt_toolkit/output/win32.py\n--- a/src/prompt_toolkit/output/win32.py\n+++ b/src/prompt_toolkit/output/win32.py\n@@\n-        # Also see:\n-        #    - https://github.com/ipython/ipython/issues/10070\n-        #    - https://github.com/jonathanslenders/python-prompt-toolkit/issues/406\n-        #    - https://github.com/jonathanslenders/python-prompt-toolkit/issues/86\n-\n         self.flush()\n",
+        "appliedDiff": "diff --git a/src/prompt_toolkit/output/win32.py b/src/prompt_toolkit/output/win32.py\nindex 1bf0cbb..035ea83 100644\n--- a/src/prompt_toolkit/output/win32.py\n+++ b/src/prompt_toolkit/output/win32.py\n@@ -200,11 +200,6 @@ class Win32Output(Output):\n         #     case. Unions and structures with bit-fields should always be\n         #     passed to functions by pointer.\n \n-        # Also see:\n-        #    - https://github.com/ipython/ipython/issues/10070\n-        #    - https://github.com/jonathanslenders/python-prompt-toolkit/issues/406\n-        #    - https://github.com/jonathanslenders/python-prompt-toolkit/issues/86\n-\n         self.flush()\n         sbinfo = CONSOLE_SCREEN_BUFFER_INFO()\n         success = windll.kernel32.GetConsoleScreenBufferInfo(\n",
+        "applyMode": "exact",
+        "age": {
+          "ageNote": "shallow clone, run git fetch --unshallow for dates",
+          "fixedAt": "2017-01-12T14:25:53.000Z",
+          "outlivedDays": 3631
+        },
+        "testCommand": "/Users/malay/dev/projects/night-shift/crew/.venvs/python-prompt-toolkit/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 3991,
+        "patchedDurationMs": 4027
+      }
+    }
+  ],
+  "finished": "2026-12-22T16:30:19.215Z"
+}

@@ -1,0 +1,16 @@
+{"timestamp":"2026-12-22T13:07:15.131Z","event":"started","hours":7,"repo":"/Users/malay/dev/projects/night-shift/crew/pylint"}
+{"timestamp":"2026-12-22T13:07:15.226Z","event":"candidate_started","candidateId":"pylint/lint/expand_modules.py:32:pylint-dev/astroid/pull-request/3445","repo":"/Users/malay/dev/projects/night-shift/crew/pylint"}
+{"timestamp":"2026-12-22T13:07:18.182Z","event":"agent_answered","candidateId":"pylint/lint/expand_modules.py:32:pylint-dev/astroid/pull-request/3445","kind":"diff","durationMs":2810,"repo":"/Users/malay/dev/projects/night-shift/crew/pylint"}
+{"timestamp":"2026-12-22T13:09:04.578Z","event":"test_result","candidateId":"pylint/lint/expand_modules.py:32:pylint-dev/astroid/pull-request/3445","status":"inconclusive","repo":"/Users/malay/dev/projects/night-shift/crew/pylint"}
+{"timestamp":"2026-12-22T13:09:04.578Z","event":"candidate_started","candidateId":"pylint/lint/pylinter.py:94:python/typeshed/pull-request/5623","repo":"/Users/malay/dev/projects/night-shift/crew/pylint"}
+{"timestamp":"2026-12-22T13:09:06.699Z","event":"agent_answered","candidateId":"pylint/lint/pylinter.py:94:python/typeshed/pull-request/5623","kind":"diff","durationMs":1939,"repo":"/Users/malay/dev/projects/night-shift/crew/pylint"}
+{"timestamp":"2026-12-22T13:11:04.710Z","event":"resumed","repo":"/Users/malay/dev/projects/night-shift/crew/pylint"}
+{"timestamp":"2026-12-22T13:11:04.771Z","event":"candidate_started","candidateId":"pylint/lint/pylinter.py:94:python/typeshed/pull-request/5623","repo":"/Users/malay/dev/projects/night-shift/crew/pylint"}
+{"timestamp":"2026-12-22T13:11:06.979Z","event":"agent_answered","candidateId":"pylint/lint/pylinter.py:94:python/typeshed/pull-request/5623","kind":"diff","durationMs":2048,"repo":"/Users/malay/dev/projects/night-shift/crew/pylint"}
+{"timestamp":"2026-12-22T13:14:25.670Z","event":"test_result","candidateId":"pylint/lint/pylinter.py:94:python/typeshed/pull-request/5623","status":"removable","repo":"/Users/malay/dev/projects/night-shift/crew/pylint"}
+{"timestamp":"2026-12-22T13:14:25.671Z","event":"candidate_started","candidateId":"pylint/lint/run.py:117:python/cpython/issue/94242","repo":"/Users/malay/dev/projects/night-shift/crew/pylint"}
+{"timestamp":"2026-12-22T13:14:28.291Z","event":"agent_answered","candidateId":"pylint/lint/run.py:117:python/cpython/issue/94242","kind":"diff","durationMs":2447,"repo":"/Users/malay/dev/projects/night-shift/crew/pylint"}
+{"timestamp":"2026-12-22T13:16:07.908Z","event":"test_result","candidateId":"pylint/lint/run.py:117:python/cpython/issue/94242","status":"inconclusive","repo":"/Users/malay/dev/projects/night-shift/crew/pylint"}
+{"timestamp":"2026-12-22T13:16:07.909Z","event":"candidate_started","candidateId":"pylint/reporters/junit_reporter.py:27:python/cpython/issue/49416","repo":"/Users/malay/dev/projects/night-shift/crew/pylint"}
+{"timestamp":"2026-12-22T13:16:09.799Z","event":"agent_answered","candidateId":"pylint/reporters/junit_reporter.py:27:python/cpython/issue/49416","kind":"keep","durationMs":1750,"repo":"/Users/malay/dev/projects/night-shift/crew/pylint"}
+{"timestamp":"2026-12-22T13:16:09.801Z","event":"finished","completed":4,"repo":"/Users/malay/dev/projects/night-shift/crew/pylint"}

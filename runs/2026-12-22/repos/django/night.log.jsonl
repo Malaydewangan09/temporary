@@ -1,0 +1,8 @@
+{"timestamp":"2026-12-22T16:16:40.260Z","event":"started","hours":7,"repo":"/Users/malay/dev/projects/night-shift/crew/django"}
+{"timestamp":"2026-12-22T16:16:40.330Z","event":"candidate_started","candidateId":"django/core/mail/backends/smtp.py:238:python/cpython/issue/81074","repo":"/Users/malay/dev/projects/night-shift/crew/django"}
+{"timestamp":"2026-12-22T16:16:45.695Z","event":"agent_answered","candidateId":"django/core/mail/backends/smtp.py:238:python/cpython/issue/81074","kind":"diff","durationMs":5293,"repo":"/Users/malay/dev/projects/night-shift/crew/django"}
+{"timestamp":"2026-12-22T16:18:36.278Z","event":"test_result","candidateId":"django/core/mail/backends/smtp.py:238:python/cpython/issue/81074","status":"inconclusive","repo":"/Users/malay/dev/projects/night-shift/crew/django"}
+{"timestamp":"2026-12-22T16:18:36.282Z","event":"candidate_started","candidateId":"django/core/mail/message.py:585:python/cpython/issue/83938","repo":"/Users/malay/dev/projects/night-shift/crew/django"}
+{"timestamp":"2026-12-22T16:18:42.354Z","event":"agent_answered","candidateId":"django/core/mail/message.py:585:python/cpython/issue/83938","kind":"diff","durationMs":5969,"repo":"/Users/malay/dev/projects/night-shift/crew/django"}
+{"timestamp":"2026-12-22T16:20:38.473Z","event":"test_result","candidateId":"django/core/mail/message.py:585:python/cpython/issue/83938","status":"inconclusive","repo":"/Users/malay/dev/projects/night-shift/crew/django"}
+{"timestamp":"2026-12-22T16:20:38.474Z","event":"finished","completed":2,"repo":"/Users/malay/dev/projects/night-shift/crew/django"}

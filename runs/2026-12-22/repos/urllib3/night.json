@@ -1,0 +1,91 @@
+{
+  "started": "2026-12-22T13:28:01.417Z",
+  "hours": 7,
+  "candidates": [
+    {
+      "id": "noxfile.py:20:python-hyper/h2/issue/1236",
+      "record": {
+        "file": "noxfile.py",
+        "line": 20,
+        "comment": "# hypercorn dependency h2 compares bytes and strings\n    # https://github.com/python-hyper/h2/issues/1236",
+        "owner": "python-hyper",
+        "repo": "h2",
+        "number": 1236,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Comparison between bytes and string in defining a frozenset throws exception",
+        "closed_at": "2024-12-18T20:44:34Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The `byte_string_comparisons` parameter likely interacts with later code not shown, so removing it could be unsafe.",
+        "age": {
+          "writtenAt": "2023-11-16T05:30:54.000Z",
+          "fixedAt": "2024-12-18T20:44:34.000Z",
+          "outlivedDays": 733
+        }
+      }
+    },
+    {
+      "id": "src/urllib3/connection.py:1077:pyca/pyopenssl/pull-request/933",
+      "record": {
+        "file": "src/urllib3/connection.py",
+        "line": 1077,
+        "comment": "# We still support OpenSSL 1.0.2, which prevents us from verifying\n        # hostnames easily: https://github.com/pyca/pyopenssl/pull/933",
+        "owner": "pyca",
+        "repo": "pyopenssl",
+        "number": 933,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Context.set_verify: allow omission of callback",
+        "closed_at": "2020-08-08T01:08:17Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The comment and associated condition address OpenSSL 1.0.2 compatibility, not the linked “Context.set_verify” issue, so removing them would be unsafe.",
+        "age": {
+          "writtenAt": "2022-01-24T04:19:24.000Z",
+          "fixedAt": "2020-08-08T01:08:17.000Z",
+          "outlivedDays": 2327
+        }
+      }
+    },
+    {
+      "id": "src/urllib3/response.py:1091:python/cpython/issue/113199",
+      "record": {
+        "file": "src/urllib3/response.py",
+        "line": 1091,
+        "comment": "# All data has been read, but `self._fp.read1` in\n                # CPython 3.12 and older doesn't always close\n                # `http.client.HTTPResponse`, so we close it here.\n                # See https://github.com/python/cpython/issues/113199",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 113199,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "`http.client.HTTPResponse.read1` does not close response after reading all data",
+        "closed_at": "2023-12-19T15:12:53Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "removing the workaround would leave an empty `elif` block, resulting in a syntax error.",
+        "age": {
+          "writtenAt": "2024-01-22T18:45:27.000Z",
+          "fixedAt": "2023-12-19T15:12:53.000Z",
+          "outlivedDays": 1098
+        }
+      }
+    }
+  ],
+  "finished": "2026-12-22T13:28:07.574Z"
+}

@@ -1,0 +1,253 @@
+{
+  "started": "2026-12-22T12:47:51.022Z",
+  "hours": 7,
+  "candidates": [
+    {
+      "id": "scrapy/core/downloader/handlers/_httpx.py:175:pydantic/httpx2/issue/368",
+      "record": {
+        "file": "scrapy/core/downloader/handlers/_httpx.py",
+        "line": 175,
+        "comment": "# https://github.com/pydantic/httpx2/issues/368",
+        "owner": "pydantic",
+        "repo": "httpx2",
+        "number": 368,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Empty default headers?",
+        "closed_at": "2026-05-11T21:50:18Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/scrapy/core/downloader/handlers/_httpx.py b/scrapy/core/downloader/handlers/_httpx.py\n--- a/scrapy/core/downloader/handlers/_httpx.py\n+++ b/scrapy/core/downloader/handlers/_httpx.py\n@@ -175,3 +175,0 @@\n-        # https://github.com/pydantic/httpx2/issues/368\n-        for header_name in (\"accept\", \"accept-encoding\", \"user-agent\"):\n-            client.headers.pop(header_name, None)\n",
+        "appliedDiff": "diff --git a/scrapy/core/downloader/handlers/_httpx.py b/scrapy/core/downloader/handlers/_httpx.py\nindex 0d185b94a..e123c6f49 100644\n--- a/scrapy/core/downloader/handlers/_httpx.py\n+++ b/scrapy/core/downloader/handlers/_httpx.py\n@@ -172,9 +172,6 @@ class HttpxDownloadHandler(_Base):\n                 proxy=proxy,\n             ),\n         )\n-        # https://github.com/pydantic/httpx2/issues/368\n-        for header_name in (\"accept\", \"accept-encoding\", \"user-agent\"):\n-            client.headers.pop(header_name, None)\n         return client\n \n     def _get_client(\n",
+        "applyMode": "zero-context",
+        "age": {
+          "writtenAt": "2026-07-23T08:29:22.000Z",
+          "fixedAt": "2026-05-11T21:50:18.000Z",
+          "outlivedDays": 224
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/scrapy/bin/python -m pytest -q -n 8 -p no:cacheprovider tests",
+        "baselineDurationMs": 59395,
+        "patchedDurationMs": 57019
+      }
+    },
+    {
+      "id": "scrapy/extensions/httpcache.py:324:python/mypy/issue/10740",
+      "record": {
+        "file": "scrapy/extensions/httpcache.py",
+        "line": 324,
+        "comment": "# https://github.com/python/mypy/issues/10740",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 10740,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Expression has type \"function\", variable has type \"Callable[[], None]\"",
+        "closed_at": "2024-07-02T23:16:50Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/scrapy/extensions/httpcache.py b/scrapy/extensions/httpcache.py\n--- a/scrapy/extensions/httpcache.py\n+++ b/scrapy/extensions/httpcache.py\n@@ -324,6 +324,1 @@\n-        # https://github.com/python/mypy/issues/10740\n-        self._open: Callable[\n-            Concatenate[str | os.PathLike[str], str, ...], IO[bytes]\n-        ] = (\n-            gzip.open if self.use_gzip else open  # type: ignore[assignment]\n-        )\n+        self._open = gzip.open if self.use_gzip else open\n",
+        "appliedDiff": "diff --git a/scrapy/extensions/httpcache.py b/scrapy/extensions/httpcache.py\nindex b7531e191..8aa4b92bf 100644\n--- a/scrapy/extensions/httpcache.py\n+++ b/scrapy/extensions/httpcache.py\n@@ -321,12 +321,7 @@ class FilesystemCacheStorage:\n         self.expiration_secs: int = settings.getint(\"HTTPCACHE_EXPIRATION_SECS\")\n         self.use_gzip: bool = settings.getbool(\"HTTPCACHE_GZIP\")\n         self._scope = _get_scope(settings, (\"spider\", \"none\", \"domain\"))\n-        # https://github.com/python/mypy/issues/10740\n-        self._open: Callable[\n-            Concatenate[str | os.PathLike[str], str, ...], IO[bytes]\n-        ] = (\n-            gzip.open if self.use_gzip else open  # type: ignore[assignment]\n-        )\n+        self._open = gzip.open if self.use_gzip else open\n \n     def open_spider(self, spider: Spider) -> None:\n         logger.debug(\n",
+        "applyMode": "zero-context",
+        "age": {
+          "writtenAt": "2024-04-29T07:43:45.000Z",
+          "fixedAt": "2024-07-02T23:16:50.000Z",
+          "outlivedDays": 902
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/scrapy/bin/python -m pytest -q -n 8 -p no:cacheprovider tests",
+        "baselineDurationMs": 59619,
+        "patchedDurationMs": 56579
+      }
+    },
+    {
+      "id": "scrapy/settings/__init__.py:24:python/typing/issue/445",
+      "record": {
+        "file": "scrapy/settings/__init__.py",
+        "line": 24,
+        "comment": "# https://github.com/python/typing/issues/445#issuecomment-1131458824",
+        "owner": "python",
+        "repo": "typing",
+        "number": 445,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Reconsider making Mapping covariant in the key type",
+        "closed_at": "2021-11-04T11:08:02Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "unusable",
+        "reason": "agent did not return a diff or KEEP line",
+        "age": {
+          "writtenAt": "2023-07-16T20:01:36.000Z",
+          "fixedAt": "2021-11-04T11:08:02.000Z",
+          "outlivedDays": 1874
+        }
+      }
+    },
+    {
+      "id": "scrapy/utils/_deps_compat.py:9:python/cpython/pull-request/149374",
+      "record": {
+        "file": "scrapy/utils/_deps_compat.py",
+        "line": 9,
+        "comment": "# improved urllib.robotparser, https://github.com/python/cpython/pull/149374",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 149374,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "[3.14] gh-138907: Support RFC 9309 in robotparser (GH-138908)",
+        "closed_at": "2026-05-04T18:28:55Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "removing the STDLIB_IMPROVED_ROBOTFILEPARSER definition may break code that depends on it.",
+        "age": {
+          "writtenAt": "2026-06-15T06:39:58.000Z",
+          "fixedAt": "2026-05-04T18:28:55.000Z",
+          "outlivedDays": 231
+        }
+      }
+    },
+    {
+      "id": "scrapy/utils/_deps_compat.py:15:twisted/twisted/pull-request/12506",
+      "record": {
+        "file": "scrapy/utils/_deps_compat.py",
+        "line": 15,
+        "comment": "# changes to private _sslverify code, https://github.com/twisted/twisted/pull/12506",
+        "owner": "twisted",
+        "repo": "twisted",
+        "number": 12506,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "[#12500] Immutable openssl context and friends",
+        "closed_at": "2025-09-25T08:15:41Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/scrapy/utils/_deps_compat.py b/scrapy/utils/_deps_compat.py\n--- a/scrapy/utils/_deps_compat.py\n+++ b/scrapy/utils/_deps_compat.py\n@@ -14,3 +14,2 @@\n TWISTED_FAILURE_HAS_STACK = TWISTED_VERSION < TxVersion(\"twisted\", 24, 10, 0)\n-# changes to private _sslverify code, https://github.com/twisted/twisted/pull/12506\n TWISTED_TLS_NEW_IMPL = TWISTED_VERSION >= TxVersion(\"twisted\", 26, 4, 0)\n",
+        "appliedDiff": "diff --git a/scrapy/utils/_deps_compat.py b/scrapy/utils/_deps_compat.py\nindex f76e92c79..4a89b6647 100644\n--- a/scrapy/utils/_deps_compat.py\n+++ b/scrapy/utils/_deps_compat.py\n@@ -12,7 +12,6 @@ STDLIB_IMPROVED_ROBOTFILEPARSER = sys.version_info >= (3, 14, 5) or (\n )\n \n TWISTED_FAILURE_HAS_STACK = TWISTED_VERSION < TxVersion(\"twisted\", 24, 10, 0)\n-# changes to private _sslverify code, https://github.com/twisted/twisted/pull/12506\n TWISTED_TLS_NEW_IMPL = TWISTED_VERSION >= TxVersion(\"twisted\", 26, 4, 0)\n # lowerMaximumSecurityTo off-by-1, https://github.com/twisted/twisted/issues/10232\n TWISTED_TLS_LIMITS_OFFBY1 = TWISTED_VERSION < TxVersion(\"twisted\", 26, 4, 0)\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2026-05-12T13:22:31.000Z",
+          "fixedAt": "2025-09-25T08:15:41.000Z",
+          "outlivedDays": 453
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/scrapy/bin/python -m pytest -q -n 8 -p no:cacheprovider tests",
+        "baselineDurationMs": 58161,
+        "patchedDurationMs": 56313
+      }
+    },
+    {
+      "id": "scrapy/utils/_deps_compat.py:17:twisted/twisted/issue/10232",
+      "record": {
+        "file": "scrapy/utils/_deps_compat.py",
+        "line": 17,
+        "comment": "# lowerMaximumSecurityTo off-by-1, https://github.com/twisted/twisted/issues/10232",
+        "owner": "twisted",
+        "repo": "twisted",
+        "number": 10232,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "TLS lowerMaximumSecurityTo off-by-one error",
+        "closed_at": "2025-10-14T14:45:50Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "removing the TWISTED_TLS_LIMITS_OFFBY1 flag is unsafe without knowing its usage elsewhere.",
+        "age": {
+          "writtenAt": "2026-06-08T09:54:10.000Z",
+          "fixedAt": "2025-10-14T14:45:50.000Z",
+          "outlivedDays": 433
+        }
+      }
+    },
+    {
+      "id": "scrapy/utils/_deps_compat.py:21:scrapy/parsel/pull-request/356",
+      "record": {
+        "file": "scrapy/utils/_deps_compat.py",
+        "line": 21,
+        "comment": "# body decoding fixes for non-UTF-8 encodings, https://github.com/scrapy/parsel/pull/356",
+        "owner": "scrapy",
+        "repo": "parsel",
+        "number": 356,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Fix bytes input handling of UTF-16 and undecodable bytes",
+        "closed_at": "2026-09-13T13:37:56Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "error: corrupt patch at /var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-qpStaG/proposed.diff:8",
+        "agentDiff": "diff --git a/scrapy/utils/_deps_compat.py b/scrapy/utils/_deps_compat.py\n--- a/scrapy/utils/_deps_compat.py\n+++ b/scrapy/utils/_deps_compat.py\n@@ -20,4 +20,2 @@\n PARSEL_VERSION = Version(PARSEL_VERSION_STRING)\n-# body decoding fixes for non-UTF-8 encodings, https://github.com/scrapy/parsel/pull/356\n-PARSEL_BODY_ENCODING_FIXED = PARSEL_VERSION >= Version(\"1.12.0\")\n",
+        "age": {
+          "writtenAt": "2026-09-25T08:15:39.000Z",
+          "fixedAt": "2026-09-13T13:37:56.000Z",
+          "outlivedDays": 99
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/scrapy/bin/python -m pytest -q -n 8 -p no:cacheprovider tests",
+        "baselineDurationMs": 58135
+      }
+    },
+    {
+      "id": "scrapy/utils/reactor.py:196:python/cpython/issue/100160",
+      "record": {
+        "file": "scrapy/utils/reactor.py",
+        "line": 196,
+        "comment": "# `get_event_loop` raises RuntimeError when called with no asyncio\n            # event loop yet installed in the following scenarios:\n            # - Previsibly on Python 3.14 and later.\n            #   https://github.com/python/cpython/issues/100160#issuecomment-1345581902",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 100160,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "DeprecationWarning scope expanded in asyncio.events",
+        "closed_at": "2023-01-13T12:44:06Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "error: patch failed: scrapy/utils/reactor.py:181\nerror: scrapy/utils/reactor.py: patch does not apply",
+        "agentDiff": "diff --git a/scrapy/utils/reactor.py b/scrapy/utils/reactor.py\n--- a/scrapy/utils/reactor.py\n+++ b/scrapy/utils/reactor.py\n@@ -181,22 +181,6 @@\n-        try:\n-            with catch_warnings():\n-                # In Python 3.11.1-3.13.x, a DeprecationWarning\n-                # is emitted about the lack of a current event loop, because in\n-                # Python 3.14 and later `get_event_loop` will raise a\n-                # RuntimeError in that event. Because our code is already\n-                # prepared for that future behavior, we ignore the deprecation\n-                # warning.\n-                filterwarnings(\n-                    \"ignore\",\n-                    message=\"There is no current event loop\",\n-                    category=DeprecationWarning,\n-                )\n-                event_loop = asyncio.get_event_loop()\n-        except RuntimeError:\n-            # `get_event_loop` raises RuntimeError when called with no asyncio\n-            # event loop yet installed in the following scenarios:\n-            # - Previsibly on Python 3.14 and later.\n-            #   https://github.com/python/cpython/issues/100160#issuecomment-1345581902\n-            event_loop = asyncio.new_event_loop()\n-            asyncio.set_event_loop(event_loop)\n-        return event_loop\n+        try:\n+            event_loop = asyncio.get_event_loop()\n+        except RuntimeError:\n+            event_loop = asyncio.new_event_loop()\n+            asyncio.set_event_loop(event_loop)\n+        return event_loop\n",
+        "age": {
+          "writtenAt": "2023-01-20T13:54:46.000Z",
+          "fixedAt": "2023-01-13T12:44:06.000Z",
+          "outlivedDays": 1439
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/scrapy/bin/python -m pytest -q -n 8 -p no:cacheprovider tests",
+        "baselineDurationMs": 58836
+      }
+    }
+  ],
+  "finished": "2026-12-22T12:55:59.945Z"
+}

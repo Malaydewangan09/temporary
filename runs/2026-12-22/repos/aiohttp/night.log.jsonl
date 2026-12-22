@@ -1,0 +1,12 @@
+{"timestamp":"2026-12-22T13:01:15.001Z","event":"started","hours":7,"repo":"/Users/malay/dev/projects/night-shift/crew/aiohttp"}
+{"timestamp":"2026-12-22T13:01:15.088Z","event":"candidate_started","candidateId":"aiohttp/cookiejar.py:498:python/typeshed/pull-request/16346","repo":"/Users/malay/dev/projects/night-shift/crew/aiohttp"}
+{"timestamp":"2026-12-22T13:01:17.683Z","event":"agent_answered","candidateId":"aiohttp/cookiejar.py:498:python/typeshed/pull-request/16346","kind":"unusable","durationMs":2438,"reason":"agent did not return a diff or KEEP line","repo":"/Users/malay/dev/projects/night-shift/crew/aiohttp"}
+{"timestamp":"2026-12-22T13:01:17.684Z","event":"candidate_started","candidateId":"aiohttp/http_writer.py:25:python/cpython/pull-request/127656","repo":"/Users/malay/dev/projects/night-shift/crew/aiohttp"}
+{"timestamp":"2026-12-22T13:01:20.130Z","event":"agent_answered","candidateId":"aiohttp/http_writer.py:25:python/cpython/pull-request/127656","kind":"unusable","durationMs":2269,"reason":"agent did not return a diff or KEEP line","repo":"/Users/malay/dev/projects/night-shift/crew/aiohttp"}
+{"timestamp":"2026-12-22T13:01:20.131Z","event":"candidate_started","candidateId":"aiohttp/connector.py:76:python/cpython/pull-request/118960","repo":"/Users/malay/dev/projects/night-shift/crew/aiohttp"}
+{"timestamp":"2026-12-22T13:01:22.425Z","event":"agent_answered","candidateId":"aiohttp/connector.py:76:python/cpython/pull-request/118960","kind":"keep","durationMs":2133,"repo":"/Users/malay/dev/projects/night-shift/crew/aiohttp"}
+{"timestamp":"2026-12-22T13:01:22.426Z","event":"candidate_started","candidateId":"aiohttp/helpers.py:898:python/mypy/issue/14209","repo":"/Users/malay/dev/projects/night-shift/crew/aiohttp"}
+{"timestamp":"2026-12-22T13:01:24.640Z","event":"agent_answered","candidateId":"aiohttp/helpers.py:898:python/mypy/issue/14209","kind":"diff","durationMs":2023,"repo":"/Users/malay/dev/projects/night-shift/crew/aiohttp"}
+{"timestamp":"2026-12-22T13:06:24.643Z","event":"heartbeat","candidateId":"aiohttp/helpers.py:898:python/mypy/issue/14209","repo":"/Users/malay/dev/projects/night-shift/crew/aiohttp"}
+{"timestamp":"2026-12-22T13:07:09.116Z","event":"test_result","candidateId":"aiohttp/helpers.py:898:python/mypy/issue/14209","status":"removable","repo":"/Users/malay/dev/projects/night-shift/crew/aiohttp"}
+{"timestamp":"2026-12-22T13:07:09.118Z","event":"finished","completed":4,"repo":"/Users/malay/dev/projects/night-shift/crew/aiohttp"}

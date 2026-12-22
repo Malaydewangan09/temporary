@@ -1,0 +1,22 @@
+# Second shift: <path> | <test command> | <minutes> | <setup command>
+/Users/malay/dev/projects/night-shift/crew/sympy | env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/sympy/bin/python -m pytest -q -n 8 -p no:cacheprovider sympy/core sympy/utilities sympy/polys sympy/plotting | 20
+/Users/malay/dev/projects/night-shift/crew/pytest | env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pytest/bin/python -m pytest -q -n 8 testing | 20 | cp /Users/malay/dev/projects/night-shift/crew/pytest/src/_pytest/_version.py src/_pytest/_version.py
+/Users/malay/dev/projects/night-shift/crew/scrapy | env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/scrapy/bin/python -m pytest -q -n 8 -p no:cacheprovider tests | 20
+/Users/malay/dev/projects/night-shift/crew/setuptools | env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/setuptools/bin/python -m pytest -q -n 8 -p no:cacheprovider setuptools | 20
+/Users/malay/dev/projects/night-shift/crew/aiohttp | env AIOHTTP_NO_EXTENSIONS=1 PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/aiohttp/bin/python -m pytest -q -n 8 -p no:cacheprovider --no-cov tests | 20
+/Users/malay/dev/projects/night-shift/crew/pylint | env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/pylint/bin/python -m pytest -q -p no:cacheprovider tests --deselect tests/test_self.py::TestRunTC::test_do_not_import_files_from_local_directory | 20
+/Users/malay/dev/projects/night-shift/crew/poetry | env PATH=/Users/malay/dev/projects/night-shift/crew/.venvs/poetry/bin:/usr/bin:/bin:/usr/sbin:/sbin PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/poetry/bin/python -m pytest -q -n 8 -p no:cacheprovider -p no:randomly tests | 20
+/Users/malay/dev/projects/night-shift/crew/ipython | env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/ipython/bin/python -m pytest -q -p no:cacheprovider IPython tests | 20
+/Users/malay/dev/projects/night-shift/crew/urllib3 | env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/urllib3/bin/python -m pytest -q -n 8 -p no:cacheprovider test | 20 | cp /Users/malay/dev/projects/night-shift/crew/urllib3/src/urllib3/_version.py src/urllib3/_version.py
+/Users/malay/dev/projects/night-shift/crew/jsdom | npx mocha test/api/ test/to-port-to-wpts/ test/to-port-to-wpts/level1/ test/to-port-to-wpts/level2/ | 20 | npm run prepare
+/Users/malay/dev/projects/night-shift/crew/prettier | npm test | 20
+/Users/malay/dev/projects/night-shift/crew/mypy | env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 10 -p no:cacheprovider mypy/test mypyc/test --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testPep561TestIncremental --deselect mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedNamespaceSubpackage | 45
+/Users/malay/dev/projects/night-shift/crew/terser | npm test | | npm run build
+/Users/malay/dev/projects/night-shift/crew/eslint | npx mocha tests/lib/**/*.js
+/Users/malay/dev/projects/night-shift/crew/pip | env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pip/bin/python -m pytest tests/unit -q -n 8 -p no:cacheprovider
+/Users/malay/dev/projects/night-shift/crew/sqlalchemy | env PYTHONPATH=lib /Users/malay/dev/projects/night-shift/crew/.venvs/sqlalchemy/bin/python -m pytest -q -n 8 -p no:cacheprovider test/base test/sql test/orm test/engine test/ext
+/Users/malay/dev/projects/night-shift/crew/django | sh -c 'cd tests && /Users/malay/dev/projects/night-shift/crew/.venvs/django/bin/python runtests.py --parallel 8' | 30
+/Users/malay/dev/projects/night-shift/crew/twisted | /Users/malay/dev/projects/night-shift/crew/.venvs/twisted/bin/python -m twisted.trial -j 8 twisted
+/Users/malay/dev/projects/night-shift/crew/python-prompt-toolkit | /Users/malay/dev/projects/night-shift/crew/.venvs/python-prompt-toolkit/bin/python -m pytest -q -n 8 -p no:cacheprovider
+/Users/malay/dev/projects/night-shift/crew/networkx | /Users/malay/dev/projects/night-shift/crew/.venvs/networkx/bin/python -m pytest -q -n 8 -p no:cacheprovider
+/Users/malay/dev/projects/night-shift/crew/astroid | /Users/malay/dev/projects/night-shift/crew/.venvs/astroid/bin/python -m pytest -q -n 8 -p no:cacheprovider tests --deselect tests/test_get_relative_base_path.py::TestModUtilsRelativePath::test_symlink_resolution --deselect tests/test_manager.py::AstroidManagerTest::test_identify_old_namespace_package_protocol
