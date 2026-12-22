@@ -18,7 +18,7 @@ export interface TrialResult {
   patchedDurationMs?: number;
   reason?: string;
   failingOutput?: string;
-  applyMode?: 'exact' | 'recount' | 'loose';
+  applyMode?: 'exact' | 'recount' | 'loose' | 'zero-context';
   appliedDiff?: string;
 }
 
@@ -115,6 +115,7 @@ export async function runRemovalTest(root: string, patch: string, testCommand?: 
       { mode: 'exact' as const, args: [] },
       { mode: 'recount' as const, args: ['--recount', '--ignore-whitespace'] },
       { mode: 'loose' as const, args: ['--recount', '--ignore-whitespace', '-C1'] },
+      { mode: 'zero-context' as const, args: ['--unidiff-zero'] },
     ];
     let applyMode: TrialResult['applyMode'];
     let applyError: unknown;

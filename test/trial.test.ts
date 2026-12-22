@@ -201,6 +201,18 @@ index 0000000..1111111 100644
     }
   });
 
+  it('applies a zero-context hunk in the middle of a file', async () => {
+    const root = await createRepo("import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport value from './value.js';\nconst unused = 3;\ntest('value', () => assert.equal(1, value));\n");
+    try {
+      const patch = `diff --git a/test.js b/test.js\n--- a/test.js\n+++ b/test.js\n@@ -4 +3,0 @@\n-const unused = 3;\n`;
+      const result = await runRemovalTest(root, patch, undefined, { expectedPath: 'test.js' });
+      expect(result).toMatchObject({ status: 'removable', applyMode: 'zero-context' });
+      expect(result.appliedDiff).toContain('-const unused = 3;');
+    } finally {
+      await cleanup(root);
+    }
+  });
+
   it('leaves diffs with proper headers untouched', async () => {
     const root = await createRepo();
     try {

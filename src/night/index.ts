@@ -28,7 +28,7 @@ export interface NightResult {
   reason?: string;
   agentDiff?: string;
   appliedDiff?: string;
-  applyMode?: 'exact' | 'recount' | 'loose';
+  applyMode?: 'exact' | 'recount' | 'loose' | 'zero-context';
   age: WorkaroundAge;
   testCommand?: string;
   baselineDurationMs?: number;
