@@ -8,6 +8,25 @@ Nothing lasts longer than a temporary fix.
 
 Every codebase has a `// workaround for <link>` that outlives its bug. `temporary` finds those comments, checks the linked issue, and tests whether the workaround can go.
 
+## Quick start
+
+```sh
+git clone https://github.com/Malaydewangan09/temporary && cd temporary
+npm ci && npm run build && npm link
+
+# 1. Find workarounds whose bug is closed (about 15 seconds, no model needed)
+git clone --depth 1 https://github.com/terser/terser /tmp/terser
+GITHUB_TOKEN=$(gh auth token) temporary scan /tmp/terser
+
+# 2. One night on it, with the Omega agent (needs `omega login`)
+cd /tmp/terser && npm ci
+TEMPORARY_BACKEND=groq TEMPORARY_MODEL=openai/gpt-oss-120b \
+  temporary night . --hours 1 --test "npm test" --setup "npm run build"
+temporary letter .
+```
+
+scan prints one JSON line per workaround with the linked issue's state and closed date. `night` writes its log to `.temporary/night.log.jsonl` and can be stopped and rerun, it resumes where it stopped.
+
 ## How a night works
 
 The crew scans the repository, checks the linked issue, and asks the Omega agent to write the removal or say `KEEP`. A removal test proves the change in a throwaway copy. `temporary` opens PRs on your fork and checks the SonarQube gate. In the morning it writes a letter. Nothing merges without a person.
@@ -21,14 +40,14 @@ The crew scans the repository, checks the linked issue, and asks the Omega agent
 ## Commands
 
 ```sh
-npx temporary scan <directory>
-npx temporary try <directory> --patch <file.diff> [--test "<command>"]
-TEMPORARY_BACKEND=groq TEMPORARY_MODEL=openai/gpt-oss-120b npx temporary night <directory> [--hours 6]
-npx temporary night --queue <file> [--hours 6]
-npx temporary prs <directory>
-npx temporary prs --queue <file>
-npx temporary letter <directory>
-npx temporary letter --queue <file>
+temporary scan <directory>
+temporary try <directory> --patch <file.diff> [--test "<command>"]
+TEMPORARY_BACKEND=groq TEMPORARY_MODEL=openai/gpt-oss-120b temporary night <directory> [--hours 6]
+temporary night --queue <file> [--hours 6]
+temporary prs <directory>
+temporary prs --queue <file>
+temporary letter <directory>
+temporary letter --queue <file>
 ```
 
 Environment variables:
