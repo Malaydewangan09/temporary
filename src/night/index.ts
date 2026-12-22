@@ -86,6 +86,11 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
     const age = await (options.age ?? getWorkaroundAge)(root, candidate.record, candidate.issue.closed_at, now());
     const agent = options.agent ?? runRemoverAgent;
     const retryWaits = options.retryWaits ?? [60_000, 120_000, 240_000];
+    const isRateLimit = (reason?: string) => {
+      if (!reason) return false;
+      const lower = reason.toLowerCase();
+      return lower.includes('429') || lower.includes('rate limit');
+    };
     let answer: AgentAnswer | undefined;
     let attempts = 0;
     let lastDurationMs = 0;
@@ -96,8 +101,11 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
       lastDurationMs = Date.now() - agentStarted;
       attempts++;
 
-      if (currentAnswer.kind === 'failed' && attempts <= retryWaits.length) {
-        const waitMs = retryWaits[attempts - 1];
+      const isRate = currentAnswer.kind === 'failed' && isRateLimit(currentAnswer.reason);
+      const limit = isRate ? Infinity : retryWaits.length;
+
+      if (currentAnswer.kind === 'failed' && attempts <= limit) {
+        const waitMs = isRate ? (options.retryWaits ? retryWaits[attempts - 1] : 300_000) : retryWaits[attempts - 1];
         await logEvent(logPath, now(), 'agent_retry', {
           candidateId: candidate.id,
           attempt: attempts,

@@ -111,6 +111,55 @@ describe('runNight', () => {
     }
   });
 
+  it('a 429 failure that succeeds on the 6th attempt finishes the candidate', async () => {
+    const root = await tempRoot();
+    try {
+      let attempts = 0;
+      const result = await runNight(root, {
+        find: async () => [records[0]],
+        check: async () => issue,
+        age: async () => ({}),
+        agent: async () => {
+          attempts++;
+          if (attempts < 6) return { kind: 'failed' as const, reason: '429 Rate limit reached' };
+          return { kind: 'diff' as const, diff: patch };
+        },
+        removalTest: async () => ({ status: 'removable' as const, testCommand: 'fake' }),
+        retryWaits: [1, 1, 1, 1, 1],
+      });
+      expect(attempts).toBe(6);
+      expect(result.candidates[0].status).toBe('done');
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it('a 429 failure that never succeeds stops with agent_unavailable before the deadline', async () => {
+    const root = await tempRoot();
+    try {
+      let attempts = 0;
+      let currentTime = new Date('2025-01-01T00:00:00Z');
+      const result = await runNight(root, {
+        hours: 1,
+        now: () => currentTime,
+        find: async () => [records[0]],
+        check: async () => issue,
+        age: async () => ({}),
+        agent: async () => {
+          attempts++;
+          currentTime = new Date('2025-01-01T02:00:00Z');
+          return { kind: 'failed' as const, reason: 'rate limit exceeded' };
+        },
+        retryWaits: [1, 1, 1],
+      });
+      expect(result.finished).toBeUndefined();
+      expect(result.candidates[0].status).toBe('pending');
+      expect(result.stoppedReason).toBe('agent_unavailable');
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it('retries failed agent answers and succeeds on later attempt', async () => {
     const root = await tempRoot();
     try {
