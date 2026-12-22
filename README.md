@@ -43,7 +43,7 @@ Commands run without a shell. Patch paths are checked. Runs happen only in throw
 
 ## Built with
 
-Tirion is the main build tool; every feature was built from prompts in `docs/tirion-prompts/`. Omega is the remover agent. SonarQube Cloud is the quality gate on this repo and on every PR. Claude Code is a side tool for planning and review.
+Tirion is the main build tool; every feature was built from prompts in `docs/tirion-prompts/`. Omega is the remover agent. SonarQube Cloud is the quality gate on this repo and on every PR. Claude Code is a side tool for planning and review. One exception: after Tirion on gemini-3.5-flash-lite failed repeatedly to write a correct test for the zero-context apply step, Claude Code wrote that one test (`applies a zero-context hunk in the middle of a file` in `test/trial.test.ts`). The fix itself came from Tirion.
 
 ## Limits, honestly
 
