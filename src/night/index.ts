@@ -48,6 +48,7 @@ export interface NightState {
   finished?: string;
   hours: number;
   candidates: NightCandidate[];
+  stoppedReason?: 'agent_unavailable';
 }
 
 export interface NightRunOptions {
@@ -126,6 +127,7 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
 
     if (answer.kind === 'failed') {
       await logEvent(logPath, now(), 'agent_unavailable', { candidateId: candidate.id, reason: answer.reason }, options);
+      active.stoppedReason = 'agent_unavailable';
       await writeState(statePath, active);
       return active;
     }

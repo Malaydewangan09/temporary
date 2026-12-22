@@ -162,6 +162,35 @@ describe('runNight', () => {
     }
   });
 
+  it('queue stops at the deadline with pending candidates and logs no agent_unavailable', async () => {
+    const root = await tempRoot();
+    try {
+      const first = join(root, 'one');
+      await mkdir(first, { recursive: true });
+      await writeFile(join(root, 'queue.txt'), `${first}\n`);
+      const queueFile = join(root, 'queue.txt');
+      let current = new Date('2025-01-01T00:00:00Z');
+      const result = await runQueue(queueFile, {
+        hours: 1,
+        now: () => current,
+        night: {
+          find: async () => [records[0]],
+          check: async () => issue,
+          age: async () => ({}),
+          agent: async () => {
+            current = new Date('2025-01-01T02:00:00Z');
+            return { kind: 'keep' as const, reason: 'unsure' };
+          },
+        },
+      });
+      expect(result.repos[0].status).toBe('done');
+      const log = (await readFile(join(root, '.temporary-queue/night.log.jsonl'), 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
+      expect(log.some((event) => event.event === 'agent_unavailable')).toBe(false);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it('queue: a repo whose agent keeps failing stops the queue, the next repo is never started, and the queue log has agent_unavailable', async () => {
     const root = await tempRoot();
     try {

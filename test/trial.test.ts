@@ -166,6 +166,51 @@ describe('runRemovalTest', () => {
     }
   });
 
+  it('applies a bare hunk header with index line and locates the old side uniquely', async () => {
+    const root = await createRepo();
+    try {
+      const barePatch = `diff --git a/value.js b/value.js
+index 0000000..1111111 100644
+--- a/value.js
++++ b/value.js
+@@
+-export default 1;
++export default 1; // no longer needed
+`;
+      const result = await runRemovalTest(root, barePatch, undefined, { expectedPath: 'value.js' });
+      expect(result).toMatchObject({ status: 'removable' });
+      expect(result.appliedDiff).toContain('+export default 1; // no longer needed');
+    } finally {
+      await cleanup(root);
+    }
+  });
+
+  it('reports inconclusive when a bare hunk old side appears twice', async () => {
+    const root = await createRepo();
+    try {
+      await writeFile(join(root, 'value.js'), 'export default 1;\nexport default 1;\n');
+      const barePatch = `diff --git a/value.js b/value.js
+@@
+-export default 1;
++export default 2;
+`;
+      const result = await runRemovalTest(root, barePatch, undefined, { expectedPath: 'value.js' });
+      expect(result).toMatchObject({ status: 'inconclusive' });
+    } finally {
+      await cleanup(root);
+    }
+  });
+
+  it('leaves diffs with proper headers untouched', async () => {
+    const root = await createRepo();
+    try {
+      const result = await runRemovalTest(root, removablePatch, undefined, { expectedPath: 'value.js' });
+      expect(result).toMatchObject({ status: 'removable' });
+    } finally {
+      await cleanup(root);
+    }
+  });
+
   it('rejects an applied diff that changes another file', async () => {
     const root = await createRepo();
     try {

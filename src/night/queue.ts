@@ -73,7 +73,7 @@ export async function runQueue(queueFile: string, options: QueueRunOptions = {})
     if (nightState.candidates.every((candidate) => candidate.status === 'done')) {
       repo.status = 'done';
     } else {
-      if (nightState.candidates.some((candidate) => candidate.result === undefined && candidate.status === 'pending')) {
+      if (nightState.stoppedReason === 'agent_unavailable') {
         await queueEvent(logPath, now(), 'agent_unavailable', { repo: repo.path });
       }
       await writeQueueState(statePath, state);

@@ -99,7 +99,18 @@ export async function runRemovalTest(root: string, patch: string, testCommand?: 
     }
 
     const patchFile = join(parent, 'proposed.diff');
-    await writeFile(patchFile, patch);
+    let preparedPatch: string;
+    try {
+      preparedPatch = await preparePatch(copy, patch);
+    } catch (error) {
+      return {
+        status: 'inconclusive',
+        testCommand: command.display,
+        baselineDurationMs: baseline.durationMs,
+        reason: error instanceof Error ? error.message : String(error),
+      };
+    }
+    await writeFile(patchFile, preparedPatch);
     const applySteps = [
       { mode: 'exact' as const, args: [] },
       { mode: 'recount' as const, args: ['--recount', '--ignore-whitespace'] },
@@ -250,6 +261,68 @@ export function parseCommand(value: string): TestCommand | undefined {
   if (escaped || quote) return undefined;
   if (current) parts.push(current);
   return parts.length ? makeCommand(parts, value.trim()) : undefined;
+}
+
+async function preparePatch(root: string, patch: string): Promise<string> {
+  const lines = patch.split(/\r?\n/);
+  const cleaned: string[] = [];
+  let currentFile: string | undefined;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.startsWith('index ')) continue;
+    const fileMatch = line.match(/^\+\+\+ b\/(.+)$/);
+    if (fileMatch) currentFile = fileMatch[1];
+    if (line === '@@') {
+      const oldLines: string[] = [];
+      let j = i + 1;
+      while (j < lines.length && !lines[j].startsWith('@@') && !lines[j].startsWith('diff --git ') && !lines[j].startsWith('--- ')) {
+        const l = lines[j];
+        if (l.startsWith('-') || l.startsWith(' ')) {
+          oldLines.push(l.slice(1));
+        }
+        j++;
+      }
+      if (!currentFile) {
+        throw new Error('hunk could not be located');
+      }
+      let targetContent: string;
+      try {
+        targetContent = await readFile(join(root, currentFile), 'utf8');
+      } catch {
+        throw new Error('hunk could not be located');
+      }
+      const targetLines = targetContent.split(/\r?\n/);
+      let matchCount = 0;
+      let matchedStart = -1;
+      for (let s = 0; s <= targetLines.length - oldLines.length; s++) {
+        let matches = true;
+        for (let k = 0; k < oldLines.length; k++) {
+          if (targetLines[s + k] !== oldLines[k]) {
+            matches = false;
+            break;
+          }
+        }
+        if (matches) {
+          matchCount++;
+          matchedStart = s + 1;
+        }
+      }
+      if (matchCount !== 1) {
+        throw new Error('hunk could not be located');
+      }
+      let oldCount = 0;
+      let newCount = 0;
+      for (let k = i + 1; k < j; k++) {
+        const l = lines[k];
+        if (l.startsWith('-') || l.startsWith(' ')) oldCount++;
+        if (l.startsWith('+') || l.startsWith(' ')) newCount++;
+      }
+      cleaned.push(`@@ -${matchedStart},${oldCount} +${matchedStart},${newCount} @@`);
+    } else {
+      cleaned.push(line);
+    }
+  }
+  return cleaned.join('\n');
 }
 
 function getPatchPaths(patch: string): string[] {
