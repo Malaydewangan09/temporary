@@ -20,6 +20,7 @@ export interface AgentCandidate {
 
 export type AgentAnswer =
   | { kind: 'diff'; diff: string }
+  | { kind: 'plan'; plan: string }
   | { kind: 'keep'; reason: string }
   | { kind: 'unusable'; reason: string }
   | { kind: 'failed'; reason: string };
@@ -80,6 +81,11 @@ export function parseAgentAnswer(answer: string): AgentAnswer {
   const text = answer.trim();
   const keep = text.match(/^KEEP:\s*(.+)$/m);
   if (keep && text.split(/\r?\n/).length === 1) return { kind: 'keep', reason: keep[1].trim() };
+  const planIndex = text.indexOf('PLAN:');
+  if (planIndex >= 0) {
+    const plan = text.slice(planIndex + 5).trim();
+    return { kind: 'plan', plan };
+  }
   const diffIndex = text.indexOf('diff --git ');
   if (diffIndex >= 0) {
     let diff = text.slice(diffIndex).trim();
@@ -87,5 +93,5 @@ export function parseAgentAnswer(answer: string): AgentAnswer {
     diff = `${diff.replace(/\r?\n+$/, '')}\n`;
     return { kind: 'diff', diff };
   }
-  return { kind: 'unusable', reason: 'agent did not return a diff or KEEP line' };
+  return { kind: 'unusable', reason: 'agent did not return a diff, PLAN or KEEP line' };
 }

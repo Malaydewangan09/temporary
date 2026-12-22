@@ -24,9 +24,10 @@ export interface NightCandidate {
 }
 
 export interface NightResult {
-  status: 'removable' | 'needed' | 'inconclusive' | 'keep' | 'unusable';
+  status: 'removable' | 'needed' | 'inconclusive' | 'keep' | 'unusable' | 'plan';
   reason?: string;
   agentDiff?: string;
+  plan?: string;
   appliedDiff?: string;
   applyMode?: 'exact' | 'recount' | 'loose' | 'zero-context';
   age: WorkaroundAge;
@@ -169,6 +170,7 @@ async function createState(root: string, options: NightRunOptions, now: () => Da
 async function makeResult(root: string, candidate: NightCandidate, answer: AgentAnswer, age: WorkaroundAge, options: NightRunOptions, logPath: string, now: () => Date): Promise<NightResult> {
   if (answer.kind === 'keep') return { status: 'keep', reason: answer.reason, age };
   if (answer.kind === 'unusable') return { status: 'unusable', reason: answer.reason, age };
+  if (answer.kind === 'plan') return { status: 'plan', plan: answer.plan, age };
   if (answer.kind === 'failed') throw new Error(`Unexpected failed answer in makeResult: ${answer.reason}`);
   const test = options.removalTest ?? (async (directory: string, diff: string, expectedPath: string) => runRemovalTest(directory, diff, options.testCommand, {
     expectedPath,
