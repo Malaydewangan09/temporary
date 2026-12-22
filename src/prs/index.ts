@@ -63,8 +63,7 @@ async function createOne(root: string, candidate: NightCandidate, branch: string
   try {
     await run('git', ['checkout', '-B', branch, `origin/${base}`], root);
     await writeFile(patchPath, candidate.result?.appliedDiff ?? '', 'utf8');
-    await run('git', ['apply', patchPath], root);
-    await run('git', ['add', '--all'], root);
+    await run('git', ['apply', '--index', patchPath], root);
     await run('git', ['commit', '-m', `chore: remove workaround for ${candidate.record.owner}/${candidate.record.repo}#${candidate.record.number}, fixed ${formatDate(candidate.issue.closed_at)}`], root);
     await run('git', ['push', '--set-upstream', 'origin', branch], root);
     const title = `chore: remove workaround for ${candidate.record.owner}/${candidate.record.repo}#${candidate.record.number}`;

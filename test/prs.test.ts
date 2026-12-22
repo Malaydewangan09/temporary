@@ -22,6 +22,7 @@ describe('createPullRequests', () => {
       await expect(createPullRequests(root, { run: async (command, args) => run(command, args) })).rejects.toThrow('origin is someone-else/project, not your fork. Fork it and point origin at the fork first.');
       expect(calls.some((call) => call[0] === 'git' && call[1] === 'push')).toBe(false);
       expect(calls.some((call) => call[0] === 'gh' && call[1] === 'pr')).toBe(false);
+      expect(calls.some((call) => call[0] === 'git' && call[1] === 'add')).toBe(false);
     } finally { await rm(root, { recursive: true, force: true }); }
   });
 
@@ -62,6 +63,8 @@ describe('createPullRequests', () => {
       await createPullRequests(root, { run: async (command, args, cwd) => run(command, args) });
       expect(calls.filter((call) => call[0] === 'gh' && call[2] === 'create')).toHaveLength(2);
       expect(calls.filter((call) => call[0] === 'gh' && call[2] === 'create').every((call) => call.includes('--repo') && call.includes('fork/project'))).toBe(true);
+      expect(calls.some((call) => call[0] === 'git' && call[1] === 'add')).toBe(false);
+      expect(calls.some((call) => call[0] === 'git' && call[1] === 'apply' && call[2] === '--index')).toBe(true);
       const second = await createPullRequests(root, { run: async (command, args) => {
         if (command === 'git' && args[0] === 'remote') return { stdout: 'git@github.com:fork/project.git', stderr: '' };
         if (command === 'git' && args[0] === 'symbolic-ref') return { stdout: 'origin/main', stderr: '' };
