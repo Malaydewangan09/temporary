@@ -28,4 +28,75 @@ describe('morning letter', () => {
   });
 
   it('calculates calendar months', () => { expect(outlived('2020-01-01', '2023-03-01')).toBe('3 years 2 months'); });
+
+  it('renders age using outlivedDays fixed October 2020 with now 2026-12-22 as 6 years 2 months', () => {
+    const fixedAt = '2020-10-13T00:00:00.000Z';
+    const now = new Date('2026-12-22T00:00:00.000Z');
+    const outlivedDays = Math.floor((now.getTime() - new Date(fixedAt).getTime()) / (24 * 60 * 60 * 1000));
+    const state = {
+      started: '2025-01-01T00:00:00Z',
+      candidates: [
+        {
+          id: 'test',
+          status: 'done' as const,
+          record: { owner: 'a', repo: 'r', number: 1, comment: '// comment', file: 'a', line: 1, kind: 'issue' as const, signal: 'strong' as const },
+          issue: { classification: 'fixed' as const, closed_at: fixedAt },
+          result: {
+            status: 'removable' as const,
+            age: { writtenAt: '2020-01-01T00:00:00.000Z', fixedAt, outlivedDays },
+            diff: '-old\n+new',
+          },
+        },
+      ],
+    };
+    const letter = renderMarkdown(state);
+    expect(letter).toContain('stayed 6 years 2 months');
+  });
+
+  it('prints one line per candidate with failing output matching keyword and cut to 120 chars', () => {
+    const linesOfOutput = Array.from({ length: 30 }, (_, i) => `line ${i}`).join('\n') + '\nERROR: assertion failed: expected true to be false ' + 'x'.repeat(200);
+    const state = {
+      started: '2025-01-01T00:00:00Z',
+      candidates: [
+        {
+          id: 'needed',
+          status: 'done' as const,
+          record: { owner: 'a', repo: 'r', number: 1, comment: '// comment', file: 'a', line: 1, kind: 'issue' as const, signal: 'strong' as const },
+          issue: { classification: 'fixed' as const },
+          result: {
+            status: 'needed' as const,
+            age: {},
+            failingOutput: linesOfOutput,
+          },
+        },
+      ],
+    };
+    const letter = renderMarkdown(state);
+    const problemLines = letter.split('\n').filter((l) => l.startsWith('- a/r#1'));
+    expect(problemLines).toHaveLength(1);
+    expect(problemLines[0].length).toBeLessThanOrEqual(155);
+    expect(problemLines[0]).toContain('ERROR: assertion failed');
+  });
+
+  it('leaves out Line last touched when writtenAt is missing', () => {
+    const state = {
+      started: '2025-01-01T00:00:00Z',
+      candidates: [
+        {
+          id: 'shallow',
+          status: 'done' as const,
+          record: { owner: 'a', repo: 'r', number: 1, comment: '// comment', file: 'a', line: 1, kind: 'issue' as const, signal: 'strong' as const },
+          issue: { classification: 'fixed' as const, closed_at: '2024-01-01T00:00:00Z' },
+          result: {
+            status: 'removable' as const,
+            age: { fixedAt: '2024-01-01T00:00:00Z', outlivedDays: 100 },
+            diff: '-old\n+new',
+          },
+        },
+      ],
+    };
+    const letter = renderMarkdown(state);
+    expect(letter).not.toContain('Line last touched');
+    expect(letter).toContain('The bug was fixed');
+  });
 });

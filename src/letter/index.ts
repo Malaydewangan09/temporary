@@ -64,16 +64,26 @@ function renderMarkdown(state: NightState, facts: RunFacts = {}): string {
   const lines = [`While you slept, temporary checked ${candidates.length} workarounds. ${removable.length} can go.`, ''];
   for (const candidate of removable) {
     const result = candidate.result!;
+    const touchLine = result.age.writtenAt ? `Line last touched ${monthYear(result.age.writtenAt)}.` : '';
+    const ageString = result.age.outlivedDays !== undefined ? outlivedFromDays(result.age.outlivedDays) : outlived(result.age.writtenAt, result.age.fixedAt);
     lines.push(`## ${candidate.record.owner}/${candidate.record.repo}#${candidate.record.number}`);
-    lines.push(`${monthYear(result.age.writtenAt)}. The bug was fixed ${monthYear(result.age.fixedAt)}. It stayed ${outlived(result.age.writtenAt, result.age.fixedAt)} after it stopped being needed. Tests pass without it. PR #${candidate.pr?.number ?? '?'}; SonarQube gate ${candidate.pr?.gate?.status ?? 'pending'}.`);
+    const prefix = touchLine ? `${touchLine} ` : '';
+    lines.push(`${prefix}The bug was fixed ${monthYear(result.age.fixedAt)}. It stayed ${ageString} after it stopped being needed. Tests pass without it. PR #${candidate.pr?.number ?? '?'}; SonarQube gate ${candidate.pr?.gate?.status ?? 'pending'}.`);
     lines.push(`Diff: ${diffSummary(result.appliedDiff, candidate.record.comment)}`);
     if (candidate.pr?.url) lines.push(candidate.pr.url);
     lines.push('');
   }
   addProblemSection(lines, candidates, 'needed', 'Still holding something up');
+  const counts: Record<string, number> = {};
   for (const status of ['keep', 'inconclusive', 'unusable'] as const) {
     const found = candidates.filter((candidate) => candidate.result?.status === status);
-    if (found.length) lines.push(`${found.length} ${status}: ${found.map((candidate) => candidate.result?.reason ?? 'no reason given').join('; ')}.`);
+    if (found.length) counts[status] = found.length;
+  }
+  const countParts = (['keep', 'inconclusive', 'unusable'] as const)
+    .filter((status) => counts[status] > 0)
+    .map((status) => `${counts[status]} ${status}`);
+  if (countParts.length) {
+    lines.push(`Also checked: ${countParts.join(', ')}.`);
   }
   const started = facts.started ?? state.started;
   const finished = facts.finished ?? state.finished ?? new Date().toISOString();
@@ -86,7 +96,23 @@ function renderMarkdown(state: NightState, facts: RunFacts = {}): string {
 function addProblemSection(lines: string[], candidates: NightCandidate[], status: 'needed', title: string): void {
   const found = candidates.filter((candidate) => candidate.result?.status === status);
   if (!found.length) return;
-  lines.push(`## ${title}`, ...found.map((candidate) => `- ${candidate.record.owner}/${candidate.record.repo}#${candidate.record.number}: ${candidate.result?.failingOutput ?? candidate.result?.reason ?? 'test failed'}`), '');
+  lines.push(`## ${title}`);
+  for (const candidate of found) {
+    const result = candidate.result!;
+    const header = `- ${candidate.record.owner}/${candidate.record.repo}#${candidate.record.number}: tests failed without it`;
+    const output = result.failingOutput ?? result.reason;
+    if (output) {
+      const match = output.split(/\r?\n/).find((line) => /fail|error|assert/i.test(line));
+      if (match) {
+        const trimmed = match.trim();
+        const truncated = trimmed.length > 120 ? trimmed.slice(0, 120) : trimmed;
+        lines.push(`${header}. ${truncated}`);
+        continue;
+      }
+    }
+    lines.push(`${header}.`);
+  }
+  lines.push('');
 }
 function daysOutlived(candidate: NightCandidate): number {
   if (candidate.result?.age.outlivedDays !== undefined) return candidate.result.age.outlivedDays;
@@ -96,6 +122,12 @@ function daysOutlived(candidate: NightCandidate): number {
 }
 function monthYear(value?: string): string { if (!value) return 'unknown'; return new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(value)); }
 function outlived(written?: string, fixed?: string): string { if (!written || !fixed) return 'an unknown time'; const start = new Date(written); const end = new Date(fixed); let months = (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + end.getUTCMonth() - start.getUTCMonth(); if (end.getUTCDate() < start.getUTCDate()) months--; return `${Math.max(0, Math.floor(months / 12))} years ${Math.max(0, months % 12)} months`; }
+function outlivedFromDays(days: number): string {
+  const totalMonths = Math.floor(days / 30.436875);
+  const years = Math.floor(totalMonths / 12);
+  const months = totalMonths % 12;
+  return `${years} years ${months} months`;
+}
 function diffSummary(diff: string | undefined, fallback: string): string {
   const changes = (diff ?? '').split(/\r?\n/).filter((line) => /^[+-](?![-+])/.test(line)).map((line) => line.slice(1).trim()).filter(Boolean);
   return oneLine(changes.join(' → ') || fallback);
