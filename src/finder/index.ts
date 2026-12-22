@@ -6,7 +6,7 @@ import * as ts from 'typescript';
 import type { WorkaroundRecord } from './types.js';
 
 const SOURCE_EXTENSIONS = new Set(['.js', '.jsx', '.ts', '.tsx', '.mjs', '.cjs', '.go', '.py']);
-const SKIPPED_DIRECTORIES = new Set(['node_modules', 'vendor', 'dist', 'build', '.git', '.temporary', 'test', 'tests', '__tests__', 'fixtures', 'examples']);
+const SKIPPED_DIRECTORIES = new Set(['node_modules', 'vendor', '_vendor', 'vendored', 'third_party', 'third-party', 'extern', 'dist', 'build', '.git', '.temporary', 'test', 'tests', '__tests__', 'fixtures', 'examples']);
 const LINK_PATTERN = /https?:\/\/github\.com\/([^/\s]+)\/([^/\s]+)\/(issues|pull)\/(\d+)/gi;
 const STRONG_SIGNAL_PATTERN = /remove|once|until|workaround|hack|temporary|bug\s+in|upstream|opt-out/i;
 const execFileAsync = promisify(execFile);

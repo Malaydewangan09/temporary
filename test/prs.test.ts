@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createPullRequests } from '../src/prs/index.js';
 
-const candidate = (number: number) => ({ id: String(number), status: 'done' as const, record: { file: 'source.js', line: number, comment: '// workaround', owner: 'upstream', repo: 'project', number, kind: 'issue' as const, signal: 'strong' as const }, issue: { classification: 'fixed' as const, closed_at: '2025-01-02T00:00:00Z' }, result: { status: 'removable' as const, diff: 'diff --git a/source.js b/source.js\n', age: { outlivedDays: 4 }, testCommand: 'npm test', baselineDurationMs: 10, patchedDurationMs: 9 } });
+const candidate = (number: number, file = 'source.js') => ({ id: String(number), status: 'done' as const, record: { file, line: number, comment: '// workaround', owner: 'upstream', repo: 'project', number, kind: 'issue' as const, signal: 'strong' as const }, issue: { classification: 'fixed' as const, closed_at: '2025-01-02T00:00:00Z' }, result: { status: 'removable' as const, diff: 'diff --git a/source.js b/source.js\n', age: { outlivedDays: 4 }, testCommand: 'npm test', baselineDurationMs: 10, patchedDurationMs: 9 } });
 
 describe('createPullRequests', () => {
   it('refuses to push when origin is not the signed-in user fork', async () => {
@@ -21,6 +21,24 @@ describe('createPullRequests', () => {
       };
       await expect(createPullRequests(root, { run: async (command, args) => run(command, args) })).rejects.toThrow('origin is someone-else/project, not your fork. Fork it and point origin at the fork first.');
       expect(calls.some((call) => call[0] === 'git' && call[1] === 'push')).toBe(false);
+      expect(calls.some((call) => call[0] === 'gh' && call[1] === 'pr')).toBe(false);
+    } finally { await rm(root, { recursive: true, force: true }); }
+  });
+
+  it('skips removable candidates in vendored paths', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'temporary-pr-test-'));
+    try {
+      await mkdir(join(root, '.temporary'), { recursive: true });
+      await writeFile(join(root, '.temporary/night.json'), JSON.stringify({ started: '2025-01-01T00:00:00Z', hours: 6, candidates: [candidate(1, 'src/pkg/_vendor/lib.py')] }));
+      const calls: string[][] = [];
+      const run = async (command: string, args: string[]) => {
+        calls.push([command, ...args]);
+        if (command === 'git' && args[0] === 'remote') return { stdout: 'git@github.com:fork/project.git', stderr: '' };
+        if (command === 'gh' && args[0] === 'api') return { stdout: 'fork', stderr: '' };
+        return { stdout: '', stderr: '' };
+      };
+      const result = await createPullRequests(root, { run: async (command, args) => run(command, args) });
+      expect(result.skipped).toEqual(['vendored code']);
       expect(calls.some((call) => call[0] === 'gh' && call[1] === 'pr')).toBe(false);
     } finally { await rm(root, { recursive: true, force: true }); }
   });

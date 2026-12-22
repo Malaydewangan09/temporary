@@ -7,6 +7,7 @@ import type { NightCandidate, NightState, PullRequestState } from '../night/inde
 
 const execFileAsync = promisify(execFile);
 const DEFAULT_REMOTE = 'origin';
+const VENDORED_DIRECTORIES = new Set(['_vendor', 'vendor', 'vendored', 'third_party', 'third-party', 'extern', 'node_modules']);
 
 type CommandRunner = (command: string, args: string[], cwd: string) => Promise<{ stdout: string; stderr: string }>;
 export interface PullRequestOptions { run?: CommandRunner; writeState?: (path: string, state: NightState) => Promise<void>; }
@@ -27,6 +28,10 @@ export async function createPullRequests(root: string, options: PullRequestOptio
   const created: string[] = [];
   const skipped: string[] = [];
   for (const candidate of state.candidates.filter(isRemovable)) {
+    if (isVendored(candidate.record.file)) {
+      skipped.push('vendored code');
+      continue;
+    }
     const branch = `temporary/${candidate.record.owner}-${candidate.record.repo}-${candidate.record.number}`;
     candidate.pr = { ...(candidate.pr ?? {}), branch } as PullRequestState;
     const existing = await run('gh', ['pr', 'list', '--repo', fork, '--head', branch, '--state', 'open', '--json', 'url,number'], root);
@@ -46,6 +51,7 @@ export async function createPullRequests(root: string, options: PullRequestOptio
 }
 
 function isRemovable(candidate: NightCandidate): boolean { return candidate.status === 'done' && candidate.result?.status === 'removable'; }
+function isVendored(file: string): boolean { return file.split(/[\\\\/]/).some((part) => VENDORED_DIRECTORIES.has(part)); }
 
 async function getDefaultBranch(run: CommandRunner, root: string): Promise<string> {
   try { return (await run('git', ['symbolic-ref', '--short', 'refs/remotes/origin/HEAD'], root)).stdout.trim().replace(/^origin\//, ''); } catch { return 'main'; }

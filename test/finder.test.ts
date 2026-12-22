@@ -7,6 +7,16 @@ describe('findWorkarounds', () => {
   it('finds linked comments, signals wording, skips own issues, and skips excluded files', async () => {
     await expect(findWorkarounds(fixture)).resolves.toEqual([
       {
+        file: 'pkg/core.py',
+        line: 1,
+        comment: '# temporary workaround for https://github.com/acme/widgets/issues/202',
+        owner: 'acme',
+        repo: 'widgets',
+        number: 202,
+        kind: 'issue',
+        signal: 'strong',
+      },
+      {
         file: 'python.py',
         line: 4,
         comment: '# temporary workaround for https://github.com/acme/widgets/issues/43\n# remove this once the issue is fixed',
