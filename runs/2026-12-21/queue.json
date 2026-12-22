@@ -1,0 +1,39 @@
+{
+  "started": "2026-12-21T10:12:48.118Z",
+  "hours": 6.5,
+  "repos": [
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/prettier",
+      "testCommand": "npm test",
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/pip",
+      "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pip/bin/python -m pytest tests/unit -q -n 8 -p no:cacheprovider",
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/jsdom",
+      "testCommand": "npx mocha test/api/",
+      "setupCommand": "npm run prepare",
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/terser",
+      "testCommand": "npm test",
+      "setupCommand": "npm run build",
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/eslint",
+      "testCommand": "npx mocha tests/lib/**/*.js",
+      "status": "done"
+    },
+    {
+      "path": "/Users/malay/dev/projects/night-shift/crew/mypy",
+      "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+      "timeoutMs": 1800000,
+      "status": "done"
+    }
+  ]
+}

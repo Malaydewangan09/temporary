@@ -1,0 +1,1498 @@
+{
+  "started": "2026-12-21T10:13:21.868Z",
+  "hours": 6.5,
+  "candidates": [
+    {
+      "id": "src/language-css/parse/parse-selector.js:12:postcss/postcss-scss/issue/39",
+      "record": {
+        "file": "src/language-css/parse/parse-selector.js",
+        "line": 12,
+        "comment": "/*]/.test(removeQuotedStrings(selector))) {\n    return {\n      type: \"selector-unknown\",\n      value: selector.trim(),\n    };\n  }\n\n  let result;\n\n  try {\n    result = postcssSelectorParser().astSync(selector);\n  } catch {\n    // No op\n  }\n\n  let isInvalid =\n    !result ||\n    // https://github.com/postcss/postcss-selector-parser/issues/366\n    String(result) !== selector;\n\n  if (!isInvalid) {\n    // @ts-expect-error -- Expected\n    result.type = `selector-${result.type}`;\n    result.walk((node) => {\n      const { type } = node;\n\n      // https://github.com/postcss/postcss-selector-parser/issues/370\n      if (type === \"string\" && node.value.startsWith(\"(\")) {\n        isInvalid = true;\n        return false;\n      }\n\n      // @ts-expect-error -- Expected\n      node.type = `selector-${type}`;\n    });\n  }\n\n  // Fail silently. It's better to print it as is than to try and parse it\n  // Note: A common failure is for SCSS nested properties. `background:\n  // none { color: red; }` is parsed as a NestedDeclaration by\n  // postcss-scss, while `background: { color: red; }` is parsed as a Rule\n  // with a selector ending with a colon. See:\n  // https://github.com/postcss/postcss-scss/issues/39\n  if (isInvalid) {\n    return {\n      type: \"selector-unknown\",\n      value: selector,\n    };\n  }\n\n  return result;\n}\n\nexport default parseSelector;\n",
+        "owner": "postcss",
+        "repo": "postcss-scss",
+        "number": 39,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "SCSS nested properties issue",
+        "closed_at": "2016-08-30T15:03:09Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The linked SCSS nested properties issue is not the workaround guarded by the shown issue-specific code.",
+        "age": {
+          "writtenAt": "2026-10-29T13:52:52.000Z",
+          "fixedAt": "2016-08-30T15:03:09.000Z",
+          "outlivedDays": 3764
+        }
+      }
+    },
+    {
+      "id": "src/language-css/parse/parse-selector.js:12:postcss/postcss-selector-parser/issue/366",
+      "record": {
+        "file": "src/language-css/parse/parse-selector.js",
+        "line": 12,
+        "comment": "/*]/.test(removeQuotedStrings(selector))) {\n    return {\n      type: \"selector-unknown\",\n      value: selector.trim(),\n    };\n  }\n\n  let result;\n\n  try {\n    result = postcssSelectorParser().astSync(selector);\n  } catch {\n    // No op\n  }\n\n  let isInvalid =\n    !result ||\n    // https://github.com/postcss/postcss-selector-parser/issues/366\n    String(result) !== selector;\n\n  if (!isInvalid) {\n    // @ts-expect-error -- Expected\n    result.type = `selector-${result.type}`;\n    result.walk((node) => {\n      const { type } = node;\n\n      // https://github.com/postcss/postcss-selector-parser/issues/370\n      if (type === \"string\" && node.value.startsWith(\"(\")) {\n        isInvalid = true;\n        return false;\n      }\n\n      // @ts-expect-error -- Expected\n      node.type = `selector-${type}`;\n    });\n  }\n\n  // Fail silently. It's better to print it as is than to try and parse it\n  // Note: A common failure is for SCSS nested properties. `background:\n  // none { color: red; }` is parsed as a NestedDeclaration by\n  // postcss-scss, while `background: { color: red; }` is parsed as a Rule\n  // with a selector ending with a colon. See:\n  // https://github.com/postcss/postcss-scss/issues/39\n  if (isInvalid) {\n    return {\n      type: \"selector-unknown\",\n      value: selector,\n    };\n  }\n\n  return result;\n}\n\nexport default parseSelector;\n",
+        "owner": "postcss",
+        "repo": "postcss-selector-parser",
+        "number": 366,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Misparsed attribute selector",
+        "closed_at": "2026-11-26T09:30:22Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/language-css/parse/parse-selector.js b/src/language-css/parse/parse-selector.js\n--- a/src/language-css/parse/parse-selector.js\n+++ b/src/language-css/parse/parse-selector.js\n@@ -25,9 +25,7 @@ function parseSelector(selector) {\n   }\n \n   let isInvalid =\n-    !result ||\n-    // https://github.com/postcss/postcss-selector-parser/issues/366\n-    String(result) !== selector;\n+    !result;\n \n   if (!isInvalid) {\n",
+        "appliedDiff": "diff --git a/src/language-css/parse/parse-selector.js b/src/language-css/parse/parse-selector.js\nindex d60bf633a..aac25a9f2 100644\n--- a/src/language-css/parse/parse-selector.js\n+++ b/src/language-css/parse/parse-selector.js\n@@ -25,9 +25,7 @@ function parseSelector(selector) {\n   }\n \n   let isInvalid =\n-    !result ||\n-    // https://github.com/postcss/postcss-selector-parser/issues/366\n-    String(result) !== selector;\n+    !result;\n \n   if (!isInvalid) {\n     // @ts-expect-error -- Expected\n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2026-10-29T13:52:52.000Z",
+          "fixedAt": "2026-11-26T09:30:22.000Z",
+          "outlivedDays": 25
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 63121,
+        "patchedDurationMs": 46211,
+        "failingOutput": "    - Snapshot  - 3\n    + Received  + 5\n    \n    @@ -13,17 +13,19 @@\n          }\n        }\n      }\n    \n      =====================================output=====================================\n    - [class^=~'@{ant-prefix}-'],\n    -     [class*=~' @{ant-prefix}-'] {\n    + [class^=\"@{ant-prefix}-\"],\n    + [class*=\" @{ant-prefix}-\"] {\n      }\n    \n      .@{form-item-prefix-cls} {\n        &-control {\n    -     &:first-child:not([class^=~\"'@{ant-prefix}-col-'\"]):not([class*=~\"' @{ant-prefix}-col-'\"]) {\n    +     &:first-child:not([class^=\"'@{ant-prefix}-col-'\"]):not(\n    +         [class*=\"' @{ant-prefix}-col-'\"]\n    +       ) {\n          }\n        }\n      }\n    \n      ================================================================================\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-aGuKrH/copy/tests/config/format-test/test-format.js:47:7\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\n\nSnapshot Summary\n › 1 snapshot failed from 1 test suite. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 1 failed, 1622 passed, 1623 total\nTests:       1 failed, 5 skipped, 34711 passed, 34717 total\nSnapshots:   1 failed, 14748 passed, 14749 total\nTime:        45.616 s, estimated 62 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/language-js/print/call-arguments.js:322:prettier/prettier/issue/2456",
+      "record": {
+        "file": "src/language-js/print/call-arguments.js",
+        "line": 322,
+        "comment": "// A hack to fix most manifestations of\n// https://github.com/prettier/prettier/issues/2456\n// https://github.com/prettier/prettier/issues/5172\n// https://github.com/prettier/prettier/issues/12892\n// A proper (printWidth-aware) fix for those would require a complex change in the doc printer.",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 2456,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "First arg expansion with long expression in 2nd arg",
+        "closed_at": "2022-08-29T11:37:45Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "error: patch failed: src/language-js/print/call-arguments.js:314\nerror: src/language-js/print/call-arguments.js: patch does not apply",
+        "agentDiff": "diff --git a/src/language-js/print/call-arguments.js b/src/language-js/print/call-arguments.js\n--- a/src/language-js/print/call-arguments.js\n+++ b/src/language-js/print/call-arguments.js\n@@ -314,52 +314,7 @@ function shouldExpandFirstArg(args) {\n     secondArg.type !== \"FunctionExpression\" &&\n     secondArg.type !== \"ArrowFunctionExpression\" &&\n     secondArg.type !== \"ConditionalExpression\" &&\n-    isHopefullyShortCallArgument(secondArg) &&\n     !couldExpandArg(secondArg)\n   );\n }\n-\n-// A hack to fix most manifestations of\n-// https://github.com/prettier/prettier/issues/2456\n-// https://github.com/prettier/prettier/issues/5172\n-// https://github.com/prettier/prettier/issues/12892\n-// A proper (printWidth-aware) fix for those would require a complex change in the doc printer.\n-function isHopefullyShortCallArgument(node) {\n-  if (node.type === \"ParenthesizedExpression\") {\n-    return isHopefullyShortCallArgument(node.expression);\n-  }\n-\n-  if (isBinaryCastExpression(node) || node.type === \"TypeCastExpression\") {\n-    let { typeAnnotation } = node;\n-    if (typeAnnotation.type === \"TypeAnnotation\") {\n-      typeAnnotation = typeAnnotation.typeAnnotation;\n-    }\n-\n-    if (typeAnnotation.type === \"TSArrayType\") {\n-      typeAnnotation = typeAnnotation.elementType;\n-      if (typeAnnotation.type === \"TSArrayType\") {\n-        typeAnnotation = typeAnnotation.elementType;\n-      }\n-    }\n-\n-    if (\n-      typeAnnotation.type === \"GenericTypeAnnotation\" ||\n-      typeAnnotation.type === \"TSTypeReference\"\n-    ) {\n-      const { typeArguments } = typeAnnotation;\n-      if (typeArguments?.params.length === 1) {\n-        typeAnnotation = typeArguments.params[0];\n-      }\n-    }\n-    return (\n-      isSimpleType(typeAnnotation) && isSimpleCallArgument(node.expression, 1)\n-    );\n-  }\n-\n-  if (isCallLikeExpression(node) && getCallArguments(node).length > 1) {\n-    return false;\n-  }\n-\n-  return isSimpleCallArgument(node, 1);\n-}\n",
+        "age": {
+          "writtenAt": "2022-08-29T11:37:09.000Z",
+          "fixedAt": "2022-08-29T11:37:45.000Z",
+          "outlivedDays": 1574
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 47496
+      }
+    },
+    {
+      "id": "src/language-js/print/call-arguments.js:322:prettier/prettier/issue/5172",
+      "record": {
+        "file": "src/language-js/print/call-arguments.js",
+        "line": 322,
+        "comment": "// A hack to fix most manifestations of\n// https://github.com/prettier/prettier/issues/2456\n// https://github.com/prettier/prettier/issues/5172\n// https://github.com/prettier/prettier/issues/12892\n// A proper (printWidth-aware) fix for those would require a complex change in the doc printer.",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 5172,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "ugly call with long binary expressions",
+        "closed_at": "2022-08-22T12:37:02Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "error: patch failed: src/language-js/print/call-arguments.js:314\nerror: src/language-js/print/call-arguments.js: patch does not apply",
+        "agentDiff": "diff --git a/src/language-js/print/call-arguments.js b/src/language-js/print/call-arguments.js\nindex 000000000..000000000 100644\n--- a/src/language-js/print/call-arguments.js\n+++ b/src/language-js/print/call-arguments.js\n@@ -314,54 +314,7 @@ function shouldExpandFirstArg(args) {\n     secondArg.type !== \"FunctionExpression\" &&\n     secondArg.type !== \"ArrowFunctionExpression\" &&\n     secondArg.type !== \"ConditionalExpression\" &&\n-    isHopefullyShortCallArgument(secondArg) &&\n+    isSimpleCallArgument(secondArg, 1) &&\n     !couldExpandArg(secondArg)\n   );\n }\n-\n-// A hack to fix most manifestations of\n-// https://github.com/prettier/prettier/issues/2456\n-// https://github.com/prettier/prettier/issues/5172\n-// https://github.com/prettier/prettier/issues/12892\n-// A proper (printWidth-aware) fix for those would require a complex change in the doc printer.\n-function isHopefullyShortCallArgument(node) {\n-  if (node.type === \"ParenthesizedExpression\") {\n-    return isHopefullyShortCallArgument(node.expression);\n-  }\n-\n-  if (isBinaryCastExpression(node) || node.type === \"TypeCastExpression\") {\n-    let { typeAnnotation } = node;\n-    if (typeAnnotation.type === \"TypeAnnotation\") {\n-      typeAnnotation = typeAnnotation.typeAnnotation;\n-    }\n-\n-    if (typeAnnotation.type === \"TSArrayType\") {\n-      typeAnnotation = typeAnnotation.elementType;\n-      if (typeAnnotation.type === \"TSArrayType\") {\n-        typeAnnotation = typeAnnotation.elementType;\n-      }\n-    }\n-\n-    if (\n-      typeAnnotation.type === \"GenericTypeAnnotation\" ||\n-      typeAnnotation.type === \"TSTypeReference\"\n-    ) {\n-      const { typeArguments } = typeAnnotation;\n-      if (typeArguments?.params.length === 1) {\n-        typeAnnotation = typeArguments.params[0];\n-      }\n-    }\n-    return (\n-      isSimpleType(typeAnnotation) && isSimpleCallArgument(node.expression, 1)\n-    );\n-  }\n-\n-  if (isCallLikeExpression(node) && getCallArguments(node).length > 1) {\n-    return false;\n-  }\n-\n-  return isSimpleCallArgument(node, 1);\n-}\n",
+        "age": {
+          "writtenAt": "2022-08-29T11:37:09.000Z",
+          "fixedAt": "2022-08-22T12:37:02.000Z",
+          "outlivedDays": 1581
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 49598
+      }
+    },
+    {
+      "id": "src/language-js/print/call-arguments.js:322:prettier/prettier/issue/12892",
+      "record": {
+        "file": "src/language-js/print/call-arguments.js",
+        "line": 322,
+        "comment": "// A hack to fix most manifestations of\n// https://github.com/prettier/prettier/issues/2456\n// https://github.com/prettier/prettier/issues/5172\n// https://github.com/prettier/prettier/issues/12892\n// A proper (printWidth-aware) fix for those would require a complex change in the doc printer.",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 12892,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Function call stays in one line that exceeds printWidth",
+        "closed_at": "2022-08-29T11:37:37Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The workaround also targets two other issues whose status and replacement behavior are unclear.",
+        "age": {
+          "writtenAt": "2022-08-29T11:37:09.000Z",
+          "fixedAt": "2022-08-29T11:37:37.000Z",
+          "outlivedDays": 1574
+        }
+      }
+    },
+    {
+      "id": "src/language-markdown/parse/micromark/mdast-util-gfm.js:1:remarkjs/remark-gfm/issue/16",
+      "record": {
+        "file": "src/language-markdown/parse/micromark/mdast-util-gfm.js",
+        "line": 1,
+        "comment": "// There is no way to disable autolink\n// Hackly find and replace `gfm-autolink-literal`\n// https://github.com/remarkjs/remark-gfm/issues/16#issuecomment-899046315",
+        "owner": "remarkjs",
+        "repo": "remark-gfm",
+        "number": 16,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Some `text` node has not `position` property",
+        "closed_at": "2021-08-15T11:18:18Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/language-markdown/parse/micromark/mdast-util-gfm.js b/src/language-markdown/parse/micromark/mdast-util-gfm.js\n--- a/src/language-markdown/parse/micromark/mdast-util-gfm.js\n+++ b/src/language-markdown/parse/micromark/mdast-util-gfm.js\n@@ -1,9 +1,4 @@\n-// There is no way to disable autolink\n-// Hackly find and replace `gfm-autolink-literal`\n-// https://github.com/remarkjs/remark-gfm/issues/16#issuecomment-899046315\n-\n import { gfmFromMarkdown as originalGfmFromMarkdown } from \"mdast-util-gfm\";\n-import * as assert from \"#universal/assert\";\n \n /**\n @import {Extension} from \"mdast-util-from-markdown\";\n@@ -13,21 +8,5 @@ import * as assert from \"#universal/assert\";\n  * @returns {Extension[]}\n  */\n export function gfmFromMarkdown() {\n-  const mdastExtensions = originalGfmFromMarkdown();\n-  const autolinkExtension = mdastExtensions.find(\n-    (extension) => extension.enter.literalAutolink,\n-  );\n-\n-  if (process.env.NODE_ENV !== \"production\") {\n-    assert.ok(\n-      autolinkExtension &&\n-        Array.isArray(autolinkExtension.transforms) &&\n-        autolinkExtension.transforms.length === 1,\n-    );\n-  }\n-\n-  // Prevent the autolink extension generate nodes without position\n-  autolinkExtension.transforms = [];\n-\n-  return mdastExtensions;\n+  return originalGfmFromMarkdown();\n }\n",
+        "appliedDiff": "diff --git a/src/language-markdown/parse/micromark/mdast-util-gfm.js b/src/language-markdown/parse/micromark/mdast-util-gfm.js\nindex 3c7542e6d..c3b259421 100644\n--- a/src/language-markdown/parse/micromark/mdast-util-gfm.js\n+++ b/src/language-markdown/parse/micromark/mdast-util-gfm.js\n@@ -1,9 +1,4 @@\n-// There is no way to disable autolink\n-// Hackly find and replace `gfm-autolink-literal`\n-// https://github.com/remarkjs/remark-gfm/issues/16#issuecomment-899046315\n-\n import { gfmFromMarkdown as originalGfmFromMarkdown } from \"mdast-util-gfm\";\n-import * as assert from \"#universal/assert\";\n \n /**\n @import {Extension} from \"mdast-util-from-markdown\";\n@@ -13,21 +8,5 @@ import * as assert from \"#universal/assert\";\n @returns {Extension[]}\n */\n export function gfmFromMarkdown() {\n-  const mdastExtensions = originalGfmFromMarkdown();\n-  const autolinkExtension = mdastExtensions.find(\n-    (extension) => extension.enter.literalAutolink,\n-  );\n-\n-  if (process.env.NODE_ENV !== \"production\") {\n-    assert.ok(\n-      autolinkExtension &&\n-        Array.isArray(autolinkExtension.transforms) &&\n-        autolinkExtension.transforms.length === 1,\n-    );\n-  }\n-\n-  // Prevent the autolink extension generate nodes without position\n-  autolinkExtension.transforms = [];\n-\n-  return mdastExtensions;\n+  return originalGfmFromMarkdown();\n }\n",
+        "applyMode": "loose",
+        "age": {
+          "writtenAt": "2025-12-26T11:43:49.000Z",
+          "fixedAt": "2021-08-15T11:18:18.000Z",
+          "outlivedDays": 1953
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 60781,
+        "patchedDurationMs": 90618,
+        "failingOutput": "        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/utilities.js:248:7\n        at Array.map (<anonymous>)\n        at preorder (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/utilities.js:247:43)\n        at mapAst (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/utilities.js:252:5)\n        at addRawToText (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/print/preprocess.js:68:10)\n\nFAIL tests/format/markdown/link/quotes/format.test.js\nescape-in-link.md - {\"proseWrap\":\"always\"} > format\n    TypeError: Cannot read properties of undefined (reading 'start')\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/print/preprocess.js:72:23\n        at preorder (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/utilities.js:246:26)\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/utilities.js:248:7\n        at Array.map (<anonymous>)\n        at preorder (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/utilities.js:247:43)\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/utilities.js:248:7\n        at Array.map (<anonymous>)\n        at preorder (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/utilities.js:247:43)\n        at mapAst (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/utilities.js:252:5)\n        at addRawToText (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/print/preprocess.js:68:10)\n\nescape-in-link.md - {\"proseWrap\":\"always\",\"singleQuote\":true} > format\n    TypeError: Cannot read properties of undefined (reading 'start')\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/print/preprocess.js:72:23\n        at preorder (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/utilities.js:246:26)\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/utilities.js:248:7\n        at Array.map (<anonymous>)\n        at preorder (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/utilities.js:247:43)\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/utilities.js:248:7\n        at Array.map (<anonymous>)\n        at preorder (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/utilities.js:247:43)\n        at mapAst (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/utilities.js:252:5)\n        at addRawToText (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-diTJUC/copy/src/language-markdown/print/preprocess.js:68:10)\n\n\nTest Suites: 3 failed, 1620 passed, 1623 total\nTests:       4 failed, 5 skipped, 34708 passed, 34717 total\nSnapshots:   14745 passed, 14745 total\nTime:        90.005 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/language-markdown/print/list.js:195:remarkjs/remark/issue/315",
+      "record": {
+        "file": "src/language-markdown/print/list.js",
+        "line": 195,
+        "comment": "/* workaround for https://github.com/remarkjs/remark/issues/315 */",
+        "owner": "remarkjs",
+        "repo": "remark",
+        "number": 315,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Remark mis-parses nested code blocks in list items",
+        "closed_at": "2020-10-13T16:30:26Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/src/language-markdown/print/list.js b/src/language-markdown/print/list.js\n--- a/src/language-markdown/print/list.js\n+++ b/src/language-markdown/print/list.js\n@@ -191,8 +191,7 @@\n              ? \"- \"\n              : \"* \";\n \n-        return (node.isAligned ||\n-          /* workaround for https://github.com/remarkjs/remark/issues/315 */ node.hasIndentedCodeblock) &&\n+        return node.isAligned &&\n           node.ordered\n           ? alignListPrefix(rawPrefix, options)\n           : rawPrefix;\n",
+        "appliedDiff": "diff --git a/src/language-markdown/print/list.js b/src/language-markdown/print/list.js\nindex 755d76769..d9046d774 100644\n--- a/src/language-markdown/print/list.js\n+++ b/src/language-markdown/print/list.js\n@@ -191,8 +191,7 @@ function printListLegacy(path, options, print) {\n             ? \"- \"\n             : \"* \";\n \n-        return (node.isAligned ||\n-          /* workaround for https://github.com/remarkjs/remark/issues/315 */ node.hasIndentedCodeblock) &&\n+        return node.isAligned &&\n           node.ordered\n           ? alignListPrefix(rawPrefix, options)\n           : rawPrefix;\n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2025-11-26T05:49:48.000Z",
+          "fixedAt": "2020-10-13T16:30:26.000Z",
+          "outlivedDays": 2259
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 141467,
+        "patchedDurationMs": 178471
+      }
+    },
+    {
+      "id": "eslint.config.js:130:prettier/prettier/pull-request/18453",
+      "record": {
+        "file": "eslint.config.js",
+        "line": 130,
+        "comment": "// The `u` or `v` flag cause problems when dealing with non-ascii characters\n      // https://github.com/prettier/prettier/pull/18453\n      // https://github.com/prettier/prettier/pull/18455",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 18453,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Correct frontmatter length measurement",
+        "closed_at": "2025-12-09T15:22:42Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The workaround concerns Unicode regexp flags, while the linked issue concerns frontmatter length measurement.",
+        "age": {
+          "writtenAt": "2025-12-11T20:08:37.000Z",
+          "fixedAt": "2025-12-09T15:22:42.000Z",
+          "outlivedDays": 376
+        }
+      }
+    },
+    {
+      "id": "eslint.config.js:130:prettier/prettier/pull-request/18455",
+      "record": {
+        "file": "eslint.config.js",
+        "line": 130,
+        "comment": "// The `u` or `v` flag cause problems when dealing with non-ascii characters\n      // https://github.com/prettier/prettier/pull/18453\n      // https://github.com/prettier/prettier/pull/18455",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 18455,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Fix bugs when replacing characters with space",
+        "closed_at": "2025-12-11T20:08:37Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/eslint.config.js b/eslint.config.js\n--- a/eslint.config.js\n+++ b/eslint.config.js\n@@ -127,10 +127,7 @@\n       \"prefer-rest-params\": \"error\",\n       \"prefer-spread\": \"error\",\n       \"require-await\": \"error\",\n-      // The `u` or `v` flag cause problems when dealing with non-ascii characters\n-      // https://github.com/prettier/prettier/pull/18453\n-      // https://github.com/prettier/prettier/pull/18455\n-      \"require-unicode-regexp\": \"off\",\n+      \"require-unicode-regexp\": \"error\",\n       \"symbol-description\": \"error\",\n       yoda: [\n         \"error\",\n",
+        "appliedDiff": "diff --git a/eslint.config.js b/eslint.config.js\nindex a82712a2d..17a5bb54c 100644\n--- a/eslint.config.js\n+++ b/eslint.config.js\n@@ -127,10 +127,7 @@ const configs = [\n       \"prefer-rest-params\": \"error\",\n       \"prefer-spread\": \"error\",\n       \"require-await\": \"error\",\n-      // The `u` or `v` flag cause problems when dealing with non-ascii characters\n-      // https://github.com/prettier/prettier/pull/18453\n-      // https://github.com/prettier/prettier/pull/18455\n-      \"require-unicode-regexp\": \"off\",\n+      \"require-unicode-regexp\": \"error\",\n       \"symbol-description\": \"error\",\n       yoda: [\n         \"error\",\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2025-12-11T20:08:37.000Z",
+          "fixedAt": "2025-12-11T20:08:37.000Z",
+          "outlivedDays": 374
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 79987,
+        "patchedDurationMs": 62265
+      }
+    },
+    {
+      "id": "knip.config.js:51:prettier/prettier/issue/16913",
+      "record": {
+        "file": "knip.config.js",
+        "line": 51,
+        "comment": "// Only check workspaces on CI, since they require extra install steps, see https://github.com/prettier/prettier/issues/16913",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 16913,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "knip fails",
+        "closed_at": "2024-12-16T05:47:11Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/knip.config.js b/knip.config.js\n--- a/knip.config.js\n+++ b/knip.config.js\n@@ -48,13 +48,4 @@ const config = {\n   },\n };\n \n-// Only check workspaces on CI, since they require extra install steps, see https://github.com/prettier/prettier/issues/16913\n-if (!isCI) {\n-  config.workspaces = Object.fromEntries(\n-    Object.entries(config.workspaces).map(([workspace, settings]) => [\n-      workspace,\n-      workspace === \".\" ? settings : { ignore: [\"**/*\"] },\n-    ]),\n-  );\n-}\n-\n export default config;\n",
+        "appliedDiff": "diff --git a/knip.config.js b/knip.config.js\nindex 4d26607ff..1af10a3e3 100644\n--- a/knip.config.js\n+++ b/knip.config.js\n@@ -48,14 +48,4 @@ const config = {\n   },\n };\n \n-// Only check workspaces on CI, since they require extra install steps, see https://github.com/prettier/prettier/issues/16913\n-if (!isCI) {\n-  config.workspaces = Object.fromEntries(\n-    Object.entries(config.workspaces).map(([workspace, settings]) => [\n-      workspace,\n-      workspace === \".\" ? settings : { ignore: [\"**/*\"] },\n-    ]),\n-  );\n-}\n-\n export default config;\n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2025-10-09T06:25:24.000Z",
+          "fixedAt": "2024-12-16T05:47:11.000Z",
+          "outlivedDays": 735
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 70026,
+        "patchedDurationMs": 67189
+      }
+    },
+    {
+      "id": "scripts/utilities/generate-schema.js:75:SchemaStore/schemastore/pull-request/1636",
+      "record": {
+        "file": "scripts/utilities/generate-schema.js",
+        "line": 75,
+        "comment": "// To support custom parser\n      //   ref: https://github.com/SchemaStore/schemastore/pull/1636",
+        "owner": "SchemaStore",
+        "repo": "schemastore",
+        "number": 1636,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Allow custom parsers in prettierrc.json",
+        "closed_at": "2021-06-01T15:08:42Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/scripts/utilities/generate-schema.js b/scripts/utilities/generate-schema.js\n--- a/scripts/utilities/generate-schema.js\n+++ b/scripts/utilities/generate-schema.js\n@@ -72,9 +72,6 @@ function optionToSchema(option) {\n     const choicesSchema = option.choices.map(choiceToSchema);\n     let key = \"oneOf\";\n     if (option.name === \"parser\") {\n-      // To support custom parser\n-      //   ref: https://github.com/SchemaStore/schemastore/pull/1636\n-      choicesSchema.push({ type: \"string\", description: \"Custom parser\" });\n       // We should use \"anyOf\" for \"parser\" option.\n       //   ref: https://github.com/SchemaStore/schemastore/pull/1642\n       key = \"anyOf\";\n",
+        "appliedDiff": "diff --git a/scripts/utilities/generate-schema.js b/scripts/utilities/generate-schema.js\nindex 6fdbdd288..032b9a7f2 100644\n--- a/scripts/utilities/generate-schema.js\n+++ b/scripts/utilities/generate-schema.js\n@@ -72,9 +72,6 @@ function optionToSchema(option) {\n     const choicesSchema = option.choices.map(choiceToSchema);\n     let key = \"oneOf\";\n     if (option.name === \"parser\") {\n-      // To support custom parser\n-      //   ref: https://github.com/SchemaStore/schemastore/pull/1636\n-      choicesSchema.push({ type: \"string\", description: \"Custom parser\" });\n       // We should use \"anyOf\" for \"parser\" option.\n       //   ref: https://github.com/SchemaStore/schemastore/pull/1642\n       key = \"anyOf\";\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2021-06-11T05:04:51.000Z",
+          "fixedAt": "2021-06-01T15:08:42.000Z",
+          "outlivedDays": 2028
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 73376,
+        "patchedDurationMs": 76054,
+        "failingOutput": "\nSummary of all failing tests\nFAIL tests/integration/__tests__/schema.js\nschema\n    Error: expect(received).toMatchSnapshot()\n    \n    Snapshot name: `schema 1`\n    \n    - Snapshot  - 4\n    + Received  + 0\n    \n    @@ -241,14 +241,10 @@\n                  },\n                  {\n                    \"const\": \"mjml\",\n                    \"description\": \"MJML\",\n                  },\n    -             {\n    -               \"description\": \"Custom parser\",\n    -               \"type\": \"string\",\n    -             },\n                ],\n                \"default\": undefined,\n                \"description\": \"Which parser to use.\",\n              },\n              \"plugins\": {\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-feC4hu/copy/tests/integration/__tests__/schema.js?1797849232016:8:18\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\n\nSnapshot Summary\n › 1 snapshot failed from 1 test suite. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 1 failed, 1622 passed, 1623 total\nTests:       1 failed, 5 skipped, 34711 passed, 34717 total\nSnapshots:   1 failed, 14748 passed, 14749 total\nTime:        75.243 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "scripts/utilities/generate-schema.js:78:SchemaStore/schemastore/pull-request/1642",
+      "record": {
+        "file": "scripts/utilities/generate-schema.js",
+        "line": 78,
+        "comment": "// We should use \"anyOf\" for \"parser\" option.\n      //   ref: https://github.com/SchemaStore/schemastore/pull/1642",
+        "owner": "SchemaStore",
+        "repo": "schemastore",
+        "number": 1642,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Fix enum with custom values (must use anyOf instead of oneOf)",
+        "closed_at": "2021-06-03T16:17:06Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/scripts/utilities/generate-schema.js b/scripts/utilities/generate-schema.js\n--- a/scripts/utilities/generate-schema.js\n+++ b/scripts/utilities/generate-schema.js\n@@ -70,16 +70,13 @@ function optionToSchema(option) {\n   let schema;\n   if (option.type === \"choice\") {\n     const choicesSchema = option.choices.map(choiceToSchema);\n-    let key = \"oneOf\";\n     if (option.name === \"parser\") {\n       // To support custom parser\n       //   ref: https://github.com/SchemaStore/schemastore/pull/1636\n       choicesSchema.push({ type: \"string\", description: \"Custom parser\" });\n-      // We should use \"anyOf\" for \"parser\" option.\n-      //   ref: https://github.com/SchemaStore/schemastore/pull/1642\n-      key = \"anyOf\";\n     }\n-    schema = { [key]: choicesSchema };\n+    schema = { oneOf: choicesSchema };\n   } else {\n     schema = { type: optionTypeToSchemaType(option.type) };\n   }\n",
+        "appliedDiff": "diff --git a/scripts/utilities/generate-schema.js b/scripts/utilities/generate-schema.js\nindex 6fdbdd288..61f24c4ce 100644\n--- a/scripts/utilities/generate-schema.js\n+++ b/scripts/utilities/generate-schema.js\n@@ -70,16 +70,12 @@ function optionToSchema(option) {\n   let schema;\n   if (option.type === \"choice\") {\n     const choicesSchema = option.choices.map(choiceToSchema);\n-    let key = \"oneOf\";\n     if (option.name === \"parser\") {\n       // To support custom parser\n       //   ref: https://github.com/SchemaStore/schemastore/pull/1636\n       choicesSchema.push({ type: \"string\", description: \"Custom parser\" });\n-      // We should use \"anyOf\" for \"parser\" option.\n-      //   ref: https://github.com/SchemaStore/schemastore/pull/1642\n-      key = \"anyOf\";\n     }\n-    schema = { [key]: choicesSchema };\n+    schema = { oneOf: choicesSchema };\n   } else {\n     schema = { type: optionTypeToSchemaType(option.type) };\n   }\n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2021-06-11T05:04:51.000Z",
+          "fixedAt": "2021-06-03T16:17:06.000Z",
+          "outlivedDays": 2026
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 104216,
+        "patchedDurationMs": 85407,
+        "failingOutput": "                  },\n                ],\n              },\n              \"parser\": {\n    -           \"anyOf\": [\n    +           \"default\": undefined,\n    +           \"description\": \"Which parser to use.\",\n    +           \"oneOf\": [\n                  {\n                    \"const\": \"flow\",\n                    \"description\": \"Flow\",\n                  },\n                  {\n    @@ -246,12 +248,10 @@\n                  {\n                    \"description\": \"Custom parser\",\n                    \"type\": \"string\",\n                  },\n                ],\n    -           \"default\": undefined,\n    -           \"description\": \"Which parser to use.\",\n              },\n              \"plugins\": {\n                \"default\": [],\n                \"description\": \"Add a plugin. Multiple plugins can be passed as separate `--plugin`s.\",\n                \"items\": {\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-vEr0QY/copy/tests/integration/__tests__/schema.js?1797849434587:8:18\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\n\nSnapshot Summary\n › 1 snapshot failed from 1 test suite. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 1 failed, 1622 passed, 1623 total\nTests:       1 failed, 5 skipped, 34711 passed, 34717 total\nSnapshots:   1 failed, 14748 passed, 14749 total\nTime:        84.67 s, estimated 103 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/cli/expand-patterns.js:174:prettier/prettier/pull-request/6776",
+      "record": {
+        "file": "src/cli/expand-patterns.js",
+        "line": 174,
+        "comment": "/**\n * Using backslashes in globs is probably not okay, but not accepting\n * backslashes as path separators on Windows is even more not okay.\n * https://github.com/prettier/prettier/pull/6776#discussion_r380723717\n * https://github.com/mrmlnc/fast-glob#how-to-write-patterns-on-windows\n */",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 6776,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Update `globby` to v11",
+        "closed_at": "2020-02-18T15:36:22Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The linked globby v11 issue does not establish that the Windows path-separator workaround is obsolete.",
+        "age": {
+          "writtenAt": "2020-03-16T23:34:32.000Z",
+          "fixedAt": "2020-02-18T15:36:22.000Z",
+          "outlivedDays": 2497
+        }
+      }
+    },
+    {
+      "id": "src/cli/logger.js:14:prettier/prettier/issue/13097",
+      "record": {
+        "file": "src/cli/logger.js",
+        "line": 14,
+        "comment": "// To test this feature,\n// run `echo foo | node bin/prettier --unknown-flag --log-level=debug 2>error.log`\n// open error.log check if `[warn]` or `[debug]` is colored\n// https://github.com/prettier/prettier/issues/13097",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 13097,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Incorrect color output when redirecting",
+        "closed_at": "2022-07-13T19:21:51Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The comment is a test instruction for the issue fix, not a workaround that can be safely removed with replacement code.",
+        "age": {
+          "writtenAt": "2025-05-15T03:26:24.000Z",
+          "fixedAt": "2022-07-13T19:21:51.000Z",
+          "outlivedDays": 1621
+        }
+      }
+    },
+    {
+      "id": "src/document/public.d.ts:195:prettier/prettier/pull-request/15709",
+      "record": {
+        "file": "src/document/public.d.ts",
+        "line": 195,
+        "comment": "/**\n     * This property is a misnomer, and has been since the changes in\n     * https://github.com/prettier/prettier/pull/15709.\n     * The region of the document indicated by `cursorNodeStart` and `cursorNodeText` will\n     * sometimes actually be what lies BETWEEN a pair of leaf nodes in the AST, rather than a node.\n     */",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 15709,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Reduce how much text needs to be diffed when computing cursor positions",
+        "closed_at": "2024-09-27T13:35:32Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/src/document/public.d.ts b/src/document/public.d.ts\n--- a/src/document/public.d.ts\n+++ b/src/document/public.d.ts\n@@ -192,12 +192,6 @@ export namespace printer {\n   ): {\n     formatted: string;\n-    /**\n-     * This property is a misnomer, and has been since the changes in\n-     * https://github.com/prettier/prettier/pull/15709.\n-     * The region of the document indicated by `cursorNodeStart` and `cursorNodeText` will\n-     * sometimes actually be what lies BETWEEN a pair of leaf nodes in the AST, rather than a node.\n-     */\n     cursorNodeStart?: number | undefined;\n \n     /**\n",
+        "appliedDiff": "diff --git a/src/document/public.d.ts b/src/document/public.d.ts\nindex 50117757c..81c74075e 100644\n--- a/src/document/public.d.ts\n+++ b/src/document/public.d.ts\n@@ -192,12 +192,6 @@ export namespace printer {\n     options: Options,\n   ): {\n     formatted: string;\n-    /**\n-     * This property is a misnomer, and has been since the changes in\n-     * https://github.com/prettier/prettier/pull/15709.\n-     * The region of the document indicated by `cursorNodeStart` and `cursorNodeText` will\n-     * sometimes actually be what lies BETWEEN a pair of leaf nodes in the AST, rather than a node.\n-     */\n     cursorNodeStart?: number | undefined;\n \n     /**\n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2024-09-27T13:35:32.000Z",
+          "fixedAt": "2024-09-27T13:35:32.000Z",
+          "outlivedDays": 814
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 81940,
+        "patchedDurationMs": 111616
+      }
+    },
+    {
+      "id": "src/language-graphql/visitor-keys.evaluate.js:12:prettier/prettier/issue/18212",
+      "record": {
+        "file": "src/language-graphql/visitor-keys.evaluate.js",
+        "line": 12,
+        "comment": "// Unable to produce https://github.com/prettier/prettier/issues/18212#issuecomment-3506234429",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 18212,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Support graphql v16.12",
+        "closed_at": "2025-11-16T11:24:22Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/language-graphql/visitor-keys.evaluate.js b/src/language-graphql/visitor-keys.evaluate.js\nindex 0000000..0000000 100644\n--- a/src/language-graphql/visitor-keys.evaluate.js\n+++ b/src/language-graphql/visitor-keys.evaluate.js\n@@ -9,15 +9,6 @@ import {\n /** @type {VisitorKeys} */\n let visitorKeys = { ...graphqlVisitorKeys };\n \n-// Unable to produce https://github.com/prettier/prettier/issues/18212#issuecomment-3506234429\n-visitorKeys = removeNodeTypes(visitorKeys, [\n-  \"ArgumentCoordinate\",\n-  \"DirectiveArgumentCoordinate\",\n-  \"DirectiveCoordinate\",\n-  \"MemberCoordinate\",\n-  \"TypeCoordinate\",\n-]);\n-\n visitorKeys = generateReferenceSharedVisitorKeys(visitorKeys);\n \n export default visitorKeys;\n",
+        "appliedDiff": "diff --git a/src/language-graphql/visitor-keys.evaluate.js b/src/language-graphql/visitor-keys.evaluate.js\nindex 8c09a6857..7ed8166fd 100644\n--- a/src/language-graphql/visitor-keys.evaluate.js\n+++ b/src/language-graphql/visitor-keys.evaluate.js\n@@ -9,15 +9,6 @@ import {\n /** @type {VisitorKeys} */\n let visitorKeys = { ...graphqlVisitorKeys };\n \n-// Unable to produce https://github.com/prettier/prettier/issues/18212#issuecomment-3506234429\n-visitorKeys = removeNodeTypes(visitorKeys, [\n-  \"ArgumentCoordinate\",\n-  \"DirectiveArgumentCoordinate\",\n-  \"DirectiveCoordinate\",\n-  \"MemberCoordinate\",\n-  \"TypeCoordinate\",\n-]);\n-\n visitorKeys = generateReferenceSharedVisitorKeys(visitorKeys);\n \n export default visitorKeys;\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2026-06-06T03:21:39.000Z",
+          "fixedAt": "2025-11-16T11:24:22.000Z",
+          "outlivedDays": 399
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 103085,
+        "patchedDurationMs": 97022,
+        "failingOutput": "          \"values\",\n        ],\n    +   \"MemberCoordinate\": [\n    +     \"memberName\",\n    +     \"name\",\n    +   ],\n        \"Name\": [],\n        \"NamedType\": [\n          \"name\",\n        ],\n        \"NonNullType\": [\n    @@ -172,10 +188,13 @@\n        ],\n        \"SelectionSet\": [\n          \"selections\",\n        ],\n        \"StringValue\": [],\n    +   \"TypeCoordinate\": [\n    +     \"name\",\n    +   ],\n        \"UnionTypeDefinition\": [\n          \"description\",\n          \"directives\",\n          \"name\",\n          \"types\",\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-9A53zh/copy/tests/unit/visitor-keys.js?1797849873404:28:25\n        at /Users/malay/dev/projects/night-shift/crew/prettier/node_modules/jest-each/build/index.js:80:140\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\n\nSnapshot Summary\n › 1 snapshot failed from 1 test suite. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 1 failed, 1622 passed, 1623 total\nTests:       1 failed, 5 skipped, 34711 passed, 34717 total\nSnapshots:   1 failed, 14748 passed, 14749 total\nTime:        96.263 s, estimated 102 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/language-html/print/angular-control-flow-block.js:26:prettier/prettier/issue/19570",
+      "record": {
+        "file": "src/language-html/print/angular-control-flow-block.js",
+        "line": 26,
+        "comment": "// No space in `@default never(state)`\n    // https://github.com/prettier/prettier/issues/19570#issuecomment-4916194365",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 19570,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Angular: Formatting `@default never`",
+        "closed_at": "2026-07-09T01:28:41Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/language-html/print/angular-control-flow-block.js b/src/language-html/print/angular-control-flow-block.js\n--- a/src/language-html/print/angular-control-flow-block.js\n+++ b/src/language-html/print/angular-control-flow-block.js\n@@ -23,11 +23,7 @@ function printAngularControlFlowBlock(path, options, print) {\n   const isDefaultNever = isSwitchExhaustiveCheck(node);\n \n   if (node.parameters) {\n-    // No space in `@default never(state)`\n-    // https://github.com/prettier/prettier/issues/19570#issuecomment-4916194365\n-    if (!isDefaultNever) {\n-      docs.push(\" \");\n-    }\n+    docs.push(\" \");\n \n     docs.push(\"(\", group(print(\"parameters\")), \")\");\n   }\n",
+        "appliedDiff": "diff --git a/src/language-html/print/angular-control-flow-block.js b/src/language-html/print/angular-control-flow-block.js\nindex ab69b7ae5..99e4c547e 100644\n--- a/src/language-html/print/angular-control-flow-block.js\n+++ b/src/language-html/print/angular-control-flow-block.js\n@@ -23,11 +23,7 @@ function printAngularControlFlowBlock(path, options, print) {\n   const isDefaultNever = isSwitchExhaustiveCheck(node);\n \n   if (node.parameters) {\n-    // No space in `@default never(state)`\n-    // https://github.com/prettier/prettier/issues/19570#issuecomment-4916194365\n-    if (!isDefaultNever) {\n-      docs.push(\" \");\n-    }\n+    docs.push(\" \");\n \n     docs.push(\"(\", group(print(\"parameters\")), \")\");\n   }\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2026-07-09T01:28:40.000Z",
+          "fixedAt": "2026-07-09T01:28:41.000Z",
+          "outlivedDays": 165
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 88781,
+        "patchedDurationMs": 64434,
+        "failingOutput": "    Snapshot name: `default-never.html format 1`\n    \n    - Snapshot  - 3\n    + Received  + 3\n    \n    @@ -30,17 +30,17 @@\n      @switch (cond.kind) {\n        @default never;\n      }\n    \n      @switch (state.mode) {\n    -   @default never(state);\n    +   @default never (state);\n      }\n    \n      @switch (state.mode) {\n    -   @default never(state);\n    +   @default never (state);\n      }\n    \n      @switch (expr) {\n    -   @default never(expr.prop);\n    +   @default never (expr.prop);\n      }\n    \n      ================================================================================\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-NlLYXd/copy/tests/config/format-test/test-format.js:47:7\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\n\nSnapshot Summary\n › 1 snapshot failed from 1 test suite. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 1 failed, 1622 passed, 1623 total\nTests:       1 failed, 5 skipped, 34711 passed, 34717 total\nSnapshots:   1 failed, 14748 passed, 14749 total\nTime:        63.737 s, estimated 88 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/language-html/print/angular-control-flow-block.js:73:prettier/prettier/issue/18563",
+      "record": {
+        "file": "src/language-html/print/angular-control-flow-block.js",
+        "line": 73,
+        "comment": "// https://github.com/angular/angular/commit/0ad3adc7c6d4094f1e3432a3f2e3bdc9862cb4fa#diff-77a6f285c6ea13d6644ef635e7495e71134d1141af2650cb9ae5631ff1f38bf2R263\n// https://github.com/prettier/prettier/issues/18563#issuecomment-3728354491",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 18563,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Add support for consecutive `@cases` in Angular templates `@switch` blocks.",
+        "closed_at": "2026-01-15T01:07:54Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/language-html/print/angular-control-flow-block.js b/src/language-html/print/angular-control-flow-block.js\n--- a/src/language-html/print/angular-control-flow-block.js\n+++ b/src/language-html/print/angular-control-flow-block.js\n@@ -37,7 +37,7 @@ function printAngularControlFlowBlock(path, options, print) {\n     return docs;\n   }\n \n-  if (!isSwitchFallthroughCase(node)) {\n+  {\n     docs.push(\" {\");\n \n     const shouldPrintCloseBracket = shouldCloseBlock(node);\n@@ -70,16 +70,6 @@ const isSwitchExhaustiveCheck = (node) =>\n   node?.kind === \"angularControlFlowBlock\" && node.name === \"default never\";\n \n-// https://github.com/angular/angular/commit/0ad3adc7c6d4094f1e3432a3f2e3bdc9862cb4fa#diff-77a6f285c6ea13d6644ef635e7495e71134d1141af2650cb9ae5631ff1f38bf2R263\n-// https://github.com/prettier/prettier/issues/18563#issuecomment-3728354491\n-function isSwitchFallthroughCase(node) {\n-  return (\n-    isSwitchCaseBlock(node) &&\n-    node.endSourceSpan &&\n-    node.endSourceSpan.start.offset === node.endSourceSpan.end.offset\n-  );\n-}\n-\n function isPreviousBlockUnClosed(path) {\n   const { previous } = path;\n   return (\n",
+        "appliedDiff": "diff --git a/src/language-html/print/angular-control-flow-block.js b/src/language-html/print/angular-control-flow-block.js\nindex ab69b7ae5..5cd22fee7 100644\n--- a/src/language-html/print/angular-control-flow-block.js\n+++ b/src/language-html/print/angular-control-flow-block.js\n@@ -37,7 +37,7 @@ function printAngularControlFlowBlock(path, options, print) {\n     return docs;\n   }\n \n-  if (!isSwitchFallthroughCase(node)) {\n+  {\n     docs.push(\" {\");\n \n     const shouldPrintCloseBracket = shouldCloseBlock(node);\n@@ -70,16 +70,6 @@ const isSwitchCaseBlock = (node) =>\n const isSwitchExhaustiveCheck = (node) =>\n   node?.kind === \"angularControlFlowBlock\" && node.name === \"default never\";\n \n-// https://github.com/angular/angular/commit/0ad3adc7c6d4094f1e3432a3f2e3bdc9862cb4fa#diff-77a6f285c6ea13d6644ef635e7495e71134d1141af2650cb9ae5631ff1f38bf2R263\n-// https://github.com/prettier/prettier/issues/18563#issuecomment-3728354491\n-function isSwitchFallthroughCase(node) {\n-  return (\n-    isSwitchCaseBlock(node) &&\n-    node.endSourceSpan &&\n-    node.endSourceSpan.start.offset === node.endSourceSpan.end.offset\n-  );\n-}\n-\n function isPreviousBlockUnClosed(path) {\n   const { previous } = path;\n   return (\n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2026-01-14T21:14:58.000Z",
+          "fixedAt": "2026-01-15T01:07:54.000Z",
+          "outlivedDays": 340
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 65629,
+        "patchedDurationMs": 63150,
+        "failingOutput": "      </div>\n    \n      @switch (a) {\n    -   @default\n    +   @default {}\n        @case (2) {\n          <div>default before case</div>\n        }\n      }\n      @switch (a) {\n    -   @case (1)\n    +   @case (1) {}\n        @case (2) {}\n        @case (3) {\n          <div>3</div>\n        }\n      }\n    \n      @switch (a) {\n    -   @case (1)\n    +   @case (1) {}\n        @case (2) {\n          <!-- comment -->\n        }\n      }\n      ↵\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-0QqUMe/copy/tests/config/format-test/test-format.js:47:7\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\n\nSnapshot Summary\n › 1 snapshot failed from 1 test suite. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 1 failed, 1622 passed, 1623 total\nTests:       1 failed, 5 skipped, 34711 passed, 34717 total\nSnapshots:   1 failed, 14748 passed, 14749 total\nTime:        62.504 s, estimated 65 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/language-js/parentheses/needs-parentheses.js:173:prettier/prettier/issue/907",
+      "record": {
+        "file": "src/language-js/parentheses/needs-parentheses.js",
+        "line": 173,
+        "comment": "// We add parentheses to any `a in b` inside `ForStatement` initializer\n      // https://github.com/prettier/prettier/issues/907#issuecomment-284304321",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 907,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Omitted parentheses in ForStatement with `in` in initializer",
+        "closed_at": "2017-03-09T01:09:37Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The condition is required to preserve valid `for` initializer syntax for binary `in` expressions, not a removable workaround.",
+        "age": {
+          "writtenAt": "2020-10-26T01:05:21.000Z",
+          "fixedAt": "2017-03-09T01:09:37.000Z",
+          "outlivedDays": 3574
+        }
+      }
+    },
+    {
+      "id": "src/language-js/parse/babel.js:87:babel/babel/pull-request/7934",
+      "record": {
+        "file": "src/language-js/parse/babel.js",
+        "line": 87,
+        "comment": "// Similar to babel\n// https://github.com/babel/babel/pull/7934/files#diff-a739835084910b0ee3ea649df5a4d223R67",
+        "owner": "babel",
+        "repo": "babel",
+        "number": 7934,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Add support for explicit type arguments in new and call expressions",
+        "closed_at": "2018-05-18T13:05:17Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The comment and Flow pragma regex are unrelated to support for explicit type arguments in new and call expressions.",
+        "age": {
+          "writtenAt": "2020-09-01T03:23:47.000Z",
+          "fixedAt": "2018-05-18T13:05:17.000Z",
+          "outlivedDays": 3138
+        }
+      }
+    },
+    {
+      "id": "src/language-js/parse/babel.js:229:prettier/prettier/issue/17649",
+      "record": {
+        "file": "src/language-js/parse/babel.js",
+        "line": 229,
+        "comment": "/*\n  Allow const without initializer in `.d.ts` files\n  https://github.com/prettier/prettier/issues/17649\n\n  ```\n  export const version: string;\n  ```\n  */",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 17649,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "`babel-ts` and `oxc-ts` don't allow const  without initializer",
+        "closed_at": "2025-06-24T19:02:19Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/language-js/parse/babel.js b/src/language-js/parse/babel.js\n--- a/src/language-js/parse/babel.js\n+++ b/src/language-js/parse/babel.js\n@@ -226,15 +226,6 @@ const allowedReasonCodesArray = [\n   \"InvalidPrivateFieldResolution\",\n   \"DuplicateExport\",\n \n-  /*\n-  Allow const without initializer in `.d.ts` files\n-  https://github.com/prettier/prettier/issues/17649\n-\n-  ```\n-  export const version: string;\n-  ```\n-  */\n-  \"DeclarationMissingInitializer\",\n-\n   /*\n   Allow decorators to be used with declare fields\n   https://github.com/prettier/prettier/issues/19491\n",
+        "appliedDiff": "diff --git a/src/language-js/parse/babel.js b/src/language-js/parse/babel.js\nindex ebff34d29..03b6237e5 100644\n--- a/src/language-js/parse/babel.js\n+++ b/src/language-js/parse/babel.js\n@@ -226,16 +226,6 @@ const allowedReasonCodesArray = [\n   \"InvalidPrivateFieldResolution\",\n   \"DuplicateExport\",\n \n-  /*\n-  Allow const without initializer in `.d.ts` files\n-  https://github.com/prettier/prettier/issues/17649\n-\n-  ```\n-  export const version: string;\n-  ```\n-  */\n-  \"DeclarationMissingInitializer\",\n-\n   /*\n   Allow decorators to be used with declare fields\n   https://github.com/prettier/prettier/issues/19491\n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2025-06-23T10:31:03.000Z",
+          "fixedAt": "2025-06-24T19:02:19.000Z",
+          "outlivedDays": 544
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 67118,
+        "patchedDurationMs": 66550,
+        "failingOutput": "const-without-initializer.d.mts > format[babel-ts]\n    SyntaxError: Missing initializer in const declaration. (1:32)\n    > 1 | export const    version: string;\n        |                                ^\n      2 |\n        at createError (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-nwQl2M/copy/src/common/parser-create-error.js:5:17)\n        at createBabelParseError (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-nwQl2M/copy/src/language-js/parse/utilities/create-babel-parse-error.js:33:10)\n        at Object.parse (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-nwQl2M/copy/src/language-js/parse/babel.js:188:13)\n        at parse (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-nwQl2M/copy/src/main/parse.js:13:24)\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async coreFormat (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-nwQl2M/copy/src/main/core.js:32:25)\n        at async formatWithCursor (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-nwQl2M/copy/src/main/core.js:352:14)\n        at async format (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-nwQl2M/copy/tests/config/format-test/run-prettier.js:40:47)\n        at async file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-nwQl2M/copy/tests/config/format-test/test-format.js:21:26\n\nconst-without-initializer.d.ts > format[babel-ts]\n    SyntaxError: Missing initializer in const declaration. (1:32)\n    > 1 | export const    version: string;\n        |                                ^\n      2 |\n        at createError (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-nwQl2M/copy/src/common/parser-create-error.js:5:17)\n        at createBabelParseError (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-nwQl2M/copy/src/language-js/parse/utilities/create-babel-parse-error.js:33:10)\n        at Object.parse (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-nwQl2M/copy/src/language-js/parse/babel.js:188:13)\n        at parse (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-nwQl2M/copy/src/main/parse.js:13:24)\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async coreFormat (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-nwQl2M/copy/src/main/core.js:32:25)\n        at async formatWithCursor (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-nwQl2M/copy/src/main/core.js:352:14)\n        at async format (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-nwQl2M/copy/tests/config/format-test/run-prettier.js:40:47)\n        at async file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-nwQl2M/copy/tests/config/format-test/test-format.js:21:26\n\n\nSnapshot Summary\n › 3 snapshots failed from 1 test suite. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 2 failed, 1621 passed, 1623 total\nTests:       9 failed, 5 skipped, 34703 passed, 34717 total\nSnapshots:   3 failed, 14746 passed, 14749 total\nTime:        65.928 s, estimated 67 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/language-js/parse/babel.js:239:babel/babel/pull-request/17949",
+      "record": {
+        "file": "src/language-js/parse/babel.js",
+        "line": 239,
+        "comment": "/*\n  Allow decorators to be used with declare fields\n  https://github.com/prettier/prettier/issues/19491\n  https://github.com/babel/babel/pull/17949\n  */",
+        "owner": "babel",
+        "repo": "babel",
+        "number": 17949,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Disallow decorators on abstract/declare fields",
+        "closed_at": "2026-05-01T16:50:08Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/language-js/parse/babel.js b/src/language-js/parse/babel.js\n--- a/src/language-js/parse/babel.js\n+++ b/src/language-js/parse/babel.js\n@@ -236,13 +236,6 @@ const allowedReasonCodesArray = [\n    */\n   \"DeclarationMissingInitializer\",\n \n-  /*\n-  Allow decorators to be used with declare fields\n-  https://github.com/prettier/prettier/issues/19491\n-  https://github.com/babel/babel/pull/17949\n-  */\n-  \"DecoratorAbstractMethod\",\n ];\n const allowedReasonCodes = new Set(allowedReasonCodesArray);\n",
+        "appliedDiff": "diff --git a/src/language-js/parse/babel.js b/src/language-js/parse/babel.js\nindex ebff34d29..bc3cf9dd1 100644\n--- a/src/language-js/parse/babel.js\n+++ b/src/language-js/parse/babel.js\n@@ -236,12 +236,6 @@ const allowedReasonCodesArray = [\n   */\n   \"DeclarationMissingInitializer\",\n \n-  /*\n-  Allow decorators to be used with declare fields\n-  https://github.com/prettier/prettier/issues/19491\n-  https://github.com/babel/babel/pull/17949\n-  */\n-  \"DecoratorAbstractMethod\",\n ];\n const allowedReasonCodes = new Set(allowedReasonCodesArray);\n \n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2026-06-29T11:22:38.000Z",
+          "fixedAt": "2026-05-01T16:50:08.000Z",
+          "outlivedDays": 233
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 65838,
+        "patchedDurationMs": 63723,
+        "failingOutput": "    > 33 |     @foo()\n         |     ^\n      34 |     // comment\n      35 |     abstract property: Array<string>\n      36 | }\n        at createError (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-mGrJgm/copy/src/common/parser-create-error.js:5:17)\n        at createBabelParseError (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-mGrJgm/copy/src/language-js/parse/utilities/create-babel-parse-error.js:33:10)\n        at Object.parse (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-mGrJgm/copy/src/language-js/parse/babel.js:188:13)\n        at parse (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-mGrJgm/copy/src/main/parse.js:13:24)\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async coreFormat (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-mGrJgm/copy/src/main/core.js:32:25)\n        at async formatWithCursor (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-mGrJgm/copy/src/main/core.js:352:14)\n        at async format (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-mGrJgm/copy/tests/config/format-test/run-prettier.js:40:47)\n        at async file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-mGrJgm/copy/tests/config/format-test/test-format.js:21:26\n\nember.ts > format[babel-ts]\n    SyntaxError: Decorators can't be used with a declare field. (9:3)\n       7 |\n       8 | export default class ProjectStatusComponent extends Component<ProjectStatusSig> {\n    >  9 |   @service declare server: ServerService;\n         |   ^\n      10 | }\n      11 |\n        at createError (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-mGrJgm/copy/src/common/parser-create-error.js:5:17)\n        at createBabelParseError (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-mGrJgm/copy/src/language-js/parse/utilities/create-babel-parse-error.js:33:10)\n        at Object.parse (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-mGrJgm/copy/src/language-js/parse/babel.js:188:13)\n        at parse (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-mGrJgm/copy/src/main/parse.js:13:24)\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async coreFormat (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-mGrJgm/copy/src/main/core.js:32:25)\n        at async formatWithCursor (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-mGrJgm/copy/src/main/core.js:352:14)\n        at async format (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-mGrJgm/copy/tests/config/format-test/run-prettier.js:40:47)\n        at async file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-mGrJgm/copy/tests/config/format-test/test-format.js:21:26\n\n\nTest Suites: 2 failed, 1621 passed, 1623 total\nTests:       3 failed, 5 skipped, 34709 passed, 34717 total\nSnapshots:   14749 passed, 14749 total\nTime:        63.03 s, estimated 65 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/language-js/parse/babel.js:239:prettier/prettier/issue/19491",
+      "record": {
+        "file": "src/language-js/parse/babel.js",
+        "line": 239,
+        "comment": "/*\n  Allow decorators to be used with declare fields\n  https://github.com/prettier/prettier/issues/19491\n  https://github.com/babel/babel/pull/17949\n  */",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 19491,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "[3.9.x] Babel's `DecoratorAbstractMethod` should be an ignored error code",
+        "closed_at": "2026-06-29T11:22:40Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/language-js/parse/babel.js b/src/language-js/parse/babel.js\n--- a/src/language-js/parse/babel.js\n+++ b/src/language-js/parse/babel.js\n@@ -236,13 +236,6 @@ const allowedReasonCodesArray = [\n   */\n   \"DeclarationMissingInitializer\",\n \n-  /*\n-  Allow decorators to be used with declare fields\n-  https://github.com/prettier/prettier/issues/19491\n-  https://github.com/babel/babel/pull/17949\n-  */\n-  \"DecoratorAbstractMethod\",\n ];\n const allowedReasonCodes = new Set(allowedReasonCodesArray);\n",
+        "appliedDiff": "diff --git a/src/language-js/parse/babel.js b/src/language-js/parse/babel.js\nindex ebff34d29..bc3cf9dd1 100644\n--- a/src/language-js/parse/babel.js\n+++ b/src/language-js/parse/babel.js\n@@ -236,12 +236,6 @@ const allowedReasonCodesArray = [\n   */\n   \"DeclarationMissingInitializer\",\n \n-  /*\n-  Allow decorators to be used with declare fields\n-  https://github.com/prettier/prettier/issues/19491\n-  https://github.com/babel/babel/pull/17949\n-  */\n-  \"DecoratorAbstractMethod\",\n ];\n const allowedReasonCodes = new Set(allowedReasonCodesArray);\n \n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2026-06-29T11:22:38.000Z",
+          "fixedAt": "2026-06-29T11:22:40.000Z",
+          "outlivedDays": 174
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 67210,
+        "patchedDurationMs": 63845,
+        "failingOutput": "    > 33 |     @foo()\n         |     ^\n      34 |     // comment\n      35 |     abstract property: Array<string>\n      36 | }\n        at createError (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-5KqcL4/copy/src/common/parser-create-error.js:5:17)\n        at createBabelParseError (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-5KqcL4/copy/src/language-js/parse/utilities/create-babel-parse-error.js:33:10)\n        at Object.parse (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-5KqcL4/copy/src/language-js/parse/babel.js:188:13)\n        at parse (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-5KqcL4/copy/src/main/parse.js:13:24)\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async coreFormat (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-5KqcL4/copy/src/main/core.js:32:25)\n        at async formatWithCursor (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-5KqcL4/copy/src/main/core.js:352:14)\n        at async format (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-5KqcL4/copy/tests/config/format-test/run-prettier.js:40:47)\n        at async file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-5KqcL4/copy/tests/config/format-test/test-format.js:21:26\n\nember.ts > format[babel-ts]\n    SyntaxError: Decorators can't be used with a declare field. (9:3)\n       7 |\n       8 | export default class ProjectStatusComponent extends Component<ProjectStatusSig> {\n    >  9 |   @service declare server: ServerService;\n         |   ^\n      10 | }\n      11 |\n        at createError (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-5KqcL4/copy/src/common/parser-create-error.js:5:17)\n        at createBabelParseError (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-5KqcL4/copy/src/language-js/parse/utilities/create-babel-parse-error.js:33:10)\n        at Object.parse (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-5KqcL4/copy/src/language-js/parse/babel.js:188:13)\n        at parse (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-5KqcL4/copy/src/main/parse.js:13:24)\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async coreFormat (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-5KqcL4/copy/src/main/core.js:32:25)\n        at async formatWithCursor (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-5KqcL4/copy/src/main/core.js:352:14)\n        at async format (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-5KqcL4/copy/tests/config/format-test/run-prettier.js:40:47)\n        at async file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-5KqcL4/copy/tests/config/format-test/test-format.js:21:26\n\n\nTest Suites: 2 failed, 1621 passed, 1623 total\nTests:       3 failed, 5 skipped, 34709 passed, 34717 total\nSnapshots:   14749 passed, 14749 total\nTime:        63.159 s, estimated 66 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/language-js/parse/postprocess/index.js:65:babel/babel/issue/15116",
+      "record": {
+        "file": "src/language-js/parse/postprocess/index.js",
+        "line": 65,
+        "comment": "// `InterpreterDirective` from babel parser and flow parser\n  // Other parsers parse it as comment, babel treat it as comment too\n  // https://github.com/babel/babel/issues/15116",
+        "owner": "babel",
+        "repo": "babel",
+        "number": 15116,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "[Bug]: VistorKeys missing `Program.interpreter`",
+        "closed_at": "2022-11-02T03:31:05Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/language-js/parse/postprocess/index.js b/src/language-js/parse/postprocess/index.js\n--- a/src/language-js/parse/postprocess/index.js\n+++ b/src/language-js/parse/postprocess/index.js\n@@ -62,13 +62,6 @@ function postprocess(ast, options) {\n \n   mergeNestledJsdocComments(comments);\n \n-  // `InterpreterDirective` from babel parser and flow parser\n-  // Other parsers parse it as comment, babel treat it as comment too\n-  // https://github.com/babel/babel/issues/15116\n-  const program = ast.type === \"File\" ? ast.program : ast;\n-  if (program.interpreter) {\n-    comments.unshift(program.interpreter);\n-    delete program.interpreter;\n-  }\n-\n   if (ast.hashbang) {\n     if (\n       astType === \"oxc-ts\" ||\n",
+        "appliedDiff": "diff --git a/src/language-js/parse/postprocess/index.js b/src/language-js/parse/postprocess/index.js\nindex d1a776f99..e89f4c1df 100644\n--- a/src/language-js/parse/postprocess/index.js\n+++ b/src/language-js/parse/postprocess/index.js\n@@ -62,15 +62,6 @@ function postprocess(ast, options) {\n \n   mergeNestledJsdocComments(comments);\n \n-  // `InterpreterDirective` from babel parser and flow parser\n-  // Other parsers parse it as comment, babel treat it as comment too\n-  // https://github.com/babel/babel/issues/15116\n-  const program = ast.type === \"File\" ? ast.program : ast;\n-  if (program.interpreter) {\n-    comments.unshift(program.interpreter);\n-    delete program.interpreter;\n-  }\n-\n   if (ast.hashbang) {\n     if (\n       astType === \"oxc-ts\" ||\n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2025-12-01T11:36:05.000Z",
+          "fixedAt": "2022-11-02T03:31:05.000Z",
+          "outlivedDays": 1510
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 64350,
+        "patchedDurationMs": 64966,
+        "failingOutput": "snippet: Empty file with shebang > format[yuku]\n    Error: expect(received).toStrictEqual(expected) // deep equality\n    \n    Expected: \"\"\n    Received: \"#!/usr/bin/env node<LF>\n    \"\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-GRowAi/copy/tests/config/format-test/test-format.js:36:48\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\nsnippet: Empty file with shebang > format[oxc-ts]\n    Error: expect(received).toStrictEqual(expected) // deep equality\n    \n    Expected: \"\"\n    Received: \"#!/usr/bin/env node<LF>\n    \"\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-GRowAi/copy/tests/config/format-test/test-format.js:36:48\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\nsnippet: Empty file with shebang > format[yuku-ts]\n    Error: expect(received).toStrictEqual(expected) // deep equality\n    \n    Expected: \"\"\n    Received: \"#!/usr/bin/env node<LF>\n    \"\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-GRowAi/copy/tests/config/format-test/test-format.js:36:48\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\n\nSnapshot Summary\n › 16 snapshots failed from 6 test suites. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 7 failed, 1616 passed, 1623 total\nTests:       83 failed, 5 skipped, 34629 passed, 34717 total\nSnapshots:   16 failed, 14732 passed, 14748 total\nTime:        64.291 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/language-js/parse/postprocess/index.js:154:oxc-project/oxc/issue/11313",
+      "record": {
+        "file": "src/language-js/parse/postprocess/index.js",
+        "line": 154,
+        "comment": "// This happened when use `oxc-parser` to parse `` `${foo satisfies bar}`; ``\n        // https://github.com/oxc-project/oxc/issues/11313",
+        "owner": "oxc-project",
+        "repo": "oxc",
+        "number": 11313,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "parser: Invalid code doesn't reject",
+        "closed_at": "2025-06-06T08:29:48Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "error: patch fragment without header at /var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-7qfysW/proposed.diff:3: @@ -151,14 +151,6 @@",
+        "agentDiff": "diff --git a/src/language-js/parse/postprocess/index.js b/src/language-js/parse/postprocess/index.js\n@@ -151,14 +151,6 @@\n           node.type = \"EnumBody\";\n           break;\n \n-        // This happened when use `oxc-parser` to parse `` `${foo satisfies bar}`; ``\n-        // https://github.com/oxc-project/oxc/issues/11313\n-        case \"TemplateLiteral\":\n-          /* c8 ignore next 3 */\n-          if (node.expressions.length !== node.quasis.length - 1) {\n-            throw new Error(\"Malformed template literal.\");\n-          }\n-          break;\n-\n         case \"TemplateElement\":\n           // `flow`, `typescript`, and `oxc`(with `{astType: 'ts'}`) follows the `espree` style positions\n           // https://github.com/eslint/js/blob/5826877f7b33548e5ba984878dd4a8eac8448f87/packages/espree/lib/espree.js#L213\n",
+        "age": {
+          "writtenAt": "2025-12-01T11:36:05.000Z",
+          "fixedAt": "2025-06-06T08:29:48.000Z",
+          "outlivedDays": 563
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 79781
+      }
+    },
+    {
+      "id": "src/language-js/parse/postprocess/index.js:200:facebook/flow/issue/9449",
+      "record": {
+        "file": "src/language-js/parse/postprocess/index.js",
+        "line": 200,
+        "comment": "// Since flow@0.313.0 (reverted during 0.320.0~0.337.0), `TypeParameter.bound` is a bare type node without the `TypeAnnotation` wrapper\n        // https://github.com/facebook/flow/blob/HEAD/Changelog.md#03130\n        // https://github.com/facebook/flow/issues/9449",
+        "owner": "facebook",
+        "repo": "flow",
+        "number": 9449,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Question: will these two AST changes apply to the oxidized parser?",
+        "closed_at": "2026-06-30T12:51:51Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The linked issue does not clearly establish that this cross-parser TypeParameter normalization is obsolete or safe to remove.",
+        "age": {
+          "writtenAt": "2026-10-22T00:52:09.000Z",
+          "fixedAt": "2026-06-30T12:51:51.000Z",
+          "outlivedDays": 173
+        }
+      }
+    },
+    {
+      "id": "src/language-js/parse/typescript.js:17:facebook/jest/issue/10444",
+      "record": {
+        "file": "src/language-js/parse/typescript.js",
+        "line": 17,
+        "comment": "// `jest@<=26.4.2` rely on `loc`\n  // https://github.com/facebook/jest/issues/10444\n  // Set `loc` and `range` to `true` also prevent AST traverse\n  // https://github.com/typescript-eslint/typescript-eslint/blob/733b3598c17d3a712cf6f043115587f724dbe3ef/packages/typescript-estree/src/ast-converter.ts#L38",
+        "owner": "facebook",
+        "repo": "jest",
+        "number": 10444,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Inline snapshot are broken when using latest prettier (2.1.0)",
+        "closed_at": "2020-08-26T06:09:50Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/language-js/parse/typescript.js b/src/language-js/parse/typescript.js\n--- a/src/language-js/parse/typescript.js\n+++ b/src/language-js/parse/typescript.js\n@@ -14,12 +14,6 @@ import {\n \n /** @type {TSESTreeOptions} */\n const baseParseOptions = {\n-  // `jest@<=26.4.2` rely on `loc`\n-  // https://github.com/facebook/jest/issues/10444\n-  // Set `loc` and `range` to `true` also prevent AST traverse\n-  // https://github.com/typescript-eslint/typescript-eslint/blob/733b3598c17d3a712cf6f043115587f724dbe3ef/packages/typescript-estree/src/ast-converter.ts#L38\n-  loc: true,\n-  range: true,\n   comment: true,\n   tokens: false,\n   loggerFn: false,\n",
+        "appliedDiff": "diff --git a/src/language-js/parse/typescript.js b/src/language-js/parse/typescript.js\nindex f7c5d3ca7..ac76da58c 100644\n--- a/src/language-js/parse/typescript.js\n+++ b/src/language-js/parse/typescript.js\n@@ -14,12 +14,6 @@ import {\n \n /** @type {TSESTreeOptions} */\n const baseParseOptions = {\n-  // `jest@<=26.4.2` rely on `loc`\n-  // https://github.com/facebook/jest/issues/10444\n-  // Set `loc` and `range` to `true` also prevent AST traverse\n-  // https://github.com/typescript-eslint/typescript-eslint/blob/733b3598c17d3a712cf6f043115587f724dbe3ef/packages/typescript-estree/src/ast-converter.ts#L38\n-  loc: true,\n-  range: true,\n   comment: true,\n   tokens: false,\n   loggerFn: false,\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2020-12-15T06:09:44.000Z",
+          "fixedAt": "2020-08-26T06:09:50.000Z",
+          "outlivedDays": 2308
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 80965,
+        "patchedDurationMs": 93417,
+        "failingOutput": "        at visitNode (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/postprocess/visit-node.js:31:21)\n        at postprocess (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/postprocess/index.js:87:9)\n        at Object.parse (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/typescript.js:100:10)\n\nmultiline.ts > format[oxc-ts]\n    TypeError: Can't not locate node.\n        at locStart (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/location/start.js:17:11)\n        at assertRaw (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/postprocess/index.js:324:32)\n        at Object.onLeave (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/postprocess/index.js:252:9)\n        at visitNode (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/postprocess/visit-node.js:35:20)\n        at visitNode (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/postprocess/visit-node.js:31:21)\n        at visitNode (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/postprocess/visit-node.js:31:21)\n        at visitNode (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/postprocess/visit-node.js:14:17)\n        at visitNode (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/postprocess/visit-node.js:31:21)\n        at postprocess (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/postprocess/index.js:87:9)\n        at Object.parse (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/typescript.js:100:10)\n\nmultiline.ts > format[yuku-ts]\n    TypeError: Can't not locate node.\n        at locStart (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/location/start.js:17:11)\n        at assertRaw (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/postprocess/index.js:324:32)\n        at Object.onLeave (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/postprocess/index.js:252:9)\n        at visitNode (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/postprocess/visit-node.js:35:20)\n        at visitNode (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/postprocess/visit-node.js:31:21)\n        at visitNode (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/postprocess/visit-node.js:31:21)\n        at visitNode (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/postprocess/visit-node.js:14:17)\n        at visitNode (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/postprocess/visit-node.js:31:21)\n        at postprocess (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/postprocess/index.js:87:9)\n        at Object.parse (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-wuEeCe/copy/src/language-js/parse/typescript.js:100:10)\n\n\nSnapshot Summary\n › 11 snapshots failed from 8 test suites. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 388 failed, 1235 passed, 1623 total\nTests:       4367 failed, 5 skipped, 30345 passed, 34717 total\nSnapshots:   11 failed, 13992 passed, 14003 total\nTime:        92.594 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/language-js/print/arrow-function.js:135:prettier/prettier/issue/16067",
+      "record": {
+        "file": "src/language-js/print/arrow-function.js",
+        "line": 135,
+        "comment": "// If the arrow function has a leading line comment, there should be a hardline above it\n    // so we should not print a softline in indent call\n    // https://github.com/prettier/prettier/issues/16067",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 16067,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Unstable formatting when placing comment before higher order generic TypeScript arrow function",
+        "closed_at": "2024-08-19T02:05:34Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/language-js/print/arrow-function.js b/src/language-js/print/arrow-function.js\n--- a/src/language-js/print/arrow-function.js\n+++ b/src/language-js/print/arrow-function.js\n@@ -124,21 +124,14 @@ function printArrowFunction(path, options, print, args) {\n   });\n   let shouldBreakSignatures = false;\n   let shouldIndentSignatures = false;\n-  let shouldPrintSoftlineInIndent = false;\n   if (\n     shouldPrintAsChain &&\n     (isCallee ||\n       // isAssignmentRhs\n       args.assignmentLayout)\n   ) {\n     shouldIndentSignatures = true;\n-    // If the arrow function has a leading line comment, there should be a hardline above it\n-    // so we should not print a softline in indent call\n-    // https://github.com/prettier/prettier/issues/16067\n-    shouldPrintSoftlineInIndent = !hasComment(\n-      path.node,\n-      CommentCheckFlags.Leading & CommentCheckFlags.Line,\n-    );\n     shouldBreakSignatures =\n       args.assignmentLayout === \"chain-tail-arrow-chain\" ||\n       (isCallee && !shouldPutBodyOnSameLine);\n@@ -154,7 +147,7 @@ function printArrowFunction(path, options, print, args) {\n   return group([\n     group(\n       shouldIndentSignatures\n-        ? indent([shouldPrintSoftlineInIndent ? softline : \"\", signaturesDoc])\n+        ? indent([softline, signaturesDoc])\n         : signaturesDoc,\n       { shouldBreak: shouldBreakSignatures, id: chainGroupId },\n     ),\n",
+        "appliedDiff": "diff --git a/src/language-js/print/arrow-function.js b/src/language-js/print/arrow-function.js\nindex e8d3c2c34..6909e06d3 100644\n--- a/src/language-js/print/arrow-function.js\n+++ b/src/language-js/print/arrow-function.js\n@@ -124,7 +124,6 @@ function printArrowFunction(path, options, print, args = {}) {\n   });\n   let shouldBreakSignatures = false;\n   let shouldIndentSignatures = false;\n-  let shouldPrintSoftlineInIndent = false;\n   if (\n     shouldPrintAsChain &&\n     (isCallee ||\n@@ -132,13 +131,6 @@ function printArrowFunction(path, options, print, args = {}) {\n       args.assignmentLayout)\n   ) {\n     shouldIndentSignatures = true;\n-    // If the arrow function has a leading line comment, there should be a hardline above it\n-    // so we should not print a softline in indent call\n-    // https://github.com/prettier/prettier/issues/16067\n-    shouldPrintSoftlineInIndent = !hasComment(\n-      path.node,\n-      CommentCheckFlags.Leading & CommentCheckFlags.Line,\n-    );\n     shouldBreakSignatures =\n       args.assignmentLayout === \"chain-tail-arrow-chain\" ||\n       (isCallee && !shouldPutBodyOnSameLine);\n@@ -154,7 +146,7 @@ function printArrowFunction(path, options, print, args = {}) {\n   return group([\n     group(\n       shouldIndentSignatures\n-        ? indent([shouldPrintSoftlineInIndent ? softline : \"\", signaturesDoc])\n+        ? indent([softline, signaturesDoc])\n         : signaturesDoc,\n       { shouldBreak: shouldBreakSignatures, id: chainGroupId },\n     ),\n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2024-08-19T02:05:32.000Z",
+          "fixedAt": "2024-08-19T02:05:34.000Z",
+          "outlivedDays": 854
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 89363,
+        "patchedDurationMs": 77472,
+        "failingOutput": "    \n      ================================================================================\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-1ZbqLn/copy/tests/config/format-test/test-format.js:47:7\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\nissue-14563.ts - {\"semi\":false} > format\n    Error: expect(received).toMatchSnapshot()\n    \n    Snapshot name: `issue-14563.ts - {\"semi\":false} format 1`\n    \n    - Snapshot  - 1\n    + Received  + 2\n    \n    @@ -9,9 +9,10 @@\n          (b: string) => {};\n    \n      =====================================output=====================================\n      const myFunc =\n        // eslint-disable-next-line @typescript-eslint/no-explicit-any\n    -   <T extends any>(a: T) =>\n    +\n    +     <T extends any>(a: T) =>\n          (b: string) => {}\n    \n      ================================================================================\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-1ZbqLn/copy/tests/config/format-test/test-format.js:47:7\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\n\nSnapshot Summary\n › 8 snapshots failed from 3 test suites. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 3 failed, 1620 passed, 1623 total\nTests:       8 failed, 5 skipped, 34704 passed, 34717 total\nSnapshots:   8 failed, 14741 passed, 14749 total\nTime:        76.375 s, estimated 89 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/language-js/print/class.js:156:prettier/prettier/issue/10018",
+      "record": {
+        "file": "src/language-js/print/class.js",
+        "line": 156,
+        "comment": "/*\n  To improve visual separation between class head and body https://github.com/prettier/prettier/issues/10018\n  we introduced https://github.com/prettier/prettier/pull/10085\n  However, users complaint.\n  We decide to defer to solve the inconsistency to a major release (V4)\n  Meanwhile, we are not going to put the `{` of interface body on a new line\n  https://github.com/prettier/prettier/issues/18115\n  */",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 10018,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "typescript condensed formatting of class items",
+        "closed_at": "2021-01-20T06:01:17Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The workaround addresses issue #18115 rather than the linked issue, so removing it is unsafe.",
+        "age": {
+          "writtenAt": "2025-10-21T13:10:51.000Z",
+          "fixedAt": "2021-01-20T06:01:17.000Z",
+          "outlivedDays": 2161
+        }
+      }
+    },
+    {
+      "id": "src/language-js/print/class.js:156:prettier/prettier/pull-request/10085",
+      "record": {
+        "file": "src/language-js/print/class.js",
+        "line": 156,
+        "comment": "/*\n  To improve visual separation between class head and body https://github.com/prettier/prettier/issues/10018\n  we introduced https://github.com/prettier/prettier/pull/10085\n  However, users complaint.\n  We decide to defer to solve the inconsistency to a major release (V4)\n  Meanwhile, we are not going to put the `{` of interface body on a new line\n  https://github.com/prettier/prettier/issues/18115\n  */",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 10085,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Improve visual separation between header and body in classes with multiline headers",
+        "closed_at": "2021-01-20T06:01:17Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The code is a workaround for issue #18115, not the linked issue #10018, so removing it is unsafe.",
+        "age": {
+          "writtenAt": "2025-10-21T13:10:51.000Z",
+          "fixedAt": "2021-01-20T06:01:17.000Z",
+          "outlivedDays": 2161
+        }
+      }
+    },
+    {
+      "id": "src/language-js/print/identifier.js:6:babel/babel/pull-request/18430",
+      "record": {
+        "file": "src/language-js/print/identifier.js",
+        "line": 6,
+        "comment": "// `for (using o\\u{66} of foo);`\n    // https://github.com/babel/babel/pull/18430",
+        "owner": "babel",
+        "repo": "babel",
+        "number": 18430,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "fix(generator): escape `of` binding of a using declaration in for-of head",
+        "closed_at": "2026-11-02T21:02:00Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/language-js/print/identifier.js b/src/language-js/print/identifier.js\n--- a/src/language-js/print/identifier.js\n+++ b/src/language-js/print/identifier.js\n@@ -3,17 +3,6 @@ import { printTypeAnnotationProperty } from \"./type-annotation.js\";\n \n function shouldEscapeIdentifier(path) {\n   return (\n-    // `for (using o\\u{66} of foo);`\n-    // https://github.com/babel/babel/pull/18430\n-    path.match(\n-      ({ name }) => name === \"of\",\n-      (node, key) => node.type === \"VariableDeclarator\" && key === \"id\",\n-      (node, key) =>\n-        node.type === \"VariableDeclaration\" &&\n-        node.kind === \"using\" &&\n-        key === \"declarations\",\n-      (node, key) => node.type === \"ForOfStatement\" && key === \"left\",\n-    ) ||\n     // cspell:disable-next-line\n     // `export asyn\\u{63} from \"async\";`\n     path.match(\n",
+        "appliedDiff": "diff --git a/src/language-js/print/identifier.js b/src/language-js/print/identifier.js\nindex d5eb49a02..e695ac0de 100644\n--- a/src/language-js/print/identifier.js\n+++ b/src/language-js/print/identifier.js\n@@ -3,17 +3,6 @@ import { printTypeAnnotationProperty } from \"./type-annotation.js\";\n \n function shouldEscapeIdentifier(path) {\n   return (\n-    // `for (using o\\u{66} of foo);`\n-    // https://github.com/babel/babel/pull/18430\n-    path.match(\n-      ({ name }) => name === \"of\",\n-      (node, key) => node.type === \"VariableDeclarator\" && key === \"id\",\n-      (node, key) =>\n-        node.type === \"VariableDeclaration\" &&\n-        node.kind === \"using\" &&\n-        key === \"declarations\",\n-      (node, key) => node.type === \"ForOfStatement\" && key === \"left\",\n-    ) ||\n     // cspell:disable-next-line\n     // `export asyn\\u{63} from \"async\";`\n     path.match(\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2026-11-04T00:32:09.000Z",
+          "fixedAt": "2026-11-02T21:02:00.000Z",
+          "outlivedDays": 48
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 74534,
+        "patchedDurationMs": 67773,
+        "failingOutput": "    - for await (using o\\u{66} of of);\n    + for await (using of of of);\n    \n      ================================================================================\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-TkjQvj/copy/tests/config/format-test/test-format.js:47:7\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\nvalid-for-using-binding-escaped-of-of.js > format\n    Error: expect(received).toMatchSnapshot()\n    \n    Snapshot name: `valid-for-using-binding-escaped-of-of.js format 1`\n    \n    - Snapshot  - 1\n    + Received  + 1\n    \n    @@ -3,8 +3,8 @@\n                                                            printWidth: 80 (default) |\n      =====================================input======================================\n      for (using o\\u0066 of of);\n    \n      =====================================output=====================================\n    - for (using o\\u{66} of of);\n    + for (using of of of);\n    \n      ================================================================================\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-TkjQvj/copy/tests/config/format-test/test-format.js:47:7\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\n\nSnapshot Summary\n › 3 snapshots failed from 1 test suite. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 1 failed, 1622 passed, 1623 total\nTests:       3 failed, 5 skipped, 34709 passed, 34717 total\nSnapshots:   3 failed, 14746 passed, 14749 total\nTime:        67.037 s, estimated 74 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/language-js/print/key.js:109:microsoft/TypeScript/pull-request/20075",
+      "record": {
+        "file": "src/language-js/print/key.js",
+        "line": 109,
+        "comment": "// With `--strictPropertyInitialization`, TS treats properties with quoted names differently than unquoted ones.\n    // See https://github.com/microsoft/TypeScript/pull/20075",
+        "owner": "microsoft",
+        "repo": "TypeScript",
+        "number": 20075,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Strict property initialization checks in classes",
+        "closed_at": "2017-11-20T18:44:27Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/language-js/print/key.js b/src/language-js/print/key.js\n--- a/src/language-js/print/key.js\n+++ b/src/language-js/print/key.js\n@@ -105,17 +105,7 @@ function isKeySafeToUnquote(node, options) {\n   }\n \n   // Safe to unquote as identifier\n-  if (\n-    // With `--strictPropertyInitialization`, TS treats properties with quoted names differently than unquoted ones.\n-    // See https://github.com/microsoft/TypeScript/pull/20075\n-    !(\n-      (parser === \"babel-ts\" && node.type === \"ClassProperty\") ||\n-      ((parser === \"typescript\" ||\n-        parser === \"oxc-ts\" ||\n-        parser === \"yuku-ts\") &&\n-        node.type === \"PropertyDefinition\")\n-    ) &&\n-    isEs5IdentifierName(value)\n-  ) {\n+  if (isEs5IdentifierName(value)) {\n     return true;\n   }\n",
+        "appliedDiff": "diff --git a/src/language-js/print/key.js b/src/language-js/print/key.js\nindex d7df5f912..86b1c83ac 100644\n--- a/src/language-js/print/key.js\n+++ b/src/language-js/print/key.js\n@@ -105,18 +105,7 @@ function isKeySafeToUnquote(node, options) {\n   }\n \n   // Safe to unquote as identifier\n-  if (\n-    // With `--strictPropertyInitialization`, TS treats properties with quoted names differently than unquoted ones.\n-    // See https://github.com/microsoft/TypeScript/pull/20075\n-    !(\n-      (parser === \"babel-ts\" && node.type === \"ClassProperty\") ||\n-      ((parser === \"typescript\" ||\n-        parser === \"oxc-ts\" ||\n-        parser === \"yuku-ts\") &&\n-        node.type === \"PropertyDefinition\")\n-    ) &&\n-    isEs5IdentifierName(value)\n-  ) {\n+  if (isEs5IdentifierName(value)) {\n     return true;\n   }\n \n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2026-01-21T02:08:06.000Z",
+          "fixedAt": "2017-11-20T18:44:27.000Z",
+          "outlivedDays": 3317
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 56974,
+        "patchedDurationMs": 56862,
+        "failingOutput": "PASS tests/unit/builtin-plugins.js\nPASS tests/unit/get-descendants.js\nPASS tests/unit/angular-blocks.js\nPASS tests/integration/__tests__/cache.js (56.017 s)\n\nSummary of all failing tests\nFAIL tests/format/typescript/class/format.test.js\nquoted-property.ts > format\n    Error: expect(received).toMatchSnapshot()\n    \n    Snapshot name: `quoted-property.ts format 1`\n    \n    - Snapshot  - 1\n    + Received  + 1\n    \n    @@ -6,9 +6,9 @@\n          \"username\": string;\n      }\n    \n      =====================================output=====================================\n      class User {\n    -   \"username\": string;\n    +   username: string;\n      }\n    \n      ================================================================================\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-pr4Ngl/copy/tests/config/format-test/test-format.js:47:7\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\n\nSnapshot Summary\n › 1 snapshot failed from 1 test suite. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 1 failed, 1622 passed, 1623 total\nTests:       1 failed, 5 skipped, 34711 passed, 34717 total\nSnapshots:   1 failed, 14748 passed, 14749 total\nTime:        56.284 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/language-js/print/key.js:123:prettier/prettier/pull-request/8508",
+      "record": {
+        "file": "src/language-js/print/key.js",
+        "line": 123,
+        "comment": "// Safe to unquote as number\n  // Note: Flow parses number keys, but errors on them during type checking, so we don’t unquote number keys for the `flow`, and `babel-flow` parsers.\n  // Note: It's also not safe for TypeScript as mentioned above\n  // https://github.com/prettier/prettier/pull/8508",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 8508,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Quote and unquote number keys",
+        "closed_at": "2020-06-18T15:13:27Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Removing the parser restrictions would reintroduce known unsafe behavior for Flow and TypeScript.",
+        "age": {
+          "writtenAt": "2026-01-21T02:08:06.000Z",
+          "fixedAt": "2020-06-18T15:13:27.000Z",
+          "outlivedDays": 2376
+        }
+      }
+    },
+    {
+      "id": "src/language-js/utilities/is-long-curried-call-expression.js:16:prettier/prettier/issue/1420",
+      "record": {
+        "file": "src/language-js/utilities/is-long-curried-call-expression.js",
+        "line": 16,
+        "comment": "// Logic to determine if a call is a “long curried function call”.\n// See https://github.com/prettier/prettier/issues/1420.\n//\n// `connect(a, b, c)(d)`\n// In the above call expression, the second call is the parent node and the\n// first call is the current node.",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 1420,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Long curried function calls",
+        "closed_at": "2018-05-08T03:46:32Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "This is permanent formatting logic implementing the fixed issue, not a removable workaround.",
+        "age": {
+          "writtenAt": "2026-01-28T04:36:39.000Z",
+          "fixedAt": "2018-05-08T03:46:32.000Z",
+          "outlivedDays": 3149
+        }
+      }
+    },
+    {
+      "id": "src/language-js/utilities/node-types.js:133:prettier/prettier/pull-request/17363",
+      "record": {
+        "file": "src/language-js/utilities/node-types.js",
+        "line": 133,
+        "comment": "// These two functions exists because we used support `recordAndTuple`\n// Feel free to check `node.type` instead\n// https://github.com/prettier/prettier/pull/17363",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 17363,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Remove support for `tupleAndRecord`",
+        "closed_at": "2025-04-16T20:53:05Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "test output too large",
+        "agentDiff": "diff --git a/src/language-js/utilities/node-types.js b/src/language-js/utilities/node-types.js\n--- a/src/language-js/utilities/node-types.js\n+++ b/src/language-js/utilities/node-types.js\n@@ -130,12 +130,6 @@ export const isOptionalTupleMember = (node) =>\n   node?.type === \"TSOptionalType\" ||\n   (node?.type === \"TupleTypeElement\" && node.optional === true);\n \n-// These two functions exists because we used support `recordAndTuple`\n-// Feel free to check `node.type` instead\n-// https://github.com/prettier/prettier/pull/17363\n-export const isArrayExpression = createTypeCheckFunction([\"ArrayExpression\"]);\n-export const isObjectExpression = createTypeCheckFunction([\"ObjectExpression\"]);\n-\n export const isLiteral = createTypeCheckFunction([\n   \"Literal\",\n   \"BooleanLiteral\",\n",
+        "appliedDiff": "diff --git a/src/language-js/utilities/node-types.js b/src/language-js/utilities/node-types.js\nindex 9d9fd7113..90c2d7145 100644\n--- a/src/language-js/utilities/node-types.js\n+++ b/src/language-js/utilities/node-types.js\n@@ -130,12 +130,6 @@ export const isOptionalTupleMember = (node) =>\n   node?.type === \"TSOptionalType\" ||\n   (node?.type === \"TupleTypeElement\" && node.optional === true);\n \n-// These two functions exists because we used support `recordAndTuple`\n-// Feel free to check `node.type` instead\n-// https://github.com/prettier/prettier/pull/17363\n-export const isArrayExpression = createTypeCheckFunction([\"ArrayExpression\"]);\n-export const isObjectExpression = createTypeCheckFunction([\"ObjectExpression\"]);\n-\n export const isLiteral = createTypeCheckFunction([\n   \"Literal\",\n   \"BooleanLiteral\",\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2025-12-07T10:12:31.000Z",
+          "fixedAt": "2025-04-16T20:53:05.000Z",
+          "outlivedDays": 613
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 60724,
+        "patchedDurationMs": 29262,
+        "failingOutput": "      ^^^^^^^^^^^^^^^^^\n    SyntaxError: The requested module '../utilities/node-types.js' does not provide an export named 'isArrayExpression'\n        at #asyncInstantiate (node:internal/modules/esm/module_job:326:21)\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async ModuleJob.run (node:internal/modules/esm/module_job:429:5)\n        at async node:internal/modules/esm/loader:639:26\n        at async file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4IYf8h/copy/src/main/plugins/builtin-plugins/utilities.js:47:32\n        at async normalizeFormatOptions (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4IYf8h/copy/src/main/normalize-format-options.js:62:18)\n        at async formatWithCursor (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4IYf8h/copy/src/main/core.js:324:5)\n        at async format (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4IYf8h/copy/tests/config/format-test/run-prettier.js:40:47)\n        at async file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4IYf8h/copy/tests/config/format-test/test-format.js:21:26\n\nFAIL tests/format/misc/require-pragma/js/format.test.js\nmodule-with-pragma.js - {\"requirePragma\":true} > format\n    file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4IYf8h/copy/src/language-js/parentheses/needs-parentheses.js:9\n      isArrayExpression,\n      ^^^^^^^^^^^^^^^^^\n    SyntaxError: The requested module '../utilities/node-types.js' does not provide an export named 'isArrayExpression'\n        at #asyncInstantiate (node:internal/modules/esm/module_job:326:21)\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async ModuleJob.run (node:internal/modules/esm/module_job:429:5)\n        at async node:internal/modules/esm/loader:639:26\n        at async file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4IYf8h/copy/src/main/plugins/builtin-plugins/utilities.js:47:32\n        at async normalizeFormatOptions (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4IYf8h/copy/src/main/normalize-format-options.js:62:18)\n        at async formatWithCursor (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4IYf8h/copy/src/main/core.js:324:5)\n        at async Module.format (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4IYf8h/copy/src/index.js:70:25)\n        at async file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4IYf8h/copy/tests/integration/__tests__/with-parser-inference.js?1797851628545:45:7\n\nmodule-with-pragma.js - {\"requirePragma\":true} > format[babel]\n    file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4IYf8h/copy/src/language-js/parentheses/needs-parentheses.js:9\n      isArrayExpression,\n      ^^^^^^^^^^^^^^^^^\n    SyntaxError: The requested module '../utilities/node-types.js' does not provide an export named 'isArrayExpression'\n        at #asyncInstantiate (node:internal/modules/esm/module_job:326:21)\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async ModuleJob.run (node:internal/modules/esm/module_job:429:5)\n        at async node:internal/modules/esm/loader:639:26\n        at async file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4IYf8h/copy/src/main/plugins/builtin-plugins/utilities.js:47:32\n        at async normalizeFormatOptions (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4IYf8h/copy/src/main/normalize-format-options.js:62:18)\n        at async formatWithCursor (f"
+      }
+    },
+    {
+      "id": "src/language-markdown/embed.js:33:prettier/prettier/issue/15282",
+      "record": {
+        "file": "src/language-markdown/embed.js",
+        "line": 33,
+        "comment": "// Override the filepath option.\n        // This is because whether the trailing comma of type parameters\n        // should be printed depends on whether it is `*.ts` or `*.tsx`.\n        // https://github.com/prettier/prettier/issues/15282",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 15282,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Prettier prints a trailing comma after type argument list even if the languages is `ts` in markdown",
+        "closed_at": "2023-08-24T08:02:58Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/language-markdown/embed.js b/src/language-markdown/embed.js\n--- a/src/language-markdown/embed.js\n+++ b/src/language-markdown/embed.js\n@@ -30,16 +30,6 @@ function embed(path, options) {\n       return async (textToDoc) => {\n         const textToDocOptions = { parser };\n \n-        // Override the filepath option.\n-        // This is because whether the trailing comma of type parameters\n-        // should be printed depends on whether it is `*.ts` or `*.tsx`.\n-        // https://github.com/prettier/prettier/issues/15282\n-        if (language === \"ts\" || language === \"typescript\") {\n-          textToDocOptions.filepath = \"dummy.ts\";\n-        } else if (language === \"tsx\") {\n-          textToDocOptions.filepath = \"dummy.tsx\";\n-        }\n-\n         const doc = await textToDoc(\n           options.parser === \"mdx\"\n             ? getFencedCodeBlockValue(node, options.originalText)\n",
+        "appliedDiff": "diff --git a/src/language-markdown/embed.js b/src/language-markdown/embed.js\nindex 2c3b40ecf..41151eac4 100644\n--- a/src/language-markdown/embed.js\n+++ b/src/language-markdown/embed.js\n@@ -30,16 +30,6 @@ function embed(path, options) {\n       return async (textToDoc) => {\n         const textToDocOptions = { parser };\n \n-        // Override the filepath option.\n-        // This is because whether the trailing comma of type parameters\n-        // should be printed depends on whether it is `*.ts` or `*.tsx`.\n-        // https://github.com/prettier/prettier/issues/15282\n-        if (language === \"ts\" || language === \"typescript\") {\n-          textToDocOptions.filepath = \"dummy.ts\";\n-        } else if (language === \"tsx\") {\n-          textToDocOptions.filepath = \"dummy.tsx\";\n-        }\n-\n         const doc = await textToDoc(\n           options.parser === \"mdx\"\n             ? getFencedCodeBlockValue(node, options.originalText)\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2023-08-24T08:02:56.000Z",
+          "fixedAt": "2023-08-24T08:02:58.000Z",
+          "outlivedDays": 1215
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 58709,
+        "patchedDurationMs": 61421,
+        "failingOutput": "Summary of all failing tests\nFAIL tests/format/markdown/code/format.test.js\nts-trailing-comma.md - {\"proseWrap\":\"always\"} > format\n    Error: expect(received).toMatchSnapshot()\n    \n    Snapshot name: `ts-trailing-comma.md - {\"proseWrap\":\"always\"} format 1`\n    \n    - Snapshot  - 2\n    + Received  + 2\n    \n    @@ -11,13 +11,13 @@\n      const test = <T,>(value: T) => {};\n      ```\n    \n      =====================================output=====================================\n      ```ts\n    - const test = <T>(value: T) => {};\n    + const test = <T,>(value: T) => {};\n      ```\n    \n      ```typescript\n    - const test = <T>(value: T) => {};\n    + const test = <T,>(value: T) => {};\n      ```\n    \n      ================================================================================\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-79UxUq/copy/tests/config/format-test/test-format.js:47:7\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\n\nSnapshot Summary\n › 1 snapshot failed from 1 test suite. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 1 failed, 1622 passed, 1623 total\nTests:       1 failed, 5 skipped, 34711 passed, 34717 total\nSnapshots:   1 failed, 14748 passed, 14749 total\nTime:        60.679 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/language-markdown/print/preprocess.js:70:remarkjs/remark-gfm/issue/16",
+      "record": {
+        "file": "src/language-markdown/print/preprocess.js",
+        "line": 70,
+        "comment": "// https://github.com/remarkjs/remark-gfm/issues/16",
+        "owner": "remarkjs",
+        "repo": "remark-gfm",
+        "number": 16,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Some `text` node has not `position` property",
+        "closed_at": "2021-08-15T11:18:18Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/language-markdown/print/preprocess.js b/src/language-markdown/print/preprocess.js\n--- a/src/language-markdown/print/preprocess.js\n+++ b/src/language-markdown/print/preprocess.js\n@@ -67,12 +67,7 @@ function restoreUnescapedCharacter(ast, options) {\n function addRawToText(ast, options) {\n   return mapAst(ast, (node) => {\n     if (node.type === \"text\") {\n-      // https://github.com/remarkjs/remark-gfm/issues/16\n-      node.raw = options.originalText.slice(\n-        node.position.start.offset,\n-        node.position.end.offset,\n-      );\n     }\n     return node;\n   });\n }\n",
+        "appliedDiff": "diff --git a/src/language-markdown/print/preprocess.js b/src/language-markdown/print/preprocess.js\nindex bffce2cf3..6c3b68f06 100644\n--- a/src/language-markdown/print/preprocess.js\n+++ b/src/language-markdown/print/preprocess.js\n@@ -67,11 +67,6 @@ function restoreUnescapedCharacter(ast, options) {\n function addRawToText(ast, options) {\n   return mapAst(ast, (node) => {\n     if (node.type === \"text\") {\n-      // https://github.com/remarkjs/remark-gfm/issues/16\n-      node.raw = options.originalText.slice(\n-        node.position.start.offset,\n-        node.position.end.offset,\n-      );\n     }\n     return node;\n   });\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2025-12-26T11:43:49.000Z",
+          "fixedAt": "2021-08-15T11:18:18.000Z",
+          "outlivedDays": 1953
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 58895,
+        "patchedDurationMs": 62145,
+        "failingOutput": "        at printAstToDoc (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/main/ast-to-doc.js:34:20)\n        at coreFormat (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/main/core.js:41:19)\n\nFAIL tests/format/markdown/strong/format.test.js\nasterisk.md - {\"proseWrap\":\"always\"} > format\n    TypeError: Cannot read properties of undefined (reading 'includes')\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/language-markdown/print/preprocess.js:158:18\n        at preorder (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/language-markdown/print/preprocess.js:229:7)\n        at preorder (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/language-markdown/print/preprocess.js:232:11)\n        at preorder (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/language-markdown/print/preprocess.js:232:11)\n        at preorder (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/language-markdown/print/preprocess.js:232:11)\n        at walkAst (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/language-markdown/print/preprocess.js:235:7)\n        at splitTextIntoSentences (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/language-markdown/print/preprocess.js:148:3)\n        at preprocess (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/language-markdown/print/preprocess.js:32:11)\n        at prepareToPrint (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/main/ast-to-doc.js:158:28)\n        at printAstToDoc (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/main/ast-to-doc.js:34:20)\n\nunderscore.md - {\"proseWrap\":\"always\"} > format\n    TypeError: Cannot read properties of undefined (reading 'includes')\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/language-markdown/print/preprocess.js:158:18\n        at preorder (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/language-markdown/print/preprocess.js:229:7)\n        at preorder (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/language-markdown/print/preprocess.js:232:11)\n        at preorder (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/language-markdown/print/preprocess.js:232:11)\n        at preorder (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/language-markdown/print/preprocess.js:232:11)\n        at walkAst (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/language-markdown/print/preprocess.js:235:7)\n        at splitTextIntoSentences (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/language-markdown/print/preprocess.js:148:3)\n        at preprocess (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/language-markdown/print/preprocess.js:32:11)\n        at prepareToPrint (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/main/ast-to-doc.js:158:28)\n        at printAstToDoc (file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-fQLs52/copy/src/main/ast-to-doc.js:34:20)\n\n\nSnapshot Summary\n › 11 snapshots failed from 4 test suites. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 66 failed, 1557 passed, 1623 total\nTests:       1274 failed, 5 skipped, 33438 passed, 34717 total\nSnapshots:   11 failed, 13496 passed, 13507 total\nTime:        61.542 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/language-markdown/print/whitespace.js:104:prettier/prettier/issue/6516",
+      "record": {
+        "file": "src/language-markdown/print/whitespace.js",
+        "line": 104,
+        "comment": "// \"\\n\" between non-CJK or Korean characters always can be converted to a\n    // space. Korean Hangul simulates Latin words. See\n    // https://github.com/prettier/prettier/issues/6516",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 6516,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Prose wrap options for Korean",
+        "closed_at": "2022-10-19T08:53:00Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Removing the Korean-specific logic would regress the behavior implemented by the fixed issue.",
+        "age": {
+          "writtenAt": "2022-10-19T08:40:59.000Z",
+          "fixedAt": "2022-10-19T08:53:00.000Z",
+          "outlivedDays": 1524
+        }
+      }
+    },
+    {
+      "id": "src/language-markdown/print/whitespace.js:202:prettier/prettier/issue/6516",
+      "record": {
+        "file": "src/language-markdown/print/whitespace.js",
+        "line": 202,
+        "comment": "// [1]: We will make a breaking change to the rule to convert spaces between\n  //      a Chinese or Japanese character and another character in the future.\n  //      Such a space must have been always interchangeable with a line break.\n  //      https://wpt.fyi/results/css/css-text/line-breaking?label=master&label=experimental&aligned&q=segment-break-transformation-rules-\n  // [2]: we should not break lines even between Chinese/Japanese characters because Chrome & Safari replaces \"\\n\" between such characters with \" \" now.\n  // [3]: Hangul (Korean) must simulate Latin words; see https://github.com/prettier/prettier/issues/6516\n  //      [printable][\"\"][Hangul] & vice versa => Don't break\n  //      [printable][\\n][Hangul] will be interchangeable to [printable][\" \"][Hangul] in the future\n  //      (will be compatible with Firefox's behavior)",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 6516,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Prose wrap options for Korean",
+        "closed_at": "2022-10-19T08:53:00Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "the comment bundles unrelated Chinese/Japanese behavior, so the issue does not clearly justify removing the associated code safely.",
+        "age": {
+          "writtenAt": "2024-10-18T07:03:09.000Z",
+          "fixedAt": "2022-10-19T08:53:00.000Z",
+          "outlivedDays": 1524
+        }
+      }
+    },
+    {
+      "id": "src/language-markdown/print/whitespace.js:325:prettier/prettier/issue/18861",
+      "record": {
+        "file": "src/language-markdown/print/whitespace.js",
+        "line": 325,
+        "comment": "// Avoid https://github.com/prettier/prettier/issues/18861",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 18861,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "non English character breaks format rules losing line break",
+        "closed_at": "2026-03-06T22:04:07Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/language-markdown/print/whitespace.js b/src/language-markdown/print/whitespace.js\n--- a/src/language-markdown/print/whitespace.js\n+++ b/src/language-markdown/print/whitespace.js\n@@ -322,8 +322,6 @@ function shouldPreventBreak(path, options) {\n   if (\n     // leading char that may cause different syntax\n     /^>|^(?:[*+-]|#{1,6}|\\d+[).])$/.test(path.next.value) &&\n-    // Avoid https://github.com/prettier/prettier/issues/18861\n-    !hasFakeWhitespaceAfterNextToken(path) &&\n     // Next fake setext h2 `-` is going to be escaped, so no need to join adjacent words\n     !(proseWrap === \"preserve\" && isNextTokenFakeSetextH2Line(path))\n   ) {\n@@ -333,15 +331,6 @@ function shouldPreventBreak(path, options) {\n   return false;\n }\n \n-/**\n- * @param {AstPath} path\n- * @returns {boolean}\n- */\n-function hasFakeWhitespaceAfterNextToken(path) {\n-  const afterNext = path.siblings[path.index + 2];\n-  return afterNext?.type === \"whitespace\" && afterNext.value === \"\";\n-}\n-\n /**\n  * @param {AstPath} path\n  * @returns {boolean}\n",
+        "appliedDiff": "diff --git a/src/language-markdown/print/whitespace.js b/src/language-markdown/print/whitespace.js\nindex 212050218..413b11274 100644\n--- a/src/language-markdown/print/whitespace.js\n+++ b/src/language-markdown/print/whitespace.js\n@@ -322,8 +322,6 @@ function shouldPreventBreak(path, options) {\n   if (\n     // leading char that may cause different syntax\n     /^>|^(?:[*+-]|#{1,6}|\\d+[).])$/.test(path.next.value) &&\n-    // Avoid https://github.com/prettier/prettier/issues/18861\n-    !hasFakeWhitespaceAfterNextToken(path) &&\n     // Next fake setext h2 `-` is going to be escaped, so no need to join adjacent words\n     !(proseWrap === \"preserve\" && isNextTokenFakeSetextH2Line(path))\n   ) {\n@@ -333,15 +331,6 @@ function shouldPreventBreak(path, options) {\n   return false;\n }\n \n-/**\n- * @param {AstPath} path\n- * @returns {boolean}\n- */\n-function hasFakeWhitespaceAfterNextToken(path) {\n-  const afterNext = path.siblings[path.index + 2];\n-  return afterNext?.type === \"whitespace\" && afterNext.value === \"\";\n-}\n-\n /**\n  * @param {AstPath} path\n  * @returns {boolean}\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2026-08-16T10:47:24.000Z",
+          "fixedAt": "2026-03-06T22:04:07.000Z",
+          "outlivedDays": 289
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 66923,
+        "patchedDurationMs": 60777,
+        "failingOutput": "PASS tests/unit/make-string.js\nPASS tests/unit/builtin-plugins.js\nPASS tests/unit/angular-blocks.js\nPASS tests/integration/__tests__/cache.js (59.838 s)\n\nSummary of all failing tests\nFAIL tests/format/markdown/paragraph/format.test.js\ncjk.md - {\"proseWrap\":\"preserve\"} > format\n    Error: expect(received).toMatchSnapshot()\n    \n    Snapshot name: `cjk.md - {\"proseWrap\":\"preserve\"} format 1`\n    \n    - Snapshot  - 2\n    + Received  + 1\n    \n    @@ -47,9 +47,8 @@\n      IVS 麻��羽��‼️\n    \n      ⿰あ⿱あ⿲あ⿳あ⿴あ⿵あ⿶あ⿷あ⿸あ⿹あ⿺あ⿻あ\n    \n      1.a\n    - 2.b\n    - 3.中\n    + 2.b 3.中\n    \n      ================================================================================\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-VNMmuX/copy/tests/config/format-test/test-format.js:47:7\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\n\nSnapshot Summary\n › 1 snapshot failed from 1 test suite. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 1 failed, 1622 passed, 1623 total\nTests:       1 failed, 5 skipped, 34711 passed, 34717 total\nSnapshots:   1 failed, 14748 passed, 14749 total\nTime:        60.142 s, estimated 66 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/language-yaml/languages.evaluate.js:5:yarnpkg/yarn/issue/5629",
+      "record": {
+        "file": "src/language-yaml/languages.evaluate.js",
+        "line": 5,
+        "comment": "// `yarn.lock` is not YAML in Yarn v1: https://github.com/yarnpkg/yarn/issues/5629\n  // and it's a generated file, we don't want format it by default",
+        "owner": "yarnpkg",
+        "repo": "yarn",
+        "number": 5629,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Use a standard format (yaml) for yarn.lock",
+        "closed_at": "2021-01-02T02:20:18Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/language-yaml/languages.evaluate.js b/src/language-yaml/languages.evaluate.js\nindex 0000000..0000000 100644\n--- a/src/language-yaml/languages.evaluate.js\n+++ b/src/language-yaml/languages.evaluate.js\n@@ -1,12 +1,5 @@\n import * as linguistLanguages from \"linguist-languages\";\n import createLanguage from \"../utilities/create-language.js\";\n \n-const ignoredFilenames = new Set([\n-  // `yarn.lock` is not YAML in Yarn v1: https://github.com/yarnpkg/yarn/issues/5629\n-  // and it's a generated file, we don't want format it by default\n-  \"yarn.lock\",\n-]);\n-\n const languages = [\n   createLanguage(linguistLanguages.YAML, (data) => ({\n     parsers: [\"yaml\"],\n@@ -20,7 +13,6 @@ const languages = [\n     ],\n     filenames: [\n       ...data.filenames.filter(\n-        (filename) =>\n-          !ignoredFilenames.has(filename) &&\n+        (filename) =>\n           // `.eslintrc` can be JSONC or YAML\n           filename !== \".eslintrc\",\n       ),\n",
+        "appliedDiff": "diff --git a/src/language-yaml/languages.evaluate.js b/src/language-yaml/languages.evaluate.js\nindex bb3b5812c..4f462d9fd 100644\n--- a/src/language-yaml/languages.evaluate.js\n+++ b/src/language-yaml/languages.evaluate.js\n@@ -1,12 +1,6 @@\n import * as linguistLanguages from \"linguist-languages\";\n import createLanguage from \"../utilities/create-language.js\";\n \n-const ignoredFilenames = new Set([\n-  // `yarn.lock` is not YAML in Yarn v1: https://github.com/yarnpkg/yarn/issues/5629\n-  // and it's a generated file, we don't want format it by default\n-  \"yarn.lock\",\n-]);\n-\n const languages = [\n   createLanguage(linguistLanguages.YAML, (data) => ({\n     parsers: [\"yaml\"],\n@@ -20,7 +14,6 @@ const languages = [\n     filenames: [\n       ...data.filenames.filter(\n         (filename) =>\n-          !ignoredFilenames.has(filename) &&\n           // `.eslintrc` can be JSONC or YAML\n           filename !== \".eslintrc\",\n       ),\n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2025-05-07T02:15:15.000Z",
+          "fixedAt": "2021-01-02T02:20:18.000Z",
+          "outlivedDays": 2179
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 61924,
+        "patchedDurationMs": 62165,
+        "failingOutput": "PASS tests/unit/massage-ast.js\nPASS tests/unit/get-descendants.js\nPASS tests/integration/__tests__/cache.js (61.323 s)\n\nSummary of all failing tests\nFAIL tests/integration/__tests__/support-info.js\nCLI --support-info > \n    Error: expect(received).toMatchSnapshot()\n    \n    Snapshot name: `CLI --support-info  1`\n    \n    - Snapshot  - 0\n    + Received  + 1\n    \n    @@ -469,10 +469,11 @@\n              \".gemrc\",\n              \".releaserc\",\n              \"CITATION.cff\",\n              \"glide.lock\",\n              \"pixi.lock\",\n    +         \"yarn.lock\",\n              \".prettierrc\",\n              \".stylelintrc\",\n              \".lintstagedrc\"\n            ],\n            \"linguistLanguageId\": 407,\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-RVrUh9/copy/tests/integration/run-cli.js:208:26\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\n\nSnapshot Summary\n › 1 snapshot failed from 1 test suite. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 1 failed, 1622 passed, 1623 total\nTests:       1 failed, 5 skipped, 34711 passed, 34717 total\nSnapshots:   1 failed, 14748 passed, 14749 total\nTime:        61.545 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/language-yaml/utilities.js:247:prettier/prettier/pull-request/4742",
+      "record": {
+        "file": "src/language-yaml/utilities.js",
+        "line": 247,
+        "comment": "// This test against a `string[]`, should be a mistake\n      // originally introduced in https://github.com/prettier/prettier/pull/4742/files#diff-a4dc2e1922e1d8d5ac20818480f777c9a2d5af739eaa3a0409b08bf29a9d0f74R282\n      // @ts-expect-error -- see comment above",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 4742,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "feat(yaml): support proseWrap",
+        "closed_at": "2018-07-03T16:28:48Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Removing the suppression leaves a type error and the intended replacement is unclear from the provided context.",
+        "age": {
+          "writtenAt": "2025-09-25T13:26:11.000Z",
+          "fixedAt": "2018-07-03T16:28:48.000Z",
+          "outlivedDays": 3092
+        }
+      }
+    },
+    {
+      "id": "src/main/parse.js:31:babel/babel/pull-request/17849",
+      "record": {
+        "file": "src/main/parse.js",
+        "line": 31,
+        "comment": "// We use 1-based column, but `@babel/code-frame` uses 0-based column\n    // https://github.com/babel/babel/pull/17849",
+        "owner": "babel",
+        "repo": "babel",
+        "number": 17849,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "fix(code-frame): use 0-based columns to match Babel AST locations (#1…",
+        "closed_at": "2026-05-11T13:38:54Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/main/parse.js b/src/main/parse.js\n--- a/src/main/parse.js\n+++ b/src/main/parse.js\n@@ -28,12 +28,7 @@ function handleParseError(error, text) {\n   const { loc } = error;\n \n   if (loc) {\n-    // We use 1-based column, but `@babel/code-frame` uses 0-based column\n-    // https://github.com/babel/babel/pull/17849\n-    let { start, end } = loc;\n-\n-    start &&= { line: start.line, column: start.column - 1 };\n-    end &&= { line: end.line, column: end.column - 1 };\n+    const { start, end } = loc;\n \n     const codeFrame = codeFrameColumns(\n       text,\n",
+        "appliedDiff": "diff --git a/src/main/parse.js b/src/main/parse.js\nindex f8cc98cfd..b75035c12 100644\n--- a/src/main/parse.js\n+++ b/src/main/parse.js\n@@ -28,12 +28,7 @@ function handleParseError(error, text) {\n   const { loc } = error;\n \n   if (loc) {\n-    // We use 1-based column, but `@babel/code-frame` uses 0-based column\n-    // https://github.com/babel/babel/pull/17849\n-    let { start, end } = loc;\n-\n-    start &&= { line: start.line, column: start.column - 1 };\n-    end &&= { line: end.line, column: end.column - 1 };\n+    const { start, end } = loc;\n \n     const codeFrame = codeFrameColumns(\n       text,\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2026-05-18T20:14:49.000Z",
+          "fixedAt": "2026-05-11T13:38:54.000Z",
+          "outlivedDays": 223
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 58653,
+        "patchedDurationMs": 56725,
+        "failingOutput": "      CssSyntaxError: Unknown word .bordered (1:4)\n      > 1 | a {.bordered();}\n    -     |    ^\n    +     |     ^\n        2 |\n      Cause: <css input>:1:4: Unknown word .bordered\n        at Object.toThrowErrorMatchingSnapshot (/Users/malay/dev/projects/night-shift/crew/prettier/node_modules/expect/build/index.js:2155:20)\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-nt0iEN/copy/tests/config/format-test/test-format.js:17:48\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\nscss-syntax.css > format\n    Error: expect(received).rejects.toThrowErrorMatchingSnapshot()\n    \n    Snapshot name: `scss-syntax.css format 1`\n    \n    - Snapshot  - 1\n    + Received  + 1\n    \n      CssSyntaxError: Unknown word $foo (1:15)\n      > 1 | a {content: #{$foo}}\n    -     |               ^\n    +     |                ^\n        2 |\n      Cause: <css input>:1:15: Unknown word $foo\n        at Object.toThrowErrorMatchingSnapshot (/Users/malay/dev/projects/night-shift/crew/prettier/node_modules/expect/build/index.js:2155:20)\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-nt0iEN/copy/tests/config/format-test/test-format.js:17:48\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\n\nSnapshot Summary\n › 4760 snapshots failed from 192 test suites. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 192 failed, 1431 passed, 1623 total\nTests:       4760 failed, 5 skipped, 29952 passed, 34717 total\nSnapshots:   4760 failed, 9989 passed, 14749 total\nTime:        56.091 s, estimated 58 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/utilities/get-string-width.js:36:sindresorhus/string-width/pull-request/47",
+      "record": {
+        "file": "src/utilities/get-string-width.js",
+        "line": 36,
+        "comment": "// Use `Intl.Segmenter` when we drop support for Node.js v14\n  // https://github.com/prettier/prettier/pull/14793#discussion_r1185840038\n  // https://github.com/sindresorhus/string-width/pull/47",
+        "owner": "sindresorhus",
+        "repo": "string-width",
+        "number": 47,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Use `Intl.Segmenter`, require Node.js v16",
+        "closed_at": "2023-05-05T14:10:49Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/utilities/get-string-width.js b/src/utilities/get-string-width.js\n--- a/src/utilities/get-string-width.js\n+++ b/src/utilities/get-string-width.js\n@@ -33,10 +33,7 @@ function getStringWidth(text) {\n     return \"\";\n   });\n \n-  // Use `Intl.Segmenter` when we drop support for Node.js v14\n-  // https://github.com/prettier/prettier/pull/14793#discussion_r1185840038\n-  // https://github.com/sindresorhus/string-width/pull/47\n-  for (const character of text) {\n+  for (const { segment: character } of new Intl.Segmenter().segment(text)) {\n     const codePoint = character.codePointAt(0);\n \n     // Ignore control characters\n",
+        "appliedDiff": "diff --git a/src/utilities/get-string-width.js b/src/utilities/get-string-width.js\nindex 7e4257556..0556b2a5a 100644\n--- a/src/utilities/get-string-width.js\n+++ b/src/utilities/get-string-width.js\n@@ -33,10 +33,7 @@ function getStringWidth(text) {\n     return \"\";\n   });\n \n-  // Use `Intl.Segmenter` when we drop support for Node.js v14\n-  // https://github.com/prettier/prettier/pull/14793#discussion_r1185840038\n-  // https://github.com/sindresorhus/string-width/pull/47\n-  for (const character of text) {\n+  for (const { segment: character } of new Intl.Segmenter().segment(text)) {\n     const codePoint = character.codePointAt(0);\n \n     // Ignore control characters\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2023-05-06T08:56:49.000Z",
+          "fixedAt": "2023-05-05T14:10:49.000Z",
+          "outlivedDays": 1325
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 56779,
+        "patchedDurationMs": 52870,
+        "failingOutput": "    \n      =====================================output=====================================\n      should___fit_____________(\"ཟླ་༡_ཟླ་༢_ཟླ་༣_ཟླ་༤_ཟླ་༥_ཟླ་༦_ཟླ་༧_ཟླ་༨_ཟླ་༩_ཟླ་༡༠_ཟླ་༡༡_ཟླ་༡༢\");\n    - should_break_____________(\n    -   \"ཟླ་༡_ཟླ་༢_ཟླ་༣_ཟླ་༤_ཟླ་༥_ཟླ་༦_ཟླ་༧_ཟླ་༨_ཟླ་༩_ཟླ་༡༠_ཟླ་༡༡_ཟླ་༡༢ \",\n    - );\n    + should_break_____________(\"ཟླ་༡_ཟླ་༢_ཟླ་༣_ཟླ་༤_ཟླ་༥_ཟླ་༦_ཟླ་༧_ཟླ་༨_ཟླ་༩_ཟླ་༡༠_ཟླ་༡༡_ཟླ་༡༢ \");\n    \n      // https://github.com/react/react/blob/06b2a50f321502514443f675eaa44be8ae826218/fixtures/fizz/src/BigComponent.js#L154\n      should___fit_____(\"यह Google अनुवाद में अंग्रेज़ी से दूसरी भाषा में अनुवादित टेक्स्ट ब्लॉक है।\");\n    - should_break_____(\n    -   \"यह Google अनुवाद में अंग्रेज़ी से दूसरी भाषा में अनुवादित टेक्स्ट ब्लॉक है। \",\n    - );\n    + should_break_____(\"यह Google अनुवाद में अंग्रेज़ी से दूसरी भाषा में अनुवादित टेक्स्ट ब्लॉक है। \");\n    \n      ================================================================================\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-lmxbzm/copy/tests/config/format-test/test-format.js:47:7\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\nFAIL tests/integration/__tests__/public-utilities.js\nsharedUtil.getStringWidth\n    Error: expect(received).toBe(expected) // Object.is equality\n    \n    Expected: 2\n    Received: 0\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-lmxbzm/copy/tests/integration/__tests__/public-utilities.js?1797852463618:74:47\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\n\nSnapshot Summary\n › 1 snapshot failed from 1 test suite. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 2 failed, 1621 passed, 1623 total\nTests:       2 failed, 5 skipped, 34710 passed, 34717 total\nSnapshots:   1 failed, 14748 passed, 14749 total\nTime:        52.265 s, estimated 56 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/utilities/get-string-width.js:36:prettier/prettier/pull-request/14793",
+      "record": {
+        "file": "src/utilities/get-string-width.js",
+        "line": 36,
+        "comment": "// Use `Intl.Segmenter` when we drop support for Node.js v14\n  // https://github.com/prettier/prettier/pull/14793#discussion_r1185840038\n  // https://github.com/sindresorhus/string-width/pull/47",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 14793,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Switch `string-width` to `eastasianwidth`",
+        "closed_at": "2023-05-06T08:56:49Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The comment concerns Node.js v14 support and `Intl.Segmenter`, not the linked `string-width` migration issue.",
+        "age": {
+          "writtenAt": "2023-05-06T08:56:49.000Z",
+          "fixedAt": "2023-05-06T08:56:49.000Z",
+          "outlivedDays": 1325
+        }
+      }
+    },
+    {
+      "id": "src/utilities/print-string.js:25:prettier/prettier/pull-request/10323",
+      "record": {
+        "file": "src/utilities/print-string.js",
+        "line": 25,
+        "comment": "// This was added before we have the `jsonc` parser\n    // If `{quoteProps: \"preserve\"}` and `{singleQuote: false}` (default value),\n    // and `{parser: \"json5\"}`, double quotes are always used for strings.\n    // This effectively allows using the `json5` parser for “JSON with comments and trailing commas”.\n    // See https://github.com/prettier/prettier/pull/10323\n    // See https://github.com/prettier/prettier/pull/15831#discussion_r1431010636",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 10323,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Don't use smart quotes for JSON5 with --quote-props=preserve",
+        "closed_at": "2021-02-15T17:13:33Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/utilities/print-string.js b/src/utilities/print-string.js\n--- a/src/utilities/print-string.js\n+++ b/src/utilities/print-string.js\n@@ -21,16 +21,7 @@ function printString(raw, options) {\n   if (\n     options.parser === \"json\" ||\n     options.parser === \"jsonc\" ||\n-    options.parser === \"json-stringify\" ||\n-    // This was added before we have the `jsonc` parser\n-    // If `{quoteProps: \"preserve\"}` and `{singleQuote: false}` (default value),\n-    // and `{parser: \"json5\"}`, double quotes are always used for strings.\n-    // This effectively allows using the `json5` parser for “JSON with comments and trailing commas”.\n-    // See https://github.com/prettier/prettier/pull/10323\n-    // See https://github.com/prettier/prettier/pull/15831#discussion_r1431010636\n-    (options.parser === \"json5\" &&\n-      options.quoteProps === \"preserve\" &&\n-      !options.singleQuote)\n+    options.parser === \"json-stringify\"\n   ) {\n     enclosingQuote = DOUBLE_QUOTE;\n   } else if (options.__isInHtmlAttribute) {\n",
+        "appliedDiff": "diff --git a/src/utilities/print-string.js b/src/utilities/print-string.js\nindex 954800660..0e260b760 100644\n--- a/src/utilities/print-string.js\n+++ b/src/utilities/print-string.js\n@@ -21,16 +21,7 @@ function printString(raw, options) {\n   if (\n     options.parser === \"json\" ||\n     options.parser === \"jsonc\" ||\n-    options.parser === \"json-stringify\" ||\n-    // This was added before we have the `jsonc` parser\n-    // If `{quoteProps: \"preserve\"}` and `{singleQuote: false}` (default value),\n-    // and `{parser: \"json5\"}`, double quotes are always used for strings.\n-    // This effectively allows using the `json5` parser for “JSON with comments and trailing commas”.\n-    // See https://github.com/prettier/prettier/pull/10323\n-    // See https://github.com/prettier/prettier/pull/15831#discussion_r1431010636\n-    (options.parser === \"json5\" &&\n-      options.quoteProps === \"preserve\" &&\n-      !options.singleQuote)\n+    options.parser === \"json-stringify\"\n   ) {\n     enclosingQuote = DOUBLE_QUOTE;\n   } else if (options.__isInHtmlAttribute) {\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2024-01-02T02:59:34.000Z",
+          "fixedAt": "2021-02-15T17:13:33.000Z",
+          "outlivedDays": 2134
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 46045,
+        "patchedDurationMs": 47011,
+        "failingOutput": "nested-quotes.json - {\"quoteProps\":\"preserve\"} > format\n    Error: expect(received).toMatchSnapshot()\n    \n    Snapshot name: `nested-quotes.json - {\"quoteProps\":\"preserve\"} format 1`\n    \n    - Snapshot  - 2\n    + Received  + 2\n    \n    @@ -21,15 +21,15 @@\n      {\n        \"allOn\": \"Single\",\n        \"Line\": \"example\",\n        \"noSpace\": true,\n        \"quote\": {\n    -     \"singleQuote\": \"exa\\\"mple\",\n    +     \"singleQuote\": 'exa\"mple',\n          \"indented\": true,\n        },\n        \"phoneNumbers\": [\n    -     { \"type'\": \"home\", \"number\\\"\": \"212 555-1234\" },\n    +     { \"type'\": \"home\", 'number\"': \"212 555-1234\" },\n          { \"type\": \"office\", \"trailing\": \"commas by accident\" },\n        ],\n      }\n    \n      ================================================================================\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-6V2pmD/copy/tests/config/format-test/test-format.js:47:7\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\n\nSnapshot Summary\n › 1 snapshot failed from 1 test suite. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 1 failed, 1622 passed, 1623 total\nTests:       1 failed, 5 skipped, 34711 passed, 34717 total\nSnapshots:   1 failed, 14748 passed, 14749 total\nTime:        46.434 s\nRan all test suites.\n"
+      }
+    },
+    {
+      "id": "src/utilities/print-string.js:25:prettier/prettier/pull-request/15831",
+      "record": {
+        "file": "src/utilities/print-string.js",
+        "line": 25,
+        "comment": "// This was added before we have the `jsonc` parser\n    // If `{quoteProps: \"preserve\"}` and `{singleQuote: false}` (default value),\n    // and `{parser: \"json5\"}`, double quotes are always used for strings.\n    // This effectively allows using the `json5` parser for “JSON with comments and trailing commas”.\n    // See https://github.com/prettier/prettier/pull/10323\n    // See https://github.com/prettier/prettier/pull/15831#discussion_r1431010636",
+        "owner": "prettier",
+        "repo": "prettier",
+        "number": 15831,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Add `jsonc` parser",
+        "closed_at": "2024-01-02T02:59:34Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/utilities/print-string.js b/src/utilities/print-string.js\n--- a/src/utilities/print-string.js\n+++ b/src/utilities/print-string.js\n@@ -21,16 +21,7 @@ function printString(raw, options) {\n   if (\n     options.parser === \"json\" ||\n     options.parser === \"jsonc\" ||\n-    options.parser === \"json-stringify\" ||\n-    // This was added before we have the `jsonc` parser\n-    // If `{quoteProps: \"preserve\"}` and `{singleQuote: false}` (default value),\n-    // and `{parser: \"json5\"}`, double quotes are always used for strings.\n-    // This effectively allows using the `json5` parser for “JSON with comments and trailing commas”.\n-    // See https://github.com/prettier/prettier/pull/10323\n-    // See https://github.com/prettier/prettier/pull/15831#discussion_r1431010636\n-    (options.parser === \"json5\" &&\n-      options.quoteProps === \"preserve\" &&\n-      !options.singleQuote)\n+    options.parser === \"json-stringify\"\n   ) {\n     enclosingQuote = DOUBLE_QUOTE;\n   } else if (options.__isInHtmlAttribute) {\n",
+        "appliedDiff": "diff --git a/src/utilities/print-string.js b/src/utilities/print-string.js\nindex 954800660..0e260b760 100644\n--- a/src/utilities/print-string.js\n+++ b/src/utilities/print-string.js\n@@ -21,16 +21,7 @@ function printString(raw, options) {\n   if (\n     options.parser === \"json\" ||\n     options.parser === \"jsonc\" ||\n-    options.parser === \"json-stringify\" ||\n-    // This was added before we have the `jsonc` parser\n-    // If `{quoteProps: \"preserve\"}` and `{singleQuote: false}` (default value),\n-    // and `{parser: \"json5\"}`, double quotes are always used for strings.\n-    // This effectively allows using the `json5` parser for “JSON with comments and trailing commas”.\n-    // See https://github.com/prettier/prettier/pull/10323\n-    // See https://github.com/prettier/prettier/pull/15831#discussion_r1431010636\n-    (options.parser === \"json5\" &&\n-      options.quoteProps === \"preserve\" &&\n-      !options.singleQuote)\n+    options.parser === \"json-stringify\"\n   ) {\n     enclosingQuote = DOUBLE_QUOTE;\n   } else if (options.__isInHtmlAttribute) {\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2024-01-02T02:59:34.000Z",
+          "fixedAt": "2024-01-02T02:59:34.000Z",
+          "outlivedDays": 1084
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 47936,
+        "patchedDurationMs": 48863,
+        "failingOutput": "nested-quotes.json - {\"quoteProps\":\"preserve\"} > format\n    Error: expect(received).toMatchSnapshot()\n    \n    Snapshot name: `nested-quotes.json - {\"quoteProps\":\"preserve\"} format 1`\n    \n    - Snapshot  - 2\n    + Received  + 2\n    \n    @@ -21,15 +21,15 @@\n      {\n        \"allOn\": \"Single\",\n        \"Line\": \"example\",\n        \"noSpace\": true,\n        \"quote\": {\n    -     \"singleQuote\": \"exa\\\"mple\",\n    +     \"singleQuote\": 'exa\"mple',\n          \"indented\": true,\n        },\n        \"phoneNumbers\": [\n    -     { \"type'\": \"home\", \"number\\\"\": \"212 555-1234\" },\n    +     { \"type'\": \"home\", 'number\"': \"212 555-1234\" },\n          { \"type\": \"office\", \"trailing\": \"commas by accident\" },\n        ],\n      }\n    \n      ================================================================================\n        at file:///private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-WQY2bm/copy/tests/config/format-test/test-format.js:47:7\n        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n        at async onMessage (file:///Users/malay/dev/projects/night-shift/crew/prettier/node_modules/tinypool/dist/entry/process.js:39:18)\n\n\nSnapshot Summary\n › 1 snapshot failed from 1 test suite. Inspect your code changes or run `npm test -- -u` to update them.\n\nTest Suites: 1 failed, 1622 passed, 1623 total\nTests:       1 failed, 5 skipped, 34711 passed, 34717 total\nSnapshots:   1 failed, 14748 passed, 14749 total\nTime:        48.318 s\nRan all test suites.\n"
+      }
+    }
+  ],
+  "finished": "2026-12-21T11:31:33.336Z"
+}

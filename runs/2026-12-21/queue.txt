@@ -1,0 +1,7 @@
+# Temporary night shift queue: <path> | <test command> | <minutes> | <setup command>
+/Users/malay/dev/projects/night-shift/crew/prettier | npm test
+/Users/malay/dev/projects/night-shift/crew/pip | env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pip/bin/python -m pytest tests/unit -q -n 8 -p no:cacheprovider
+/Users/malay/dev/projects/night-shift/crew/jsdom | npx mocha test/api/ | | npm run prepare
+/Users/malay/dev/projects/night-shift/crew/terser | npm test | | npm run build
+/Users/malay/dev/projects/night-shift/crew/eslint | npx mocha tests/lib/**/*.js
+/Users/malay/dev/projects/night-shift/crew/mypy | env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 8 -p no:cacheprovider | 30

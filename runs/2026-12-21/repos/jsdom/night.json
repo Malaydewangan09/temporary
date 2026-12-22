@@ -1,0 +1,782 @@
+{
+  "started": "2026-12-21T11:39:26.831Z",
+  "hours": 6.5,
+  "candidates": [
+    {
+      "id": "lib/jsdom/living/css/properties/shorthands.js:151:w3c/csswg-drafts/issue/6894",
+      "record": {
+        "file": "lib/jsdom/living/css/properties/shorthands.js",
+        "line": 151,
+        "comment": "// https://drafts.csswg.org/cssom-1/#concept-shorthands-preferred-order\n// https://github.com/w3c/csswg-drafts/issues/6894\n//\n// Map([Shorthand, Longhands])\n// Longhands => [Declarable, ResetOnly]\n//\n// The shorthands are manually sorted in their preferred order, as required by\n// the procedures to serialize a CSS value and declaration block. Those excluded\n// from this order are preserved here but are skipped in these procedures.\n//\n// The longhands are manually sorted in their canonical order (defined in the\n// shorthand definition table).",
+        "owner": "w3c",
+        "repo": "csswg-drafts",
+        "number": 6894,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Define canonical order of longhand properties",
+        "closed_at": "2022-09-01T10:22:13Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/lib/jsdom/living/css/properties/shorthands.js b/lib/jsdom/living/css/properties/shorthands.js\n--- a/lib/jsdom/living/css/properties/shorthands.js\n+++ b/lib/jsdom/living/css/properties/shorthands.js\n@@ -148,18 +148,6 @@ const timelineTrigger = [\n   ...timelineTriggerActiveRange,\n ];\n \n-// https://drafts.csswg.org/cssom-1/#concept-shorthands-preferred-order\n-// https://github.com/w3c/csswg-drafts/issues/6894\n-//\n-// Map([Shorthand, Longhands])\n-// Longhands => [Declarable, ResetOnly]\n-//\n-// The shorthands are manually sorted in their preferred order, as required by\n-// the procedures to serialize a CSS value and declaration block. Those excluded\n-// from this order are preserved here but are skipped in these procedures.\n-//\n-// The longhands are manually sorted in their canonical order (defined in the\n-// shorthand definition table).\n module.exports = new Map([\n   [\"all\", [all]],\n   [\n",
+        "appliedDiff": "diff --git a/lib/jsdom/living/css/properties/shorthands.js b/lib/jsdom/living/css/properties/shorthands.js\nindex dcc98db5c..2528e76b8 100644\n--- a/lib/jsdom/living/css/properties/shorthands.js\n+++ b/lib/jsdom/living/css/properties/shorthands.js\n@@ -148,18 +148,6 @@ const timelineTrigger = [\n   ...timelineTriggerActiveRange,\n ];\n \n-// https://drafts.csswg.org/cssom-1/#concept-shorthands-preferred-order\n-// https://github.com/w3c/csswg-drafts/issues/6894\n-//\n-// Map([Shorthand, Longhands])\n-// Longhands => [Declarable, ResetOnly]\n-//\n-// The shorthands are manually sorted in their preferred order, as required by\n-// the procedures to serialize a CSS value and declaration block. Those excluded\n-// from this order are preserved here but are skipped in these procedures.\n-//\n-// The longhands are manually sorted in their canonical order (defined in the\n-// shorthand definition table).\n module.exports = new Map([\n   [\"all\", [all]],\n   [\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2026-10-26T11:31:43.000Z",
+          "fixedAt": "2022-09-01T10:22:13.000Z",
+          "outlivedDays": 1572
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 8229,
+        "patchedDurationMs": 7992
+      }
+    },
+    {
+      "id": "lib/jsdom/living/events/Event-impl.js:88:whatwg/dom/issue/684",
+      "record": {
+        "file": "lib/jsdom/living/events/Event-impl.js",
+        "line": 88,
+        "comment": "// https://dom.spec.whatwg.org/#dom-event-composedpath\n  // Current implementation is based of https://whatpr.org/dom/699.html#dom-event-composedpath\n  // due to a bug in composed path implementation https://github.com/whatwg/dom/issues/684",
+        "owner": "whatwg",
+        "repo": "dom",
+        "number": 684,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "composedPath() is wrong",
+        "closed_at": "2018-11-27T10:38:59Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/lib/jsdom/living/events/Event-impl.js b/lib/jsdom/living/events/Event-impl.js\n--- a/lib/jsdom/living/events/Event-impl.js\n+++ b/lib/jsdom/living/events/Event-impl.js\n@@ -85,9 +85,6 @@ class EventImpl {\n     this._setTheCanceledFlag();\n   }\n \n-  // https://dom.spec.whatwg.org/#dom-event-composedpath\n-  // Current implementation is based of https://whatpr.org/dom/699.html#dom-event-composedpath\n-  // due to a bug in composed path implementation https://github.com/whatwg/dom/issues/684\n   composedPath() {\n     const composedPath = [];\n",
+        "appliedDiff": "diff --git a/lib/jsdom/living/events/Event-impl.js b/lib/jsdom/living/events/Event-impl.js\nindex 144ca4e86..991e6feef 100644\n--- a/lib/jsdom/living/events/Event-impl.js\n+++ b/lib/jsdom/living/events/Event-impl.js\n@@ -85,9 +85,6 @@ class EventImpl {\n     this._setTheCanceledFlag();\n   }\n \n-  // https://dom.spec.whatwg.org/#dom-event-composedpath\n-  // Current implementation is based of https://whatpr.org/dom/699.html#dom-event-composedpath\n-  // due to a bug in composed path implementation https://github.com/whatwg/dom/issues/684\n   composedPath() {\n     const composedPath = [];\n \n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2018-10-08T02:58:44.000Z",
+          "fixedAt": "2018-11-27T10:38:59.000Z",
+          "outlivedDays": 2946
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 7960,
+        "patchedDurationMs": 7949
+      }
+    },
+    {
+      "id": "lib/jsdom/living/fetch/header-list.js:3:whatwg/fetch/pull-request/476",
+      "record": {
+        "file": "lib/jsdom/living/fetch/header-list.js",
+        "line": 3,
+        "comment": "/**\n * Provides utility functions for efficiently managing a collection of headers. Corresponds to\n * https://fetch.spec.whatwg.org/#concept-header-list.\n *\n * Notably, unlike `Headers`, this allows retrieving the original casing of header names and does no normalization of\n * inputs, which is important for implementing `XMLHttpRequest`. See discussions on, e.g.,\n * https://github.com/whatwg/fetch/pull/476.\n *\n */",
+        "owner": "whatwg",
+        "repo": "fetch",
+        "number": 476,
+        "kind": "pull-request",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Stop lowercasing header names",
+        "closed_at": "2017-02-22T11:01:23Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The comment documents intentional behavior and is not a workaround for the linked issue.",
+        "age": {
+          "writtenAt": "2019-05-12T22:12:56.000Z",
+          "fixedAt": "2017-02-22T11:01:23.000Z",
+          "outlivedDays": 3589
+        }
+      }
+    },
+    {
+      "id": "lib/jsdom/living/helpers/abort-controller.js:3:nodejs/node/issue/65995",
+      "record": {
+        "file": "lib/jsdom/living/helpers/abort-controller.js",
+        "line": 3,
+        "comment": "// Link an operation's controller to its enclosing lifetimes. Callers must invoke the returned function when the\n// operation finishes, so a document's long-lived signal does not retain completed operations through these listeners.\n//\n// TODO: replace this linking machinery with `AbortSignal.any()` once we no longer support Node.js versions\n// affected by https://github.com/nodejs/node/issues/65995. Explicit subscriptions prevent cancellation from being lost\n// when an aborted source is garbage-collected.",
+        "owner": "nodejs",
+        "repo": "node",
+        "number": 65995,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "`AbortSignal.any()` can lose an abort when its source is garbage-collected",
+        "closed_at": "2026-09-16T06:50:15Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Removing the explicit listener linking is unsafe because no equivalent replacement preserving controller cancellation and cleanup is provided.",
+        "age": {
+          "writtenAt": "2026-09-21T08:32:54.000Z",
+          "fixedAt": "2026-09-16T06:50:15.000Z",
+          "outlivedDays": 96
+        }
+      }
+    },
+    {
+      "id": "lib/jsdom/browser/parser/html.js:40:inikulin/parse5/issue/285",
+      "record": {
+        "file": "lib/jsdom/browser/parser/html.js",
+        "line": 40,
+        "comment": "// Since the createElement hook doesn't provide the parent element, we keep track of this using _currentElement:\n    // https://github.com/inikulin/parse5/issues/285.",
+        "owner": "inikulin",
+        "repo": "parse5",
+        "number": 285,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Exposing parentElement on treeAdapter.createElement ",
+        "closed_at": "2022-02-12T18:25:16Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Removing `_currentElement` initialization alone is unsafe because the surrounding code still depends on it and no replacement parent-element API usage is shown.",
+        "age": {
+          "writtenAt": "2019-03-10T01:38:22.000Z",
+          "fixedAt": "2022-02-12T18:25:16.000Z",
+          "outlivedDays": 1772
+        }
+      }
+    },
+    {
+      "id": "lib/jsdom/living/css/parse/language.js:85:w3c/csswg-drafts/issue/4154",
+      "record": {
+        "file": "lib/jsdom/living/css/parse/language.js",
+        "line": 85,
+        "comment": "// CSS requires extlang form: `yue` becomes `zh-yue`, so `:lang(zh)` matches Cantonese.\n  // https://github.com/w3c/csswg-drafts/issues/4154#issuecomment-3818950415",
+        "owner": "w3c",
+        "repo": "csswg-drafts",
+        "number": 4154,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Consider Canonicalization of language tags in :lang() selector maching",
+        "closed_at": "2026-01-29T16:55:53Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/lib/jsdom/living/css/parse/language.js b/lib/jsdom/living/css/parse/language.js\n--- a/lib/jsdom/living/css/parse/language.js\n+++ b/lib/jsdom/living/css/parse/language.js\n@@ -82,11 +82,6 @@ const canonicalizeLanguageTag = (tag, wildcard) => {\n   if (wildcard) {\n     return serialized.replace(/^und/, \"*\");\n   }\n-  // CSS requires extlang form: `yue` becomes `zh-yue`, so `:lang(zh)` matches Cantonese.\n-  // https://github.com/w3c/csswg-drafts/issues/4154#issuecomment-3818950415\n-  if (Object.hasOwn(extlangs, tag.language)) {\n-    return `${extlangs[tag.language]}-${serialized}`;\n-  }\n   return serialized;\n };\n",
+        "appliedDiff": "diff --git a/lib/jsdom/living/css/parse/language.js b/lib/jsdom/living/css/parse/language.js\nindex e0792c2ce..11184f347 100644\n--- a/lib/jsdom/living/css/parse/language.js\n+++ b/lib/jsdom/living/css/parse/language.js\n@@ -82,11 +82,6 @@ exports.parseLanguageTag = (input, allowWildcard = false) => {\n   if (wildcard) {\n     return serialized.replace(/^und/, \"*\");\n   }\n-  // CSS requires extlang form: `yue` becomes `zh-yue`, so `:lang(zh)` matches Cantonese.\n-  // https://github.com/w3c/csswg-drafts/issues/4154#issuecomment-3818950415\n-  if (Object.hasOwn(extlangs, tag.language)) {\n-    return `${extlangs[tag.language]}-${serialized}`;\n-  }\n   return serialized;\n };\n \n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2026-12-10T06:48:52.000Z",
+          "fixedAt": "2026-01-29T16:55:53.000Z",
+          "outlivedDays": 325
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 7988,
+        "patchedDurationMs": 8034
+      }
+    },
+    {
+      "id": "lib/jsdom/living/domparsing/parse5-adapter-serialization.js:28:inikulin/parse5/issue/231",
+      "record": {
+        "file": "lib/jsdom/living/domparsing/parse5-adapter-serialization.js",
+        "line": 28,
+        "comment": "// https://github.com/inikulin/parse5/issues/231",
+        "owner": "inikulin",
+        "repo": "parse5",
+        "number": 231,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Please clearly document what an adapter's getTagName should return",
+        "closed_at": "2026-12-18T07:49:25Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The linked issue only documents the expected behavior, so changing `_qualifiedName` is unsafe without confirming the required adapter semantics.",
+        "age": {
+          "writtenAt": "2026-10-28T04:47:49.000Z",
+          "fixedAt": "2026-12-18T07:49:25.000Z",
+          "outlivedDays": 3
+        }
+      }
+    },
+    {
+      "id": "lib/jsdom/living/geometry/DOMRectReadOnly-impl.js:35:w3c/fxtf-drafts/issue/222",
+      "record": {
+        "file": "lib/jsdom/living/geometry/DOMRectReadOnly-impl.js",
+        "line": 35,
+        "comment": "// We use Math.min's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222",
+        "owner": "w3c",
+        "repo": "fxtf-drafts",
+        "number": 222,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "[geometry] DOMRect: use of unrestricted doubles - min(x, NaN)",
+        "closed_at": "2020-04-01T00:08:34Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js b/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n--- a/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n+++ b/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n@@ -32,7 +32,6 @@ class DOMRectReadOnlyImpl {\n \n   get top() {\n     const { height, y } = this;\n-    // We use Math.min's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.min(y, y + height);\n   }\n \n@@ -40,7 +39,6 @@ class DOMRectReadOnlyImpl {\n \n   get right() {\n     const { width, x } = this;\n-    // We use Math.max's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.max(x, x + width);\n   }\n \n@@ -46,7 +44,6 @@ class DOMRectReadOnlyImpl {\n \n   get bottom() {\n     const { height, y } = this;\n-    // We use Math.max's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.max(y, y + height);\n   }\n \n@@ -52,7 +49,6 @@ class DOMRectReadOnlyImpl {\n \n   get left() {\n     const { width, x } = this;\n-    // We use Math.min's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.min(x, x + width);\n   }\n }\n",
+        "appliedDiff": "diff --git a/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js b/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\nindex 704951ae7..0d0535e3d 100644\n--- a/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n+++ b/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n@@ -32,25 +32,21 @@ class DOMRectReadOnlyImpl {\n \n   get top() {\n     const { height, y } = this;\n-    // We use Math.min's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.min(y, y + height);\n   }\n \n   get right() {\n     const { width, x } = this;\n-    // We use Math.max's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.max(x, x + width);\n   }\n \n   get bottom() {\n     const { height, y } = this;\n-    // We use Math.max's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.max(y, y + height);\n   }\n \n   get left() {\n     const { width, x } = this;\n-    // We use Math.min's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.min(x, x + width);\n   }\n }\n",
+        "applyMode": "loose",
+        "age": {
+          "writtenAt": "2023-05-27T06:10:36.000Z",
+          "fixedAt": "2020-04-01T00:08:34.000Z",
+          "outlivedDays": 2455
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 7971,
+        "patchedDurationMs": 8016
+      }
+    },
+    {
+      "id": "lib/jsdom/living/geometry/DOMRectReadOnly-impl.js:41:w3c/fxtf-drafts/issue/222",
+      "record": {
+        "file": "lib/jsdom/living/geometry/DOMRectReadOnly-impl.js",
+        "line": 41,
+        "comment": "// We use Math.max's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222",
+        "owner": "w3c",
+        "repo": "fxtf-drafts",
+        "number": 222,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "[geometry] DOMRect: use of unrestricted doubles - min(x, NaN)",
+        "closed_at": "2020-04-01T00:08:34Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js b/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n--- a/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n+++ b/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n@@ -38,7 +38,6 @@ class DOMRectReadOnlyImpl {\n \n   get right() {\n     const { width, x } = this;\n-    // We use Math.max's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.max(x, x + width);\n   }\n",
+        "appliedDiff": "diff --git a/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js b/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\nindex 704951ae7..4889eaf00 100644\n--- a/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n+++ b/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n@@ -38,7 +38,6 @@ class DOMRectReadOnlyImpl {\n \n   get right() {\n     const { width, x } = this;\n-    // We use Math.max's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.max(x, x + width);\n   }\n \n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2023-05-27T06:10:36.000Z",
+          "fixedAt": "2020-04-01T00:08:34.000Z",
+          "outlivedDays": 2455
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 8163,
+        "patchedDurationMs": 8090
+      }
+    },
+    {
+      "id": "lib/jsdom/living/geometry/DOMRectReadOnly-impl.js:47:w3c/fxtf-drafts/issue/222",
+      "record": {
+        "file": "lib/jsdom/living/geometry/DOMRectReadOnly-impl.js",
+        "line": 47,
+        "comment": "// We use Math.max's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222",
+        "owner": "w3c",
+        "repo": "fxtf-drafts",
+        "number": 222,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "[geometry] DOMRect: use of unrestricted doubles - min(x, NaN)",
+        "closed_at": "2020-04-01T00:08:34Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js b/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n--- a/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n+++ b/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n@@ -32,7 +32,6 @@ class DOMRectReadOnlyImpl {\n \n   get top() {\n     const { height, y } = this;\n-    // We use Math.min's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.min(y, y + height);\n   }\n \n@@ -40,7 +39,6 @@ class DOMRectReadOnlyImpl {\n \n   get right() {\n     const { width, x } = this;\n-    // We use Math.max's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.max(x, x + width);\n   }\n \n@@ -46,7 +44,6 @@ class DOMRectReadOnlyImpl {\n \n   get bottom() {\n     const { height, y } = this;\n-    // We use Math.max's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.max(y, y + height);\n   }\n \n@@ -52,7 +49,6 @@ class DOMRectReadOnlyImpl {\n \n   get left() {\n     const { width, x } = this;\n-    // We use Math.min's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.min(x, x + width);\n   }\n",
+        "appliedDiff": "diff --git a/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js b/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\nindex 704951ae7..0d0535e3d 100644\n--- a/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n+++ b/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n@@ -32,25 +32,21 @@ class DOMRectReadOnlyImpl {\n \n   get top() {\n     const { height, y } = this;\n-    // We use Math.min's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.min(y, y + height);\n   }\n \n   get right() {\n     const { width, x } = this;\n-    // We use Math.max's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.max(x, x + width);\n   }\n \n   get bottom() {\n     const { height, y } = this;\n-    // We use Math.max's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.max(y, y + height);\n   }\n \n   get left() {\n     const { width, x } = this;\n-    // We use Math.min's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.min(x, x + width);\n   }\n }\n",
+        "applyMode": "loose",
+        "age": {
+          "writtenAt": "2023-05-27T06:10:36.000Z",
+          "fixedAt": "2020-04-01T00:08:34.000Z",
+          "outlivedDays": 2455
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 8168,
+        "patchedDurationMs": 8034
+      }
+    },
+    {
+      "id": "lib/jsdom/living/geometry/DOMRectReadOnly-impl.js:53:w3c/fxtf-drafts/issue/222",
+      "record": {
+        "file": "lib/jsdom/living/geometry/DOMRectReadOnly-impl.js",
+        "line": 53,
+        "comment": "// We use Math.min's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222",
+        "owner": "w3c",
+        "repo": "fxtf-drafts",
+        "number": 222,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "[geometry] DOMRect: use of unrestricted doubles - min(x, NaN)",
+        "closed_at": "2020-04-01T00:08:34Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js b/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n--- a/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n+++ b/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n@@ -32,7 +32,6 @@ class DOMRectReadOnlyImpl {\n   get top() {\n     const { height, y } = this;\n-    // We use Math.min's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.min(y, y + height);\n   }\n",
+        "appliedDiff": "diff --git a/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js b/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\nindex 704951ae7..3253518db 100644\n--- a/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n+++ b/lib/jsdom/living/geometry/DOMRectReadOnly-impl.js\n@@ -32,7 +32,6 @@ class DOMRectReadOnlyImpl {\n \n   get top() {\n     const { height, y } = this;\n-    // We use Math.min's built-in NaN handling: https://github.com/w3c/fxtf-drafts/issues/222\n     return Math.min(y, y + height);\n   }\n \n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2023-05-27T06:10:36.000Z",
+          "fixedAt": "2020-04-01T00:08:34.000Z",
+          "outlivedDays": 2455
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 8633,
+        "patchedDurationMs": 8398
+      }
+    },
+    {
+      "id": "lib/jsdom/living/helpers/document-named-properties.js:5:whatwg/html/issue/12787",
+      "record": {
+        "file": "lib/jsdom/living/helpers/document-named-properties.js",
+        "line": 5,
+        "comment": "// The elements that can contribute a document's named properties.\n// https://html.spec.whatwg.org/multipage/dom.html#dom-document-nameditem-filter\n// For object and embed elements, we intentionally follow Firefox by not filtering on exposedness.\n// https://github.com/whatwg/html/issues/12787",
+        "owner": "whatwg",
+        "repo": "html",
+        "number": 12787,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Simplify `<object>`/`<embed>` exposedness for document named properties",
+        "closed_at": "2026-08-24T14:25:05Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/lib/jsdom/living/helpers/document-named-properties.js b/lib/jsdom/living/helpers/document-named-properties.js\nindex 0000000..0000000 100644\n--- a/lib/jsdom/living/helpers/document-named-properties.js\n+++ b/lib/jsdom/living/helpers/document-named-properties.js\n@@ -4,8 +4,6 @@ const { HTML_NS } = require(\"./namespaces\");\n \n // The elements that can contribute a document's named properties.\n // https://html.spec.whatwg.org/multipage/dom.html#dom-document-nameditem-filter\n-// For object and embed elements, we intentionally follow Firefox by not filtering on exposedness.\n-// https://github.com/whatwg/html/issues/12787\n const NAMED_PROPERTY_LOCAL_NAMES = new Set([\"embed\", \"form\", \"iframe\", \"img\", \"object\"]);\n exports.NAMED_PROPERTY_LOCAL_NAMES = NAMED_PROPERTY_LOCAL_NAMES;\n",
+        "appliedDiff": "diff --git a/lib/jsdom/living/helpers/document-named-properties.js b/lib/jsdom/living/helpers/document-named-properties.js\nindex aa9cd988d..5f9d0a033 100644\n--- a/lib/jsdom/living/helpers/document-named-properties.js\n+++ b/lib/jsdom/living/helpers/document-named-properties.js\n@@ -4,8 +4,6 @@ const { HTML_NS } = require(\"./namespaces\");\n \n // The elements that can contribute a document's named properties.\n // https://html.spec.whatwg.org/multipage/dom.html#dom-document-nameditem-filter\n-// For object and embed elements, we intentionally follow Firefox by not filtering on exposedness.\n-// https://github.com/whatwg/html/issues/12787\n const NAMED_PROPERTY_LOCAL_NAMES = new Set([\"embed\", \"form\", \"iframe\", \"img\", \"object\"]);\n exports.NAMED_PROPERTY_LOCAL_NAMES = NAMED_PROPERTY_LOCAL_NAMES;\n \n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2026-10-04T06:40:46.000Z",
+          "fixedAt": "2026-08-24T14:25:05.000Z",
+          "outlivedDays": 118
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 8522,
+        "patchedDurationMs": 8765
+      }
+    },
+    {
+      "id": "lib/jsdom/living/helpers/encoding.js:2:ExodusOSS/bytes/issue/17",
+      "record": {
+        "file": "lib/jsdom/living/helpers/encoding.js",
+        "line": 2,
+        "comment": "// Small wrapper around Node.js's native `TextEncoder`/`TextDecoder`to expose functions with names matching the\n// Encoding Standard, so it's more obvious what to use when implementing specs. See also discussion at\n// https://github.com/ExodusOSS/bytes/issues/17.\n//\n// Note that we could also use `@exodus/bytes` instead of Node.js's native `TextEncoder`/`TextDecoder`. This could give\n// benefits on non-Node.js environments. But, on Node.js, `@exodus/bytes` just delegates to the native classes, plus\n// adds some extra type checks that we don't want. Per the discussion above, it fixes some bugs, but they are not\n// relevant for our use cases.",
+        "owner": "ExodusOSS",
+        "repo": "bytes",
+        "number": 17,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Missing UTF-8 decode that passes through BOM but replaces surrogates",
+        "closed_at": "2026-01-28T08:11:39Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The comment documents intentional native TextEncoder/TextDecoder wrappers, not a workaround for the linked issue.",
+        "age": {
+          "writtenAt": "2026-01-16T02:23:29.000Z",
+          "fixedAt": "2026-01-28T08:11:39.000Z",
+          "outlivedDays": 327
+        }
+      }
+    },
+    {
+      "id": "lib/jsdom/living/helpers/focusing.js:193:whatwg/html/pull-request/13157",
+      "record": {
+        "file": "lib/jsdom/living/helpers/focusing.js",
+        "line": 193,
+        "comment": "// https://html.spec.whatwg.org/multipage/interaction.html#unfocusing-steps\n// With https://github.com/whatwg/html/pull/13157, which allows blurring a target that is no longer focusable.",
+        "owner": "whatwg",
+        "repo": "html",
+        "number": 13157,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Allow blur() after an element becomes non-focusable",
+        "closed_at": "2026-11-26T00:20:01Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/lib/jsdom/living/helpers/focusing.js b/lib/jsdom/living/helpers/focusing.js\n--- a/lib/jsdom/living/helpers/focusing.js\n+++ b/lib/jsdom/living/helpers/focusing.js\n@@ -191,7 +191,6 @@ exports.focusingSteps = (newFocusTarget, fallbackTarget) => {\n };\n \n // https://html.spec.whatwg.org/multipage/interaction.html#unfocusing-steps\n-// With https://github.com/whatwg/html/pull/13157, which allows blurring a target that is no longer focusable.\n exports.unfocusingSteps = (oldFocusTarget) => {\n   // TODO: Resolve shadow hosts with `delegatesFocus` to the currently focused area when appropriate.\n   // TODO: Return if the old focus target is inert.\n",
+        "appliedDiff": "diff --git a/lib/jsdom/living/helpers/focusing.js b/lib/jsdom/living/helpers/focusing.js\nindex 07199f590..0ca25d7f8 100644\n--- a/lib/jsdom/living/helpers/focusing.js\n+++ b/lib/jsdom/living/helpers/focusing.js\n@@ -191,7 +191,6 @@ exports.focusingSteps = (newFocusTarget, fallbackTarget) => {\n };\n \n // https://html.spec.whatwg.org/multipage/interaction.html#unfocusing-steps\n-// With https://github.com/whatwg/html/pull/13157, which allows blurring a target that is no longer focusable.\n exports.unfocusingSteps = (oldFocusTarget) => {\n   // TODO: Resolve shadow hosts with `delegatesFocus` to the currently focused area when appropriate.\n   // TODO: Return if the old focus target is inert.\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2026-09-21T11:52:53.000Z",
+          "fixedAt": "2026-11-26T00:20:01.000Z",
+          "outlivedDays": 25
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 9184,
+        "patchedDurationMs": 8160
+      }
+    },
+    {
+      "id": "lib/jsdom/living/helpers/focusing.js:222:whatwg/html/pull-request/13163",
+      "record": {
+        "file": "lib/jsdom/living/helpers/focusing.js",
+        "line": 222,
+        "comment": "// https://github.com/whatwg/html/pull/13163: return false when the node navigable is null.",
+        "owner": "whatwg",
+        "repo": "html",
+        "number": 13163,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Handle null node navigables in the has focus steps",
+        "closed_at": "2026-11-03T14:25:42Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/lib/jsdom/living/helpers/focusing.js b/lib/jsdom/living/helpers/focusing.js\n--- a/lib/jsdom/living/helpers/focusing.js\n+++ b/lib/jsdom/living/helpers/focusing.js\n@@ -219,10 +219,6 @@ exports.focusFixup = (document) => {\n // https://html.spec.whatwg.org/multipage/interaction.html#has-focus-steps\n exports.hasFocusSteps = (target) => {\n-  // https://github.com/whatwg/html/pull/13163: return false when the node navigable is null.\n-  if (target._defaultView === null || target._isDestroyed) {\n-    return false;\n-  }\n-\n   // TODO: Check system focus when jsdom models it. For now, assume the top-level traversable has system focus.\n   let candidate = getTopDocument(target);\n   while (true) {\n",
+        "appliedDiff": "diff --git a/lib/jsdom/living/helpers/focusing.js b/lib/jsdom/living/helpers/focusing.js\nindex 07199f590..36ffa48ed 100644\n--- a/lib/jsdom/living/helpers/focusing.js\n+++ b/lib/jsdom/living/helpers/focusing.js\n@@ -219,11 +219,6 @@ exports.focusFixup = (document) => {\n \n // https://html.spec.whatwg.org/multipage/interaction.html#has-focus-steps\n exports.hasFocusSteps = (target) => {\n-  // https://github.com/whatwg/html/pull/13163: return false when the node navigable is null.\n-  if (target._defaultView === null || target._isDestroyed) {\n-    return false;\n-  }\n-\n   // TODO: Check system focus when jsdom models it. For now, assume the top-level traversable has system focus.\n   let candidate = getTopDocument(target);\n   while (true) {\n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2026-10-30T06:47:59.000Z",
+          "fixedAt": "2026-11-03T14:25:42.000Z",
+          "outlivedDays": 47
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 8338,
+        "patchedDurationMs": 8097
+      }
+    },
+    {
+      "id": "lib/jsdom/living/nodes/HTMLDetailsElement-impl.js:27:whatwg/html/pull-request/13310",
+      "record": {
+        "file": "lib/jsdom/living/nodes/HTMLDetailsElement-impl.js",
+        "line": 27,
+        "comment": "// Clear before dispatch to match browsers; the spec currently clears afterward.\n        // https://github.com/whatwg/html/pull/13310",
+        "owner": "whatwg",
+        "repo": "html",
+        "number": 13310,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Clear toggle task trackers before dispatch",
+        "closed_at": "2026-12-11T23:17:30Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/lib/jsdom/living/nodes/HTMLDetailsElement-impl.js b/lib/jsdom/living/nodes/HTMLDetailsElement-impl.js\n--- a/lib/jsdom/living/nodes/HTMLDetailsElement-impl.js\n+++ b/lib/jsdom/living/nodes/HTMLDetailsElement-impl.js\n@@ -24,10 +24,8 @@ class HTMLDetailsElementImpl extends HTMLElementImpl {\n     const controller = new AbortController();\n     this._globalObject._document._queueATask(\n       () => {\n-        // Clear before dispatch to match browsers; the spec currently clears afterward.\n-        // https://github.com/whatwg/html/pull/13310\n-        this._detailsToggleTaskTracker = null;\n         fireAnEvent(\"toggle\", this, ToggleEvent, { oldState, newState });\n+        this._detailsToggleTaskTracker = null;\n       },\n       { signal: controller.signal },\n     );\n",
+        "appliedDiff": "diff --git a/lib/jsdom/living/nodes/HTMLDetailsElement-impl.js b/lib/jsdom/living/nodes/HTMLDetailsElement-impl.js\nindex d7b87974f..f20d0d932 100644\n--- a/lib/jsdom/living/nodes/HTMLDetailsElement-impl.js\n+++ b/lib/jsdom/living/nodes/HTMLDetailsElement-impl.js\n@@ -24,10 +24,8 @@ class HTMLDetailsElementImpl extends HTMLElementImpl {\n     const controller = new AbortController();\n     this._globalObject._document._queueATask(\n       () => {\n-        // Clear before dispatch to match browsers; the spec currently clears afterward.\n-        // https://github.com/whatwg/html/pull/13310\n-        this._detailsToggleTaskTracker = null;\n         fireAnEvent(\"toggle\", this, ToggleEvent, { oldState, newState });\n+        this._detailsToggleTaskTracker = null;\n       },\n       { signal: controller.signal },\n     );\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2026-11-21T10:03:41.000Z",
+          "fixedAt": "2026-12-11T23:17:30.000Z",
+          "outlivedDays": 9
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 8068,
+        "patchedDurationMs": 8037
+      }
+    },
+    {
+      "id": "lib/jsdom/living/nodes/HTMLFrameElement-impl.js:246:whatwg/html/pull-request/12925",
+      "record": {
+        "file": "lib/jsdom/living/nodes/HTMLFrameElement-impl.js",
+        "line": 246,
+        "comment": "// https://html.spec.whatwg.org/multipage/iframe-embed-object.html#the-iframe-element\n  // For `frame`, follow https://github.com/whatwg/html/pull/12925: create its child navigable in\n  // post-connection steps, including when connected inside a shadow tree.",
+        "owner": "whatwg",
+        "repo": "html",
+        "number": 12925,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Align frame connection steps with iframe",
+        "closed_at": "2026-09-21T11:45:41Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/lib/jsdom/living/nodes/HTMLFrameElement-impl.js b/lib/jsdom/living/nodes/HTMLFrameElement-impl.js\nindex 0000000..0000000 100644\n--- a/lib/jsdom/living/nodes/HTMLFrameElement-impl.js\n+++ b/lib/jsdom/living/nodes/HTMLFrameElement-impl.js\n@@ -243,14 +243,6 @@ class HTMLFrameElementImpl extends HTMLElementImpl {\n     refreshAccessors(this._ownerDocument);\n   }\n \n-  // https://html.spec.whatwg.org/multipage/iframe-embed-object.html#the-iframe-element\n-  // For `frame`, follow https://github.com/whatwg/html/pull/12925: create its child navigable in\n-  // post-connection steps, including when connected inside a shadow tree.\n-  _htmlElementPostConnectionSteps() {\n-    if (this._ownerDocument._defaultView) {\n-      loadFrame(this, true);\n-    }\n-  }\n-\n   get contentDocument() {\n     return this._contentDocument;\n   }\n",
+        "appliedDiff": "diff --git a/lib/jsdom/living/nodes/HTMLFrameElement-impl.js b/lib/jsdom/living/nodes/HTMLFrameElement-impl.js\nindex d3f735326..a28a83904 100644\n--- a/lib/jsdom/living/nodes/HTMLFrameElement-impl.js\n+++ b/lib/jsdom/living/nodes/HTMLFrameElement-impl.js\n@@ -243,15 +243,6 @@ class HTMLFrameElementImpl extends HTMLElementImpl {\n     refreshAccessors(this._ownerDocument);\n   }\n \n-  // https://html.spec.whatwg.org/multipage/iframe-embed-object.html#the-iframe-element\n-  // For `frame`, follow https://github.com/whatwg/html/pull/12925: create its child navigable in\n-  // post-connection steps, including when connected inside a shadow tree.\n-  _htmlElementPostConnectionSteps() {\n-    if (this._ownerDocument._defaultView) {\n-      loadFrame(this, true);\n-    }\n-  }\n-\n   get contentDocument() {\n     return this._contentDocument;\n   }\n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2026-09-12T02:33:43.000Z",
+          "fixedAt": "2026-09-21T11:45:41.000Z",
+          "outlivedDays": 90
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 8303,
+        "patchedDurationMs": 46251,
+        "failingOutput": "      at process.processTimers (node:internal/timers:541:7)\n\n  37) API: resource loading configuration\n       userAgent option\n         should inherit the default user agent to iframes:\n     TypeError: Cannot read properties of undefined (reading 'navigator')\n      at /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4WGuQO/copy/test/api/resources.js:686:41\n      at $mochaNoSugar$runUserTestFunc (/Users/malay/dev/projects/night-shift/crew/jsdom/node_modules/mocha-sugar-free/lib/mocha-sugar-free.js:64:35)\n      at Context.$mochaNoSugar (/Users/malay/dev/projects/night-shift/crew/jsdom/node_modules/mocha-sugar-free/lib/mocha-sugar-free.js:267:32)\n      at process.processImmediate (node:internal/timers:504:21)\n\n  38) API: resource loading configuration\n       userAgent option\n         should be able to change the user agent:\n     Error: Timeout of 2000ms exceeded. For async tests and hooks, ensure \"done()\" is called; if returning a Promise, ensure it resolves. (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4WGuQO/copy/test/api/resources.js)\n      at listOnTimeout (node:internal/timers:605:17)\n      at process.processTimers (node:internal/timers:541:7)\n\n  39) API: virtual consoles\n       should bubble up messages from iframes:\n     TypeError: Cannot read properties of undefined (reading 'console')\n      at /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4WGuQO/copy/test/api/virtual-console.js:61:26\n      at $mochaNoSugar$runUserTestFunc (/Users/malay/dev/projects/night-shift/crew/jsdom/node_modules/mocha-sugar-free/lib/mocha-sugar-free.js:64:35)\n      at Context.$mochaNoSugar (/Users/malay/dev/projects/night-shift/crew/jsdom/node_modules/mocha-sugar-free/lib/mocha-sugar-free.js:267:32)\n      at process.processImmediate (node:internal/timers:504:21)\n\n\n\nTypeError: Cannot read properties of undefined (reading 'navigator')\n    at dom.window.onload (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4WGuQO/copy/test/api/resources.js:697:45)\n    at Window.invokeTheCallbackFunction (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4WGuQO/copy/lib/generated/idl/EventHandlerNonNull.js:14:28)\n    at Window.listener (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4WGuQO/copy/lib/jsdom/living/helpers/create-event-accessor.js:68:32)\n    at innerInvokeEventListeners (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4WGuQO/copy/lib/jsdom/living/events/EventTarget-impl.js:402:16)\n    at invokeEventListeners (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4WGuQO/copy/lib/jsdom/living/events/EventTarget-impl.js:347:3)\n    at EventTargetImpl._dispatch (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4WGuQO/copy/lib/jsdom/living/events/EventTarget-impl.js:296:9)\n    at fireAnEvent (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4WGuQO/copy/lib/jsdom/living/helpers/events.js:16:21)\n    at _queueATask.signal.signal (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4WGuQO/copy/lib/jsdom/living/nodes/Document-impl.js:856:9)\n    at Immediate._onImmediate (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-4WGuQO/copy/lib/jsdom/living/nodes/Document-impl.js:960:19)\n    at process.processImmediate (node:internal/timers:504:21)\n"
+      }
+    },
+    {
+      "id": "lib/jsdom/living/nodes/HTMLHyperlinkElementUtils-impl.js:43:whatwg/html/issue/1440",
+      "record": {
+        "file": "lib/jsdom/living/nodes/HTMLHyperlinkElementUtils-impl.js",
+        "line": 43,
+        "comment": "// https://github.com/whatwg/html/issues/1440",
+        "owner": "whatwg",
+        "repo": "html",
+        "number": 1440,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Give top-level browsing contexts their own browsing context name bucket",
+        "closed_at": "2019-01-23T13:09:50Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/lib/jsdom/living/nodes/HTMLHyperlinkElementUtils-impl.js b/lib/jsdom/living/nodes/HTMLHyperlinkElementUtils-impl.js\n--- a/lib/jsdom/living/nodes/HTMLHyperlinkElementUtils-impl.js\n+++ b/lib/jsdom/living/nodes/HTMLHyperlinkElementUtils-impl.js\n@@ -39,8 +39,6 @@ exports.implementation = class HTMLHyperlinkElementUtilsImpl {\n       chosen = current.parent;\n     } else if (asciiCaseInsensitiveMatch(name, \"_top\")) {\n       chosen = current.top;\n-    } else if (!asciiCaseInsensitiveMatch(name, \"_blank\")) {\n-      // https://github.com/whatwg/html/issues/1440\n     }\n \n     // TODO: Create new browsing context, handle noopener\n",
+        "appliedDiff": "diff --git a/lib/jsdom/living/nodes/HTMLHyperlinkElementUtils-impl.js b/lib/jsdom/living/nodes/HTMLHyperlinkElementUtils-impl.js\nindex 6ae3f71e4..f0367cf69 100644\n--- a/lib/jsdom/living/nodes/HTMLHyperlinkElementUtils-impl.js\n+++ b/lib/jsdom/living/nodes/HTMLHyperlinkElementUtils-impl.js\n@@ -39,8 +39,6 @@ exports.implementation = class HTMLHyperlinkElementUtilsImpl {\n       chosen = current.parent;\n     } else if (asciiCaseInsensitiveMatch(name, \"_top\")) {\n       chosen = current.top;\n-    } else if (!asciiCaseInsensitiveMatch(name, \"_blank\")) {\n-      // https://github.com/whatwg/html/issues/1440\n     }\n \n     // TODO: Create new browsing context, handle noopener\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2019-03-26T21:27:18.000Z",
+          "fixedAt": "2019-01-23T13:09:50.000Z",
+          "outlivedDays": 2888
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 8225,
+        "patchedDurationMs": 8045
+      }
+    },
+    {
+      "id": "lib/jsdom/living/traversal/helpers.js:34:whatwg/dom/issue/494",
+      "record": {
+        "file": "lib/jsdom/living/traversal/helpers.js",
+        "line": 34,
+        "comment": "// https://github.com/whatwg/dom/issues/494",
+        "owner": "whatwg",
+        "repo": "dom",
+        "number": 494,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "\"Unset the active flag. \"",
+        "closed_at": "2017-08-24T15:17:54Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/lib/jsdom/living/traversal/helpers.js b/lib/jsdom/living/traversal/helpers.js\n--- a/lib/jsdom/living/traversal/helpers.js\n+++ b/lib/jsdom/living/traversal/helpers.js\n@@ -31,12 +31,7 @@ exports.filter = (nodeIteratorOrTreeWalkerImpl, nodeImpl) => {\n \n   let result;\n \n-  // https://github.com/whatwg/dom/issues/494\n-  try {\n-    result = filter(nodeImpl);\n-  } finally {\n-    nodeIteratorOrTreeWalkerImpl._active = false;\n-  }\n+  result = filter(nodeImpl);\n \n   result = conversions[\"unsigned short\"](result);\n",
+        "appliedDiff": "diff --git a/lib/jsdom/living/traversal/helpers.js b/lib/jsdom/living/traversal/helpers.js\nindex faecaf91e..5328b90dd 100644\n--- a/lib/jsdom/living/traversal/helpers.js\n+++ b/lib/jsdom/living/traversal/helpers.js\n@@ -31,12 +31,7 @@ exports.filter = (nodeIteratorOrTreeWalkerImpl, nodeImpl) => {\n \n   let result;\n \n-  // https://github.com/whatwg/dom/issues/494\n-  try {\n-    result = filter(nodeImpl);\n-  } finally {\n-    nodeIteratorOrTreeWalkerImpl._active = false;\n-  }\n+  result = filter(nodeImpl);\n \n   result = conversions[\"unsigned short\"](result);\n \n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2017-08-19T22:59:18.000Z",
+          "fixedAt": "2017-08-24T15:17:54.000Z",
+          "outlivedDays": 3405
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 8009,
+        "patchedDurationMs": 8017
+      }
+    },
+    {
+      "id": "lib/jsdom/living/window/navigation.js:70:whatwg/html/issue/2796",
+      "record": {
+        "file": "lib/jsdom/living/window/navigation.js",
+        "line": 70,
+        "comment": "// handling replacement=true here deviates from spec, but matches real browser behaviour\n    // see https://github.com/whatwg/html/issues/2796 for spec bug",
+        "owner": "whatwg",
+        "repo": "html",
+        "number": 2796,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Bug in hash change algorithm with replace flag",
+        "closed_at": "2017-08-19T13:16:54Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/lib/jsdom/living/window/navigation.js b/lib/jsdom/living/window/navigation.js\n--- a/lib/jsdom/living/window/navigation.js\n+++ b/lib/jsdom/living/window/navigation.js\n@@ -66,11 +66,7 @@ function navigateToFragment(window, newURL, flags) {\n function navigateToFragment(window, newURL, flags) {\n   window._sessionHistory.clearHistoryTraversalTasks();\n \n-  if (!flags.replacement) {\n-    // handling replacement=true here deviates from spec, but matches real browser behaviour\n-    // see https://github.com/whatwg/html/issues/2796 for spec bug\n-    window._sessionHistory.removeAllEntriesAfterCurrentEntry();\n-  }\n+  window._sessionHistory.removeAllEntriesAfterCurrentEntry();\n   const newEntry = { document: window._document, url: newURL };\n   window._sessionHistory.addEntryAfterCurrentEntry(newEntry);\n   window._sessionHistory.traverseHistory(newEntry, {\n",
+        "appliedDiff": "diff --git a/lib/jsdom/living/window/navigation.js b/lib/jsdom/living/window/navigation.js\nindex 80cfad8b9..6cd42e886 100644\n--- a/lib/jsdom/living/window/navigation.js\n+++ b/lib/jsdom/living/window/navigation.js\n@@ -66,11 +66,7 @@ exports.navigate = (window, newURL, flags) => {\n function navigateToFragment(window, newURL, flags) {\n   window._sessionHistory.clearHistoryTraversalTasks();\n \n-  if (!flags.replacement) {\n-    // handling replacement=true here deviates from spec, but matches real browser behaviour\n-    // see https://github.com/whatwg/html/issues/2796 for spec bug\n-    window._sessionHistory.removeAllEntriesAfterCurrentEntry();\n-  }\n+  window._sessionHistory.removeAllEntriesAfterCurrentEntry();\n   const newEntry = { document: window._document, url: newURL };\n   window._sessionHistory.addEntryAfterCurrentEntry(newEntry);\n   window._sessionHistory.traverseHistory(newEntry, {\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2017-08-06T01:01:05.000Z",
+          "fixedAt": "2017-08-19T13:16:54.000Z",
+          "outlivedDays": 3410
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 7985,
+        "patchedDurationMs": 8015
+      }
+    },
+    {
+      "id": "lib/jsdom/living/xhr/XMLHttpRequest-impl.js:254:jsdom/webidl2js/issue/149",
+      "record": {
+        "file": "lib/jsdom/living/xhr/XMLHttpRequest-impl.js",
+        "line": 254,
+        "comment": "// Needed because of: https://github.com/jsdom/webidl2js/issues/149",
+        "owner": "jsdom",
+        "repo": "webidl2js",
+        "number": 149,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "The `any` and `object` types don't generate `utils.tryWrapperForImpl(…)` or `utils.tryImplForWrapper(…)`",
+        "closed_at": "2020-01-04T08:45:52Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/lib/jsdom/living/xhr/XMLHttpRequest-impl.js b/lib/jsdom/living/xhr/XMLHttpRequest-impl.js\n--- a/lib/jsdom/living/xhr/XMLHttpRequest-impl.js\n+++ b/lib/jsdom/living/xhr/XMLHttpRequest-impl.js\n@@ -251,8 +251,7 @@ class XMLHttpRequestImpl extends XMLHttpRequestEventTargetImpl {\n \n   get response() {\n     if (this._responseCache) {\n-      // Needed because of: https://github.com/jsdom/webidl2js/issues/149\n-      return webidl2js.tryWrapperForImpl(this._responseCache);\n+      return this._responseCache;\n     }\n     let res;\n",
+        "appliedDiff": "diff --git a/lib/jsdom/living/xhr/XMLHttpRequest-impl.js b/lib/jsdom/living/xhr/XMLHttpRequest-impl.js\nindex 09d214386..bedb1ae91 100644\n--- a/lib/jsdom/living/xhr/XMLHttpRequest-impl.js\n+++ b/lib/jsdom/living/xhr/XMLHttpRequest-impl.js\n@@ -251,8 +251,7 @@ class XMLHttpRequestImpl extends XMLHttpRequestEventTargetImpl {\n \n   get response() {\n     if (this._responseCache) {\n-      // Needed because of: https://github.com/jsdom/webidl2js/issues/149\n-      return webidl2js.tryWrapperForImpl(this._responseCache);\n+      return this._responseCache;\n     }\n     let res;\n \n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2020-01-09T03:01:24.000Z",
+          "fixedAt": "2020-01-04T08:45:52.000Z",
+          "outlivedDays": 2543
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 8585,
+        "patchedDurationMs": 8963
+      }
+    },
+    {
+      "id": "lib/jsdom/living/xhr/XMLHttpRequest-impl.js:304:jsdom/webidl2js/issue/149",
+      "record": {
+        "file": "lib/jsdom/living/xhr/XMLHttpRequest-impl.js",
+        "line": 304,
+        "comment": "// Needed because of: https://github.com/jsdom/webidl2js/issues/149",
+        "owner": "jsdom",
+        "repo": "webidl2js",
+        "number": 149,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "The `any` and `object` types don't generate `utils.tryWrapperForImpl(…)` or `utils.tryImplForWrapper(…)`",
+        "closed_at": "2020-01-04T08:45:52Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/lib/jsdom/living/xhr/XMLHttpRequest-impl.js b/lib/jsdom/living/xhr/XMLHttpRequest-impl.js\n--- a/lib/jsdom/living/xhr/XMLHttpRequest-impl.js\n+++ b/lib/jsdom/living/xhr/XMLHttpRequest-impl.js\n@@ -301,8 +301,7 @@ class XMLHttpRequestImpl extends EventTargetImpl {\n       }\n     }\n     this._responseCache = res;\n-    // Needed because of: https://github.com/jsdom/webidl2js/issues/149\n-    return webidl2js.tryWrapperForImpl(res);\n+    return res;\n   }\n   get responseText() {\n     if (this.responseType !== \"\" && this.responseType !== \"text\") {\n",
+        "appliedDiff": "diff --git a/lib/jsdom/living/xhr/XMLHttpRequest-impl.js b/lib/jsdom/living/xhr/XMLHttpRequest-impl.js\nindex 09d214386..c93443f6d 100644\n--- a/lib/jsdom/living/xhr/XMLHttpRequest-impl.js\n+++ b/lib/jsdom/living/xhr/XMLHttpRequest-impl.js\n@@ -301,8 +301,7 @@ class XMLHttpRequestImpl extends XMLHttpRequestEventTargetImpl {\n       }\n     }\n     this._responseCache = res;\n-    // Needed because of: https://github.com/jsdom/webidl2js/issues/149\n-    return webidl2js.tryWrapperForImpl(res);\n+    return res;\n   }\n   get responseText() {\n     if (this.responseType !== \"\" && this.responseType !== \"text\") {\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2020-01-09T03:01:24.000Z",
+          "fixedAt": "2020-01-04T08:45:52.000Z",
+          "outlivedDays": 2543
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 9444,
+        "patchedDurationMs": 8864
+      }
+    },
+    {
+      "id": "scripts/css/value-overrides.mjs:29:w3c/csswg-drafts/issue/14070",
+      "record": {
+        "file": "scripts/css/value-overrides.mjs",
+        "line": 29,
+        "comment": "// CSSWG requires the alpha argument; the published grammar still makes it optional.\n  // https://github.com/w3c/csswg-drafts/issues/14070#issuecomment-5202934726",
+        "owner": "w3c",
+        "repo": "csswg-drafts",
+        "number": 14070,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "[css-color-5] Omissable alpha in relative color serialization",
+        "closed_at": "2026-10-21T16:15:33Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/scripts/css/value-overrides.mjs b/scripts/css/value-overrides.mjs\n--- a/scripts/css/value-overrides.mjs\n+++ b/scripts/css/value-overrides.mjs\n@@ -26,9 +26,6 @@ export const excludedValues = new Set([\n // Parser-specific productions and deliberate differences from the upstream grammars.\n // CSS-wide keywords in multiword font names: https://github.com/w3c/csswg-drafts/issues/13692\n export const valueOverrides = {\n-  // CSSWG requires the alpha argument; the published grammar still makes it optional.\n-  // https://github.com/w3c/csswg-drafts/issues/14070#issuecomment-5202934726\n-  \"<alpha()>\": \"alpha(from <color> / [<alpha-value> | alpha | none])\",\n   // Keep the fallback after both unordered arguments.\n   // https://github.com/w3c/csswg-drafts/issues/10317\n   \"<anchor()>\": \"anchor([<anchor-name>? && <anchor-side>], <length-percentage>?)\",\n",
+        "appliedDiff": "diff --git a/scripts/css/value-overrides.mjs b/scripts/css/value-overrides.mjs\nindex fe06c9e58..a4401128e 100644\n--- a/scripts/css/value-overrides.mjs\n+++ b/scripts/css/value-overrides.mjs\n@@ -26,9 +26,6 @@ export const excludedValues = new Set([\n // Parser-specific productions and deliberate differences from the upstream grammars.\n // CSS-wide keywords in multiword font names: https://github.com/w3c/csswg-drafts/issues/13692\n export const valueOverrides = {\n-  // CSSWG requires the alpha argument; the published grammar still makes it optional.\n-  // https://github.com/w3c/csswg-drafts/issues/14070#issuecomment-5202934726\n-  \"<alpha()>\": \"alpha(from <color> / [<alpha-value> | alpha | none])\",\n   // Keep the fallback after both unordered arguments.\n   // https://github.com/w3c/csswg-drafts/issues/10317\n   \"<anchor()>\": \"anchor([<anchor-name>? && <anchor-side>], <length-percentage>?)\",\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2026-10-26T11:31:43.000Z",
+          "fixedAt": "2026-10-21T16:15:33.000Z",
+          "outlivedDays": 60
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 8056,
+        "patchedDurationMs": 9379
+      }
+    },
+    {
+      "id": "scripts/css/value-overrides.mjs:32:w3c/csswg-drafts/issue/10317",
+      "record": {
+        "file": "scripts/css/value-overrides.mjs",
+        "line": 32,
+        "comment": "// Keep the fallback after both unordered arguments.\n  // https://github.com/w3c/csswg-drafts/issues/10317",
+        "owner": "w3c",
+        "repo": "csswg-drafts",
+        "number": 10317,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "[css-anchor-position] anchor() arguments should be reorderable",
+        "closed_at": "2024-08-30T19:02:55Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/scripts/css/value-overrides.mjs b/scripts/css/value-overrides.mjs\n--- a/scripts/css/value-overrides.mjs\n+++ b/scripts/css/value-overrides.mjs\n@@ -29,9 +29,6 @@ export const valueOverrides = {\n   // CSSWG requires the alpha argument; the published grammar still makes it optional.\n   // https://github.com/w3c/csswg-drafts/issues/14070#issuecomment-5202934726\n   \"<alpha()>\": \"alpha(from <color> / [<alpha-value> | alpha | none])\",\n-  // Keep the fallback after both unordered arguments.\n-  // https://github.com/w3c/csswg-drafts/issues/10317\n-  \"<anchor()>\": \"anchor([<anchor-name>? && <anchor-side>], <length-percentage>?)\",\n   \"<anchored-feature>\": \"<media-feature>\",\n   \"<attr-unit>\": \"<custom-ident> | '%'\",\n   // Grid Level 2 requires fixed sizes in automatic repetition.\n",
+        "age": {
+          "writtenAt": "2026-10-26T11:31:43.000Z",
+          "fixedAt": "2024-08-30T19:02:55.000Z",
+          "outlivedDays": 842
+        },
+        "testCommand": "npx mocha test/api/",
+        "baselineDurationMs": 8743,
+        "failingOutput": "      ✔ should pass through arguments to group\n      ✔ should pass through arguments to groupCollapsed\n      ✔ should pass through arguments to groupEnd\n      ✔ should pass through arguments to info\n      ✔ should pass through arguments to log\n      ✔ should pass through arguments to table\n      ✔ should pass through arguments to time\n      ✔ should pass through arguments to timeLog\n      ✔ should pass through arguments to timeEnd\n      ✔ should pass through arguments to trace\n      ✔ should pass through arguments to warn\n      ✔ should return the instance it was called on\n      jsdom errors\n        ✔ should forward to the error() method by default, sending the message for most types\n        ✔ should forward \"unhandled-exception\"s to the error() method by default, sending the cause stack\n        ✔ should not forward to the error method when set to \"none\"\n        ✔ should only forward specific types when they are specified as an array\n        ✔ should not accept an invalid jsdomErrors option\n\n\n  679 passing (8s)\n  1 pending\n  1 failing\n\n  1) API: JSDOM.fromURL()\n       tests that use a server\n         referrer\n           should preserve the provided referrer through redirects:\n     HTTPParserError: Response does not match the HTTP/1.1 protocol (Expected HTTP/, RTSP/ or ICE/)\n      at Parser.createError (/Users/malay/dev/projects/night-shift/crew/jsdom/node_modules/undici/lib/dispatcher/client-h1.js:457:12)\n      at Parser.execute (/Users/malay/dev/projects/night-shift/crew/jsdom/node_modules/undici/lib/dispatcher/client-h1.js:384:22)\n      at Parser.readMore (/Users/malay/dev/projects/night-shift/crew/jsdom/node_modules/undici/lib/dispatcher/client-h1.js:324:12)\n      at Socket.onHttpSocketReadable (/Users/malay/dev/projects/night-shift/crew/jsdom/node_modules/undici/lib/dispatcher/client-h1.js:1015:18)\n      at Socket.emit (node:events:509:20)\n      at emitReadable_ (node:internal/streams/readable:837:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:89:21)\n\n\n\n"
+      }
+    }
+  ],
+  "finished": "2026-12-21T11:49:57.979Z"
+}

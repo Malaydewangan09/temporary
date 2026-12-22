@@ -1,0 +1,791 @@
+{
+  "started": "2026-12-21T11:31:51.529Z",
+  "hours": 6.5,
+  "candidates": [
+    {
+      "id": "src/pip/_vendor/pkg_resources/__init__.py:134:python/typeshed/pull-request/11890",
+      "record": {
+        "file": "src/pip/_vendor/pkg_resources/__init__.py",
+        "line": 134,
+        "comment": "# Use _typeshed.importlib.LoaderProtocol once available https://github.com/python/typeshed/pull/11890",
+        "owner": "python",
+        "repo": "typeshed",
+        "number": 11890,
+        "kind": "pull-request",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Use protocols instead of `importlib.abc.Loader/MetaPathFinder/PathEntryFinder`",
+        "closed_at": "2024-05-12T09:58:33Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Removing the local protocol would leave its existing usages undefined because the replacement import is not present.",
+        "age": {
+          "writtenAt": "2024-07-13T14:54:54.000Z",
+          "fixedAt": "2024-05-12T09:58:33.000Z",
+          "outlivedDays": 953
+        }
+      }
+    },
+    {
+      "id": "build-project/build-project.py:40:astral-sh/python-build-standalone/issue/381",
+      "record": {
+        "file": "build-project/build-project.py",
+        "line": 40,
+        "comment": "# If this venv creation step fails, you may be hitting\n        # https://github.com/astral-sh/python-build-standalone/issues/381\n        # Try running with a another Python distribution.",
+        "owner": "astral-sh",
+        "repo": "python-build-standalone",
+        "number": 381,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Creating venvs via standard library's `venv.create(..., with_pip=True)` fails for binaries linked against libpython dynamically",
+        "closed_at": "2026-12-18T17:11:44Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/build-project/build-project.py b/build-project/build-project.py\n--- a/build-project/build-project.py\n+++ b/build-project/build-project.py\n@@ -37,9 +37,6 @@\n def main() -> None:\n     with tempfile.TemporaryDirectory() as build_env:\n         env_builder = EnvBuilder(with_pip=True)\n-        # If this venv creation step fails, you may be hitting\n-        # https://github.com/astral-sh/python-build-standalone/issues/381\n-        # Try running with a another Python distribution.\n         env_builder.create(build_env)\n         subprocess.run(\n             [\n",
+        "appliedDiff": "diff --git a/build-project/build-project.py b/build-project/build-project.py\nindex 456a8ff06..dc671baef 100755\n--- a/build-project/build-project.py\n+++ b/build-project/build-project.py\n@@ -37,9 +37,6 @@ def get_git_head_timestamp() -> str:\n def main() -> None:\n     with tempfile.TemporaryDirectory() as build_env:\n         env_builder = EnvBuilder(with_pip=True)\n-        # If this venv creation step fails, you may be hitting\n-        # https://github.com/astral-sh/python-build-standalone/issues/381\n-        # Try running with a another Python distribution.\n         env_builder.create(build_env)\n         subprocess.run(\n             [\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2025-01-26T14:13:39.000Z",
+          "fixedAt": "2026-12-18T17:11:44.000Z",
+          "outlivedDays": 2
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pip/bin/python -m pytest tests/unit -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 13316,
+        "patchedDurationMs": 10861
+      }
+    },
+    {
+      "id": "noxfile.py:225:rtfd/readthedocs.org/issue/1543",
+      "record": {
+        "file": "noxfile.py",
+        "line": 225,
+        "comment": "# Having the conf.py in the docs/html is weird but needed because we\n        # can not use a different configuration directory vs source directory\n        # on RTD currently. So, we'll pass \"-c docs/html\" here.\n        # See https://github.com/rtfd/readthedocs.org/issues/1543.\n        # fmt: off",
+        "owner": "rtfd",
+        "repo": "readthedocs.org",
+        "number": 1543,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Sphinx - specify source directory (sphinx-build arguments)",
+        "closed_at": "2018-04-11T23:43:27Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/noxfile.py b/noxfile.py\n--- a/noxfile.py\n+++ b/noxfile.py\n@@ -222,17 +222,12 @@ def docs(session: nox.Session) -> None:\n     session.install(\"--group\", \"docs\")\n \n     def get_sphinx_build_command(kind: str) -> list[str]:\n-        # Having the conf.py in the docs/html is weird but needed because we\n-        # can not use a different configuration directory vs source directory\n-        # on RTD currently. So, we'll pass \"-c docs/html\" here.\n-        # See https://github.com/rtfd/readthedocs.org/issues/1543.\n-        # fmt: off\n         return [\n             \"sphinx-build\",\n             \"--keep-going\",\n             \"--tag\", kind,\n             \"-W\",\n-            \"-c\", \"docs/html\",  # see note above\n             \"-d\", \"docs/build/doctrees/\" + kind,\n             \"-b\", kind,\n             \"--jobs\", \"auto\",\n             \"docs/\" + kind,\n             \"docs/build/\" + kind,\n         ]\n-        # fmt: on\n \n     shutil.rmtree(\"docs/build\", ignore_errors=True)\n",
+        "appliedDiff": "diff --git a/noxfile.py b/noxfile.py\nindex fd8511989..0ddf4dd3f 100644\n--- a/noxfile.py\n+++ b/noxfile.py\n@@ -222,24 +222,17 @@ def docs(session: nox.Session) -> None:\n     session.install(\"--group\", \"docs\")\n \n     def get_sphinx_build_command(kind: str) -> list[str]:\n-        # Having the conf.py in the docs/html is weird but needed because we\n-        # can not use a different configuration directory vs source directory\n-        # on RTD currently. So, we'll pass \"-c docs/html\" here.\n-        # See https://github.com/rtfd/readthedocs.org/issues/1543.\n-        # fmt: off\n         return [\n             \"sphinx-build\",\n             \"--keep-going\",\n             \"--tag\", kind,\n             \"-W\",\n-            \"-c\", \"docs/html\",  # see note above\n             \"-d\", \"docs/build/doctrees/\" + kind,\n             \"-b\", kind,\n             \"--jobs\", \"auto\",\n             \"docs/\" + kind,\n             \"docs/build/\" + kind,\n         ]\n-        # fmt: on\n \n     shutil.rmtree(\"docs/build\", ignore_errors=True)\n     session.run(*get_sphinx_build_command(\"html\"))\n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2019-09-28T05:43:37.000Z",
+          "fixedAt": "2018-04-11T23:43:27.000Z",
+          "outlivedDays": 3175
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pip/bin/python -m pytest tests/unit -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 10254,
+        "patchedDurationMs": 9791
+      }
+    },
+    {
+      "id": "src/pip/_internal/cli/index_command.py:81:python/mypy/issue/7696",
+      "record": {
+        "file": "src/pip/_internal/cli/index_command.py",
+        "line": 81,
+        "comment": "# there's no type annotation on requests.Session, so it's\n            # automatically ContextManager[Any] and self._session becomes Any,\n            # then https://github.com/python/mypy/issues/7696 kicks in",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 7696,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Different behavior for Optional with if condition `not Var` and `Var is not None`",
+        "closed_at": "2025-02-05T10:42:36Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/src/pip/_internal/cli/index_command.py b/src/pip/_internal/cli/index_command.py\n--- a/src/pip/_internal/cli/index_command.py\n+++ b/src/pip/_internal/cli/index_command.py\n@@ -78,10 +78,6 @@ class SessionCommandMixin(CommandContextMixIn):\n         \"\"\"Get a default-managed session.\"\"\"\n         if self._session is None:\n             self._session = self.enter_context(self._build_session(options))\n-            # there's no type annotation on requests.Session, so it's\n-            # automatically ContextManager[Any] and self._session becomes Any,\n-            # then https://github.com/python/mypy/issues/7696 kicks in\n-            assert self._session is not None\n         return self._session\n",
+        "appliedDiff": "diff --git a/src/pip/_internal/cli/index_command.py b/src/pip/_internal/cli/index_command.py\nindex 277389a64..dfc0025ea 100644\n--- a/src/pip/_internal/cli/index_command.py\n+++ b/src/pip/_internal/cli/index_command.py\n@@ -78,10 +78,6 @@ class SessionCommandMixin(CommandContextMixIn):\n         \"\"\"Get a default-managed session.\"\"\"\n         if self._session is None:\n             self._session = self.enter_context(self._build_session(options))\n-            # there's no type annotation on requests.Session, so it's\n-            # automatically ContextManager[Any] and self._session becomes Any,\n-            # then https://github.com/python/mypy/issues/7696 kicks in\n-            assert self._session is not None\n         return self._session\n \n     def _build_session(\n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2024-04-18T00:59:57.000Z",
+          "fixedAt": "2025-02-05T10:42:36.000Z",
+          "outlivedDays": 684
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pip/bin/python -m pytest tests/unit -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 10260,
+        "patchedDurationMs": 10234
+      }
+    },
+    {
+      "id": "src/pip/_internal/req/req_file.py:489:python/mypy/issue/2427",
+      "record": {
+        "file": "src/pip/_internal/req/req_file.py",
+        "line": 489,
+        "comment": "# NOTE: mypy disallows assigning to a method\n    #       https://github.com/python/mypy/issues/2427",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 2427,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Unable to assign a function a method",
+        "closed_at": "2023-02-05T19:34:33Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/src/pip/_internal/req/req_file.py b/src/pip/_internal/req/req_file.py\n--- a/src/pip/_internal/req/req_file.py\n+++ b/src/pip/_internal/req/req_file.py\n@@ -486,9 +486,7 @@ def build_parser() -> optparse.OptionParser:\n     def parser_exit(self: Any, msg: str) -> NoReturn:\n         raise OptionParsingError(msg)\n \n-    # NOTE: mypy disallows assigning to a method\n-    #       https://github.com/python/mypy/issues/2427\n-    parser.exit = parser_exit  # type: ignore\n+    parser.exit = parser_exit\n \n     return parser\n",
+        "appliedDiff": "diff --git a/src/pip/_internal/req/req_file.py b/src/pip/_internal/req/req_file.py\nindex 400bb8664..a43d75adc 100644\n--- a/src/pip/_internal/req/req_file.py\n+++ b/src/pip/_internal/req/req_file.py\n@@ -486,9 +486,7 @@ def build_parser() -> optparse.OptionParser:\n     def parser_exit(self: Any, msg: str) -> NoReturn:\n         raise OptionParsingError(msg)\n \n-    # NOTE: mypy disallows assigning to a method\n-    #       https://github.com/python/mypy/issues/2427\n-    parser.exit = parser_exit  # type: ignore\n+    parser.exit = parser_exit\n \n     return parser\n \n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2018-12-18T09:40:40.000Z",
+          "fixedAt": "2023-02-05T19:34:33.000Z",
+          "outlivedDays": 1414
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pip/bin/python -m pytest tests/unit -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 10838,
+        "patchedDurationMs": 11882
+      }
+    },
+    {
+      "id": "src/pip/_internal/utils/unpacking.py:228:python/cpython/issue/107845",
+      "record": {
+        "file": "src/pip/_internal/utils/unpacking.py",
+        "line": 228,
+        "comment": "# The tarfile filter in specific Python versions\n                            # raises LinkOutsideDestinationError on valid input\n                            # (https://github.com/python/cpython/issues/107845)\n                            # Ignore the error there, but do use the\n                            # more lax `tar_filter`",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 107845,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "tarfile.data_filter wrongly rejects some tarballs with symlinks",
+        "closed_at": "2023-11-13T13:11:54Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Removing this fallback would reintroduce valid tarball extraction failures on the explicitly affected Python versions.",
+        "age": {
+          "writtenAt": "2024-05-06T11:20:47.000Z",
+          "fixedAt": "2023-11-13T13:11:54.000Z",
+          "outlivedDays": 1133
+        }
+      }
+    },
+    {
+      "id": "src/pip/_internal/vcs/versioncontrol.py:548:python/mypy/issue/1174",
+      "record": {
+        "file": "src/pip/_internal/vcs/versioncontrol.py",
+        "line": 548,
+        "comment": "# https://github.com/python/mypy/issues/1174",
+        "owner": "python",
+        "repo": "mypy",
+        "number": 1174,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Mypy errors with variable reuse with different types",
+        "closed_at": "2019-01-21T12:04:21Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/src/pip/_internal/vcs/versioncontrol.py b/src/pip/_internal/vcs/versioncontrol.py\n--- a/src/pip/_internal/vcs/versioncontrol.py\n+++ b/src/pip/_internal/vcs/versioncontrol.py\n@@ -545,8 +545,7 @@ class VersionControl:\n                 self.name,\n                 self.repo_name,\n             )\n-            # https://github.com/python/mypy/issues/1174\n-            prompt = (\"(i)gnore, (w)ipe, (b)ackup \", (\"i\", \"w\", \"b\"))  # type: ignore\n+            prompt = (\"(i)gnore, (w)ipe, (b)ackup \", (\"i\", \"w\", \"b\"))\n \n         logger.warning(\n             \"The plan is to install the %s repository %s\",\n",
+        "appliedDiff": "diff --git a/src/pip/_internal/vcs/versioncontrol.py b/src/pip/_internal/vcs/versioncontrol.py\nindex 33c6b7f3f..90c800c62 100644\n--- a/src/pip/_internal/vcs/versioncontrol.py\n+++ b/src/pip/_internal/vcs/versioncontrol.py\n@@ -545,8 +545,7 @@ class VersionControl:\n                 self.name,\n                 self.repo_name,\n             )\n-            # https://github.com/python/mypy/issues/1174\n-            prompt = (\"(i)gnore, (w)ipe, (b)ackup \", (\"i\", \"w\", \"b\"))  # type: ignore\n+            prompt = (\"(i)gnore, (w)ipe, (b)ackup \", (\"i\", \"w\", \"b\"))\n \n         logger.warning(\n             \"The plan is to install the %s repository %s\",\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2019-10-11T01:30:30.000Z",
+          "fixedAt": "2019-01-21T12:04:21.000Z",
+          "outlivedDays": 2890
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pip/bin/python -m pytest tests/unit -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 11006,
+        "patchedDurationMs": 10470
+      }
+    },
+    {
+      "id": "src/pip/_vendor/cachecontrol/caches/file_cache.py:59:ionrock/cachecontrol/issue/63",
+      "record": {
+        "file": "src/pip/_vendor/cachecontrol/caches/file_cache.py",
+        "line": 59,
+        "comment": "# NOTE: This method should not change as some may depend on it.\n        #       See: https://github.com/ionrock/cachecontrol/issues/63",
+        "owner": "ionrock",
+        "repo": "cachecontrol",
+        "number": 63,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Is there a good way to get the path of the underlying cached file for a given URL?",
+        "closed_at": "2015-03-13T03:08:35Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The comment documents a compatibility guarantee introduced for the linked issue, not a removable workaround.",
+        "age": {
+          "writtenAt": "2015-03-21T18:44:01.000Z",
+          "fixedAt": "2015-03-13T03:08:35.000Z",
+          "outlivedDays": 4301
+        }
+      }
+    },
+    {
+      "id": "src/pip/_vendor/distro/distro.py:1328:python-distro/distro/issue/162",
+      "record": {
+        "file": "src/pip/_vendor/distro/distro.py",
+        "line": 1328,
+        "comment": "# Ignore not being able to read a specific, seemingly version\n            # related file.\n            # See https://github.com/python-distro/distro/issues/162",
+        "owner": "python-distro",
+        "repo": "distro",
+        "number": 162,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "distro fails because it can't read /etc/image_version file",
+        "closed_at": "2017-02-08T06:25:13Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/src/pip/_vendor/distro/distro.py b/src/pip/_vendor/distro/distro.py\n--- a/src/pip/_vendor/distro/distro.py\n+++ b/src/pip/_vendor/distro/distro.py\n@@ -1324,11 +1324,6 @@ class LinuxDistribution:\n                 # Only parse the first line. For instance, on SLES there\n                 # are multiple lines. We don't want them...\n                 return self._parse_distro_release_content(fp.readline())\n-        except OSError:\n-            # Ignore not being able to read a specific, seemingly version\n-            # related file.\n-            # See https://github.com/python-distro/distro/issues/162\n-            return {}\n \n     @staticmethod\n     def _parse_distro_release_content(line: str) -> Dict[str, str]:\n",
+        "appliedDiff": "diff --git a/src/pip/_vendor/distro/distro.py b/src/pip/_vendor/distro/distro.py\nindex 78ccdfa40..293442917 100644\n--- a/src/pip/_vendor/distro/distro.py\n+++ b/src/pip/_vendor/distro/distro.py\n@@ -1324,11 +1324,6 @@ class LinuxDistribution:\n                 # Only parse the first line. For instance, on SLES there\n                 # are multiple lines. We don't want them...\n                 return self._parse_distro_release_content(fp.readline())\n-        except OSError:\n-            # Ignore not being able to read a specific, seemingly version\n-            # related file.\n-            # See https://github.com/python-distro/distro/issues/162\n-            return {}\n \n     @staticmethod\n     def _parse_distro_release_content(line: str) -> Dict[str, str]:\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2017-03-20T15:03:15.000Z",
+          "fixedAt": "2017-02-08T06:25:13.000Z",
+          "outlivedDays": 3603
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pip/bin/python -m pytest tests/unit -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 10829,
+        "patchedDurationMs": 9872
+      }
+    },
+    {
+      "id": "src/pip/_vendor/packaging/version.py:231:python/cpython/pull-request/107795",
+      "record": {
+        "file": "src/pip/_vendor/packaging/version.py",
+        "line": 231,
+        "comment": "# Possessive qualifiers were added in Python 3.11.\n    # CPython 3.11.0-3.11.4 had a bug: https://github.com/python/cpython/pull/107795\n    # Older PyPy also had a bug.",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 107795,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "[3.11] gh-106052: Fix bug in the matching of possessive quantifiers (gh-106515)",
+        "closed_at": "2023-08-09T06:15:27Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "CPython 3.11.0–3.11.4 remain affected, so removing this compatibility guard would break regex compilation on those interpreters.",
+        "age": {
+          "writtenAt": "2026-11-23T22:27:05.000Z",
+          "fixedAt": "2023-08-09T06:15:27.000Z",
+          "outlivedDays": 1230
+        }
+      }
+    },
+    {
+      "id": "src/pip/_vendor/requests/auth.py:280:psf/requests/issue/3772",
+      "record": {
+        "file": "src/pip/_vendor/requests/auth.py",
+        "line": 280,
+        "comment": "# If response is not 4xx, do not auth\n        # See https://github.com/psf/requests/issues/3772",
+        "owner": "psf",
+        "repo": "requests",
+        "number": 3772,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Digest Auth will auth regardless of status code",
+        "closed_at": "2017-01-29T08:15:36Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "removing this status-code guard would reintroduce the fixed digest-auth behavior of authenticating on non-4xx responses.",
+        "age": {
+          "writtenAt": "2017-05-19T11:57:33.000Z",
+          "fixedAt": "2017-01-29T08:15:36.000Z",
+          "outlivedDays": 3613
+        }
+      }
+    },
+    {
+      "id": "src/pip/_vendor/requests/models.py:12:psf/requests/issue/3578",
+      "record": {
+        "file": "src/pip/_vendor/requests/models.py",
+        "line": 12,
+        "comment": "# Import encoding now, to avoid implicit import later.\n# Implicit import within threads may cause LookupError when standard library is in a ZIP,\n# such as in Embedded Python. See https://github.com/psf/requests/issues/3578.",
+        "owner": "psf",
+        "repo": "requests",
+        "number": 3578,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "\"LookupError: unknown encoding: idna\" in worker threads, under embedded Python 3.5",
+        "closed_at": "2016-09-17T07:19:01Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "This import is the fix for the linked embedded-Python threading issue, so removing it may reintroduce the LookupError.",
+        "age": {
+          "writtenAt": "2017-03-18T18:51:13.000Z",
+          "fixedAt": "2016-09-17T07:19:01.000Z",
+          "outlivedDays": 3747
+        }
+      }
+    },
+    {
+      "id": "src/pip/_vendor/requests/models.py:487:psf/requests/pull-request/2238",
+      "record": {
+        "file": "src/pip/_vendor/requests/models.py",
+        "line": 487,
+        "comment": "#: Accept objects that have string representations.\n        #: We're unable to blindly call unicode/str functions\n        #: as this will include the bytestring indicator (b'')\n        #: on python 3.x.\n        #: https://github.com/psf/requests/pull/2238",
+        "owner": "psf",
+        "repo": "requests",
+        "number": 2238,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Support bytestring URLs on Python 3.x",
+        "closed_at": "2014-10-02T16:20:05Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "this code implements the linked issue's bytestring URL support, so removing it would be unsafe.",
+        "age": {
+          "writtenAt": "2013-08-15T13:33:47.000Z",
+          "fixedAt": "2014-10-02T16:20:05.000Z",
+          "outlivedDays": 4462
+        }
+      }
+    },
+    {
+      "id": "src/pip/_vendor/requests/sessions.py:249:psf/requests/issue/1084",
+      "record": {
+        "file": "src/pip/_vendor/requests/sessions.py",
+        "line": 249,
+        "comment": "# https://github.com/psf/requests/issues/1084",
+        "owner": "psf",
+        "repo": "requests",
+        "number": 1084,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "POST and PUT on 307 redirect will re-POST without body",
+        "closed_at": "2013-03-31T05:21:52Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Removing this conditional would reintroduce the fixed 307/308 redirect body-loss behavior.",
+        "age": {
+          "writtenAt": "2020-04-15T15:54:49.000Z",
+          "fixedAt": "2013-03-31T05:21:52.000Z",
+          "outlivedDays": 5013
+        }
+      }
+    },
+    {
+      "id": "src/pip/_vendor/requests/sessions.py:254:psf/requests/issue/3490",
+      "record": {
+        "file": "src/pip/_vendor/requests/sessions.py",
+        "line": 254,
+        "comment": "# https://github.com/psf/requests/issues/3490",
+        "owner": "psf",
+        "repo": "requests",
+        "number": 3490,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Remove header in middle of redirection",
+        "closed_at": "2016-08-12T19:57:40Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "This code implements the fix for issue 3490, so removing it would reintroduce the redirect header handling bug.",
+        "age": {
+          "writtenAt": "2020-04-15T15:54:49.000Z",
+          "fixedAt": "2016-08-12T19:57:40.000Z",
+          "outlivedDays": 3782
+        }
+      }
+    },
+    {
+      "id": "src/pip/_vendor/rich/console.py:2095:python/cpython/issue/82052",
+      "record": {
+        "file": "src/pip/_vendor/rich/console.py",
+        "line": 2095,
+        "comment": "# https://bugs.python.org/issue37871\n                            # https://github.com/python/cpython/issues/82052\n                            # We need to avoid writing more than 32Kb in a single write, due to the above bug",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 82052,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Windows: WindowsConsoleIO produces mojibake for strings longer than 32 KiB",
+        "closed_at": "2023-01-17T19:23:07Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "pip supports Python versions where this fixed CPython issue may still be present.",
+        "age": {
+          "writtenAt": "2022-04-22T14:46:11.000Z",
+          "fixedAt": "2023-01-17T19:23:07.000Z",
+          "outlivedDays": 1433
+        }
+      }
+    },
+    {
+      "id": "src/pip/_vendor/tomli/_parser.py:32:toml-lang/toml/pull-request/1087",
+      "record": {
+        "file": "src/pip/_vendor/tomli/_parser.py",
+        "line": 32,
+        "comment": "# Inline tables/arrays are implemented using recursion. Pathologically\n# nested documents cause pure Python to raise RecursionError (which is OK),\n# but mypyc binary wheels will crash unrecoverably (not OK). According to\n# mypyc docs this will be fixed in the future:\n# https://mypyc.readthedocs.io/en/latest/differences_from_python.html#stack-overflows\n# Before mypyc's fix is in, recursion needs to be limited by this library.\n# Choosing 400 as maximum inline table/array nesting level, as it's 4x the\n# spec recommended minimum (https://github.com/toml-lang/toml/pull/1087)\n# (unreleased at the time of writing) and less than half of what causes an\n# unrecoverable crash in a worker (not main) thread on a python:3.13-alpine\n# image.",
+        "owner": "toml-lang",
+        "repo": "toml",
+        "number": 1087,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Add paragraph about table nesting depth",
+        "closed_at": "2026-05-24T13:16:42Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The linked issue adds specification text and does not indicate that mypyc’s stack-overflow bug has been fixed.",
+        "age": {
+          "writtenAt": "2024-12-07T20:22:33.000Z",
+          "fixedAt": "2026-05-24T13:16:42.000Z",
+          "outlivedDays": 210
+        }
+      }
+    },
+    {
+      "id": "src/pip/_vendor/truststore/_api.py:46:psf/requests/pull-request/6667",
+      "record": {
+        "file": "src/pip/_vendor/truststore/_api.py",
+        "line": 46,
+        "comment": "# requests starting with 2.32.0 added a preloaded SSL context to improve concurrent performance;\n    # this unfortunately leads to a RecursionError, which can be avoided by patching the preloaded SSL context with\n    # the truststore patched instance\n    # also see https://github.com/psf/requests/pull/6667",
+        "owner": "psf",
+        "repo": "requests",
+        "number": 6667,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Avoid reloading root certificates to improve concurrent performance",
+        "closed_at": "2024-05-15T20:07:26Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/src/pip/_vendor/truststore/_api.py b/src/pip/_vendor/truststore/_api.py\n--- a/src/pip/_vendor/truststore/_api.py\n+++ b/src/pip/_vendor/truststore/_api.py\n@@ -43,23 +43,6 @@ def inject_into_ssl() -> None:\n     except ImportError:\n         pass\n \n-    # requests starting with 2.32.0 added a preloaded SSL context to improve concurrent performance;\n-    # this unfortunately leads to a RecursionError, which can be avoided by patching the preloaded SSL context with\n-    # the truststore patched instance\n-    # also see https://github.com/psf/requests/pull/6667\n-    try:\n-        from pip._vendor.requests import adapters as requests_adapters\n-\n-        preloaded_context = getattr(requests_adapters, \"_preloaded_ssl_context\", None)\n-        if preloaded_context is not None:\n-            setattr(\n-                requests_adapters,\n-                \"_preloaded_ssl_context\",\n-                SSLContext(ssl.PROTOCOL_TLS_CLIENT),\n-            )\n-    except ImportError:\n-        pass\n-\n \n def extract_from_ssl() -> None:\n     \"\"\"Restores the :class:`ssl.SSLContext` class to its original state\"\"\"\n",
+        "appliedDiff": "diff --git a/src/pip/_vendor/truststore/_api.py b/src/pip/_vendor/truststore/_api.py\nindex 7f6fead52..aad34e443 100644\n--- a/src/pip/_vendor/truststore/_api.py\n+++ b/src/pip/_vendor/truststore/_api.py\n@@ -43,23 +43,6 @@ def inject_into_ssl() -> None:\n     except ImportError:\n         pass\n \n-    # requests starting with 2.32.0 added a preloaded SSL context to improve concurrent performance;\n-    # this unfortunately leads to a RecursionError, which can be avoided by patching the preloaded SSL context with\n-    # the truststore patched instance\n-    # also see https://github.com/psf/requests/pull/6667\n-    try:\n-        from pip._vendor.requests import adapters as requests_adapters\n-\n-        preloaded_context = getattr(requests_adapters, \"_preloaded_ssl_context\", None)\n-        if preloaded_context is not None:\n-            setattr(\n-                requests_adapters,\n-                \"_preloaded_ssl_context\",\n-                SSLContext(ssl.PROTOCOL_TLS_CLIENT),\n-            )\n-    except ImportError:\n-        pass\n-\n \n def extract_from_ssl() -> None:\n     \"\"\"Restores the :class:`ssl.SSLContext` class to its original state\"\"\"\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2025-02-07T21:45:11.000Z",
+          "fixedAt": "2024-05-15T20:07:26.000Z",
+          "outlivedDays": 949
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pip/bin/python -m pytest tests/unit -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 12204,
+        "patchedDurationMs": 10239
+      }
+    },
+    {
+      "id": "src/pip/_vendor/urllib3/connection.py:924:urllib3/urllib3/issue/3267",
+      "record": {
+        "file": "src/pip/_vendor/urllib3/connection.py",
+        "line": 924,
+        "comment": "# Forwarding proxies can never have a verified target since\n        # the proxy is the one doing the verification. Should instead\n        # use a CONNECT tunnel in order to verify the target.\n        # See: https://github.com/urllib3/urllib3/issues/3267.",
+        "owner": "urllib3",
+        "repo": "urllib3",
+        "number": 3267,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "https_proxy to http_host leads to `is_verfied==True`",
+        "closed_at": "2024-01-17T15:26:06Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/src/pip/_vendor/urllib3/connection.py b/src/pip/_vendor/urllib3/connection.py\n--- a/src/pip/_vendor/urllib3/connection.py\n+++ b/src/pip/_vendor/urllib3/connection.py\n@@ -921,14 +921,7 @@ class HTTPSConnection(HTTPConnection):\n                 supports_http2=supports_http2,\n             )\n \n-        # Forwarding proxies can never have a verified target since\n-        # the proxy is the one doing the verification. Should instead\n-        # use a CONNECT tunnel in order to verify the target.\n-        # See: https://github.com/urllib3/urllib3/issues/3267.\n-        if self.proxy_is_forwarding:\n-            self.is_verified = False\n-        else:\n-            self.is_verified = is_verified\n+        self.is_verified = is_verified\n \n         # If there's a proxy to be connected to we are fully connected.\n         # This is set twice (once above and here) due to forwarding proxies\n",
+        "appliedDiff": "diff --git a/src/pip/_vendor/urllib3/connection.py b/src/pip/_vendor/urllib3/connection.py\nindex 3bf3f57ac..b27960189 100644\n--- a/src/pip/_vendor/urllib3/connection.py\n+++ b/src/pip/_vendor/urllib3/connection.py\n@@ -921,14 +921,7 @@ class HTTPSConnection(HTTPConnection):\n                 supports_http2=supports_http2,\n             )\n \n-        # Forwarding proxies can never have a verified target since\n-        # the proxy is the one doing the verification. Should instead\n-        # use a CONNECT tunnel in order to verify the target.\n-        # See: https://github.com/urllib3/urllib3/issues/3267.\n-        if self.proxy_is_forwarding:\n-            self.is_verified = False\n-        else:\n-            self.is_verified = is_verified\n+        self.is_verified = is_verified\n \n         # If there's a proxy to be connected to we are fully connected.\n         # This is set twice (once above and here) due to forwarding proxies\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2026-04-15T12:56:32.000Z",
+          "fixedAt": "2024-01-17T15:26:06.000Z",
+          "outlivedDays": 1068
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pip/bin/python -m pytest tests/unit -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 11384,
+        "patchedDurationMs": 9884
+      }
+    },
+    {
+      "id": "src/pip/_vendor/urllib3/connection.py:1051:pyca/pyopenssl/pull-request/933",
+      "record": {
+        "file": "src/pip/_vendor/urllib3/connection.py",
+        "line": 1051,
+        "comment": "# We still support OpenSSL 1.0.2, which prevents us from verifying\n        # hostnames easily: https://github.com/pyca/pyopenssl/pull/933",
+        "owner": "pyca",
+        "repo": "pyopenssl",
+        "number": 933,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Context.set_verify: allow omission of callback",
+        "closed_at": "2020-08-08T01:08:17Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/src/pip/_vendor/urllib3/connection.py b/src/pip/_vendor/urllib3/connection.py\n--- a/src/pip/_vendor/urllib3/connection.py\n+++ b/src/pip/_vendor/urllib3/connection.py\n@@ -1048,9 +1048,6 @@ def _ssl_wrap_socket_and_match_hostname(\n         or assert_hostname\n         # assert_hostname can be set to False to disable hostname checking\n         or assert_hostname is False\n-        # We still support OpenSSL 1.0.2, which prevents us from verifying\n-        # hostnames easily: https://github.com/pyca/pyopenssl/pull/933\n-        or ssl_.IS_PYOPENSSL\n         or not ssl_.HAS_NEVER_CHECK_COMMON_NAME\n     ):\n         context.check_hostname = False\n",
+        "appliedDiff": "diff --git a/src/pip/_vendor/urllib3/connection.py b/src/pip/_vendor/urllib3/connection.py\nindex 3bf3f57ac..b686708a8 100644\n--- a/src/pip/_vendor/urllib3/connection.py\n+++ b/src/pip/_vendor/urllib3/connection.py\n@@ -1048,9 +1048,6 @@ def _ssl_wrap_socket_and_match_hostname(\n         or assert_hostname\n         # assert_hostname can be set to False to disable hostname checking\n         or assert_hostname is False\n-        # We still support OpenSSL 1.0.2, which prevents us from verifying\n-        # hostnames easily: https://github.com/pyca/pyopenssl/pull/933\n-        or ssl_.IS_PYOPENSSL\n         or not ssl_.HAS_NEVER_CHECK_COMMON_NAME\n     ):\n         context.check_hostname = False\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2026-04-15T12:56:32.000Z",
+          "fixedAt": "2020-08-08T01:08:17.000Z",
+          "outlivedDays": 2326
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pip/bin/python -m pytest tests/unit -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 12022,
+        "patchedDurationMs": 11157
+      }
+    },
+    {
+      "id": "src/pip/_vendor/urllib3/connectionpool.py:736:urllib3/urllib3/issue/651",
+      "record": {
+        "file": "src/pip/_vendor/urllib3/connectionpool.py",
+        "line": 736,
+        "comment": "# Track whether `conn` needs to be released before\n        # returning/raising/recursing. Update this variable if necessary, and\n        # leave `release_conn` constant throughout the function. That way, if\n        # the function recurses, the original value of `release_conn` will be\n        # passed down into the recursive call, and its value will be respected.\n        #\n        # See issue #651 [1] for details.\n        #\n        # [1] <https://github.com/urllib3/urllib3/issues/651>",
+        "owner": "urllib3",
+        "repo": "urllib3",
+        "number": 651,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Likely bug in retry/release-conn code, need tests",
+        "closed_at": "2016-05-25T18:46:16Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Removing `release_this_conn` would be unsafe because it preserves connection-release behavior across recursive retries.",
+        "age": {
+          "writtenAt": "2016-10-30T05:35:28.000Z",
+          "fixedAt": "2016-05-25T18:46:16.000Z",
+          "outlivedDays": 3861
+        }
+      }
+    },
+    {
+      "id": "src/pip/_vendor/urllib3/connectionpool.py:879:urllib3/urllib3/issue/2580",
+      "record": {
+        "file": "src/pip/_vendor/urllib3/connectionpool.py",
+        "line": 879,
+        "comment": "# Provide an unique attribute with the host needed by pip to\n                # rewrite this warning. Ideally, we'd go with a better solution,\n                # but backwards compatibility and other constraints make those\n                # unfeasible, so this is the least bad option.\n                # See also: https://github.com/urllib3/urllib3/issues/2580.",
+        "owner": "urllib3",
+        "repo": "urllib3",
+        "number": 2580,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Allow tweaking the presentation style of logged errors",
+        "closed_at": "2026-08-02T17:52:19Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Removing this attribute would break pip’s retry-warning rewriting, and no replacement implementation is shown.",
+        "age": {
+          "writtenAt": "2026-10-26T16:15:39.000Z",
+          "fixedAt": "2026-08-02T17:52:19.000Z",
+          "outlivedDays": 140
+        }
+      }
+    },
+    {
+      "id": "src/pip/_vendor/urllib3/response.py:1065:python/cpython/issue/113199",
+      "record": {
+        "file": "src/pip/_vendor/urllib3/response.py",
+        "line": 1065,
+        "comment": "# All data has been read, but `self._fp.read1` in\n                # CPython 3.12 and older doesn't always close\n                # `http.client.HTTPResponse`, so we close it here.\n                # See https://github.com/python/cpython/issues/113199",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 113199,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "`http.client.HTTPResponse.read1` does not close response after reading all data",
+        "closed_at": "2023-12-19T15:12:53Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The workaround remains necessary for supported CPython 3.12 and older versions despite the issue being fixed upstream.",
+        "age": {
+          "writtenAt": "2026-04-15T12:56:32.000Z",
+          "fixedAt": "2023-12-19T15:12:53.000Z",
+          "outlivedDays": 1097
+        }
+      }
+    },
+    {
+      "id": "src/pip/_vendor/urllib3/util/connection.py:120:urllib3/urllib3/pull-request/611",
+      "record": {
+        "file": "src/pip/_vendor/urllib3/util/connection.py",
+        "line": 120,
+        "comment": "# has_ipv6 returns true if cPython was compiled with IPv6 support.\n        # It does not tell us if the system has IPv6 support enabled. To\n        # determine that we must bind to an IPv6 address.\n        # https://github.com/urllib3/urllib3/pull/611\n        # https://bugs.python.org/issue658327",
+        "owner": "urllib3",
+        "repo": "urllib3",
+        "number": 611,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Issue #610 -- Tests fallback to IPv4 if IPv6 fails",
+        "closed_at": "2015-05-12T16:59:25Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The IPv6 bind check is required runtime capability detection, not a temporary workaround for the linked fixed issue.",
+        "age": {
+          "writtenAt": "2016-10-30T05:35:28.000Z",
+          "fixedAt": "2015-05-12T16:59:25.000Z",
+          "outlivedDays": 4240
+        }
+      }
+    },
+    {
+      "id": "src/pip/_vendor/urllib3/util/response.py:68:urllib3/urllib3/issue/800",
+      "record": {
+        "file": "src/pip/_vendor/urllib3/util/response.py",
+        "line": 68,
+        "comment": "# httplib is assuming a response body is available\n    # when parsing headers even when httplib only sends\n    # header data to parse_headers() This results in\n    # defects on multipart responses in particular.\n    # See: https://github.com/urllib3/urllib3/issues/800",
+        "owner": "urllib3",
+        "repo": "urllib3",
+        "number": 800,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Multipart mixed responses generate warnings",
+        "closed_at": "2020-09-03T20:27:59Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/src/pip/_vendor/urllib3/util/response.py b/src/pip/_vendor/urllib3/util/response.py\n--- a/src/pip/_vendor/urllib3/util/response.py\n+++ b/src/pip/_vendor/urllib3/util/response.py\n@@ -65,24 +65,7 @@ def assert_header_parsing(headers: httplib.HTTPMessage) -> None:\n         if isinstance(payload, (bytes, str)):\n             unparsed_data = payload\n \n-    # httplib is assuming a response body is available\n-    # when parsing headers even when httplib only sends\n-    # header data to parse_headers() This results in\n-    # defects on multipart responses in particular.\n-    # See: https://github.com/urllib3/urllib3/issues/800\n-\n-    # So we ignore the following defects:\n-    # - StartBoundaryNotFoundDefect:\n-    #     The claimed start boundary was never found.\n-    # - MultipartInvariantViolationDefect:\n-    #     A message claimed to be a multipart but no subparts were found.\n-    defects = [\n-        defect\n-        for defect in headers.defects\n-        if not isinstance(\n-            defect, (StartBoundaryNotFoundDefect, MultipartInvariantViolationDefect)\n-        )\n-    ]\n+    defects = headers.defects\n \n     if defects or unparsed_data:\n         raise HeaderParsingError(defects=defects, unparsed_data=unparsed_data)\n",
+        "appliedDiff": "diff --git a/src/pip/_vendor/urllib3/util/response.py b/src/pip/_vendor/urllib3/util/response.py\nindex 0f4578696..d02402d4a 100644\n--- a/src/pip/_vendor/urllib3/util/response.py\n+++ b/src/pip/_vendor/urllib3/util/response.py\n@@ -65,24 +65,7 @@ def assert_header_parsing(headers: httplib.HTTPMessage) -> None:\n         if isinstance(payload, (bytes, str)):\n             unparsed_data = payload\n \n-    # httplib is assuming a response body is available\n-    # when parsing headers even when httplib only sends\n-    # header data to parse_headers() This results in\n-    # defects on multipart responses in particular.\n-    # See: https://github.com/urllib3/urllib3/issues/800\n-\n-    # So we ignore the following defects:\n-    # - StartBoundaryNotFoundDefect:\n-    #     The claimed start boundary was never found.\n-    # - MultipartInvariantViolationDefect:\n-    #     A message claimed to be a multipart but no subparts were found.\n-    defects = [\n-        defect\n-        for defect in headers.defects\n-        if not isinstance(\n-            defect, (StartBoundaryNotFoundDefect, MultipartInvariantViolationDefect)\n-        )\n-    ]\n+    defects = headers.defects\n \n     if defects or unparsed_data:\n         raise HeaderParsingError(defects=defects, unparsed_data=unparsed_data)\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2026-04-15T12:56:32.000Z",
+          "fixedAt": "2020-09-03T20:27:59.000Z",
+          "outlivedDays": 2299
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pip/bin/python -m pytest tests/unit -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 10657,
+        "patchedDurationMs": 10945
+      }
+    },
+    {
+      "id": "src/pip/_vendor/urllib3/util/ssl_.py:34:urllib3/urllib3/pull-request/3024",
+      "record": {
+        "file": "src/pip/_vendor/urllib3/util/ssl_.py",
+        "line": 34,
+        "comment": "# As of May 2023, all released versions of LibreSSL fail to reject certificates with\n    # only common names, see https://github.com/urllib3/urllib3/pull/3024",
+        "owner": "urllib3",
+        "repo": "urllib3",
+        "number": 3024,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Allow alternative SSL libaries with a warning",
+        "closed_at": "2023-05-29T19:25:58Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/src/pip/_vendor/urllib3/util/ssl_.py b/src/pip/_vendor/urllib3/util/ssl_.py\n--- a/src/pip/_vendor/urllib3/util/ssl_.py\n+++ b/src/pip/_vendor/urllib3/util/ssl_.py\n@@ -31,11 +31,7 @@ HASHFUNC_MAP = {\n def _is_has_never_check_common_name_reliable(\n     openssl_version: str,\n ) -> bool:\n-    # As of May 2023, all released versions of LibreSSL fail to reject certificates with\n-    # only common names, see https://github.com/urllib3/urllib3/pull/3024\n-    is_openssl = openssl_version.startswith(\"OpenSSL \")\n-\n-    return is_openssl\n+    return True\n \n \n if typing.TYPE_CHECKING:\n",
+        "appliedDiff": "diff --git a/src/pip/_vendor/urllib3/util/ssl_.py b/src/pip/_vendor/urllib3/util/ssl_.py\nindex f6445a41d..8aed4ae51 100644\n--- a/src/pip/_vendor/urllib3/util/ssl_.py\n+++ b/src/pip/_vendor/urllib3/util/ssl_.py\n@@ -31,11 +31,7 @@ HASHFUNC_MAP = {\n def _is_has_never_check_common_name_reliable(\n     openssl_version: str,\n ) -> bool:\n-    # As of May 2023, all released versions of LibreSSL fail to reject certificates with\n-    # only common names, see https://github.com/urllib3/urllib3/pull/3024\n-    is_openssl = openssl_version.startswith(\"OpenSSL \")\n-\n-    return is_openssl\n+    return True\n \n \n if typing.TYPE_CHECKING:\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2026-04-15T12:56:32.000Z",
+          "fixedAt": "2023-05-29T19:25:58.000Z",
+          "outlivedDays": 1301
+        },
+        "testCommand": "env PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/pip/bin/python -m pytest tests/unit -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 10492,
+        "patchedDurationMs": 9993
+      }
+    }
+  ],
+  "finished": "2026-12-21T11:38:58.386Z"
+}

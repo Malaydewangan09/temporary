@@ -1,0 +1,377 @@
+{
+  "started": "2026-12-21T11:50:08.234Z",
+  "hours": 6.5,
+  "candidates": [
+    {
+      "id": "lib/scope.js:473:mishoo/UglifyJS2/issue/1753",
+      "record": {
+        "file": "lib/scope.js",
+        "line": 473,
+        "comment": "// pass 4: add symbol definitions to loop scopes\n    // Safari/Webkit bug workaround - loop init let variable shadowing argument.\n    // https://github.com/mishoo/UglifyJS2/issues/1753\n    // https://bugs.webkit.org/show_bug.cgi?id=171041",
+        "owner": "mishoo",
+        "repo": "UglifyJS2",
+        "number": 1753,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "[ES6] Safari: SyntaxError: Cannot declare a let variable twice r",
+        "closed_at": "2017-05-11T08:49:00Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The workaround remains necessary for the explicitly supported `options.safari10` target despite the upstream WebKit issue being fixed.",
+        "age": {
+          "writtenAt": "2017-05-11T08:48:43.000Z",
+          "fixedAt": "2017-05-11T08:49:00.000Z",
+          "outlivedDays": 3511
+        }
+      }
+    },
+    {
+      "id": "tools/exit.cjs:1:nodejs/node/issue/6456",
+      "record": {
+        "file": "tools/exit.cjs",
+        "line": 1,
+        "comment": "// workaround for tty output truncation upon process.exit()\n// https://github.com/nodejs/node/issues/6456",
+        "owner": "nodejs",
+        "repo": "node",
+        "number": 6456,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "stdio buffered writes (chunked) issues & process.exit() truncation",
+        "closed_at": "2021-04-30T21:08:12Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/tools/exit.cjs b/tools/exit.cjs\nindex 0000000..0000000 100644\n--- a/tools/exit.cjs\n+++ b/tools/exit.cjs\n@@ -1,8 +0,0 @@\n-// workaround for tty output truncation upon process.exit()\n-// https://github.com/nodejs/node/issues/6456\n-\n-[process.stdout, process.stderr].forEach((s) => {\n-  s && s.isTTY && s._handle && s._handle.setBlocking &&\n-    s._handle.setBlocking(true)\n-});\n",
+        "appliedDiff": "diff --git a/tools/exit.cjs b/tools/exit.cjs\nindex 46a970be..e69de29b 100644\n--- a/tools/exit.cjs\n+++ b/tools/exit.cjs\n@@ -1,7 +0,0 @@\n-// workaround for tty output truncation upon process.exit()\n-// https://github.com/nodejs/node/issues/6456\n-\n-[process.stdout, process.stderr].forEach((s) => {\n-  s && s.isTTY && s._handle && s._handle.setBlocking &&\n-    s._handle.setBlocking(true)\n-});\n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2020-05-16T21:56:56.000Z",
+          "fixedAt": "2021-04-30T21:08:12.000Z",
+          "outlivedDays": 2060
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 7272,
+        "patchedDurationMs": 6963
+      }
+    },
+    {
+      "id": "lib/compress/drop-unused.js:408:mishoo/UglifyJS2/issue/44",
+      "record": {
+        "file": "lib/compress/drop-unused.js",
+        "line": 408,
+        "comment": "// certain combination of unused name + side effect leads to:\n            //    https://github.com/mishoo/UglifyJS2/issues/44\n            //    https://github.com/mishoo/UglifyJS2/issues/1830\n            //    https://github.com/mishoo/UglifyJS2/issues/1838\n            // that's an invalid AST.\n            // We fix it at this stage by moving the `var` outside the `for`.",
+        "owner": "mishoo",
+        "repo": "UglifyJS2",
+        "number": 44,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Do not allow blocks in for",
+        "closed_at": "2012-11-12T11:24:13Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/lib/compress/drop-unused.js b/lib/compress/drop-unused.js\n--- a/lib/compress/drop-unused.js\n+++ b/lib/compress/drop-unused.js\n@@ -405,27 +405,6 @@\n                     return in_list ? MAP.splice(body) : make_node(AST_BlockStatement, node, { body });\n                 }\n             }\n-            // certain combination of unused name + side effect leads to:\n-            //    https://github.com/mishoo/UglifyJS2/issues/44\n-            //    https://github.com/mishoo/UglifyJS2/issues/1830\n-            //    https://github.com/mishoo/UglifyJS2/issues/1838\n-            // that's an invalid AST.\n-            // We fix it at this stage by moving the `var` outside the `for`.\n-            if (node instanceof AST_For) {\n-                descend(node, this);\n-                var block;\n-                if (node.init instanceof AST_BlockStatement) {\n-                    block = node.init;\n-                    node.init = block.body.pop();\n-                    block.body.push(node);\n-                }\n-                if (node.init instanceof AST_SimpleStatement) {\n-                    node.init = node.init.body;\n-                } else if (is_empty(node.init)) {\n-                    node.init = null;\n-                }\n-                return !block ? node : in_list ? MAP.splice(block.body) : block;\n-            }\n             if (node instanceof AST_LabeledStatement\n                 && node.body instanceof AST_For\n             ) {\n",
+        "appliedDiff": "diff --git a/lib/compress/drop-unused.js b/lib/compress/drop-unused.js\nindex 6be1b75c..5b633c9c 100644\n--- a/lib/compress/drop-unused.js\n+++ b/lib/compress/drop-unused.js\n@@ -405,27 +405,6 @@ AST_Scope.DEFMETHOD(\"drop_unused\", function(compressor) {\n                     return in_list ? MAP.splice(body) : make_node(AST_BlockStatement, node, { body });\n                 }\n             }\n-            // certain combination of unused name + side effect leads to:\n-            //    https://github.com/mishoo/UglifyJS2/issues/44\n-            //    https://github.com/mishoo/UglifyJS2/issues/1830\n-            //    https://github.com/mishoo/UglifyJS2/issues/1838\n-            // that's an invalid AST.\n-            // We fix it at this stage by moving the `var` outside the `for`.\n-            if (node instanceof AST_For) {\n-                descend(node, this);\n-                var block;\n-                if (node.init instanceof AST_BlockStatement) {\n-                    block = node.init;\n-                    node.init = block.body.pop();\n-                    block.body.push(node);\n-                }\n-                if (node.init instanceof AST_SimpleStatement) {\n-                    node.init = node.init.body;\n-                } else if (is_empty(node.init)) {\n-                    node.init = null;\n-                }\n-                return !block ? node : in_list ? MAP.splice(block.body) : block;\n-            }\n             if (node instanceof AST_LabeledStatement\n                 && node.body instanceof AST_For\n             ) {\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2022-12-01T22:34:24.000Z",
+          "fixedAt": "2012-11-12T11:24:13.000Z",
+          "outlivedDays": 5152
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 7407,
+        "patchedDurationMs": 4031,
+        "failingOutput": "---EXPECTED---\nfunction a(b){var i=0;for(b.qoo();;i++);}\n\n\n--- Running test [issue_44_valid_ast_2]\n    /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-yaNWr1/copy/test/compress/issue-44.js:18\n!!! failed\n---INPUT---\n{\n    function a(b) {\n        if (foo) for (var i = 0, e = b.qoo(); ;i++) {}\n    }\n}\n---OUTPUT---\nfunction a(b){if(foo)for({var i=0;b.qoo()};;i++);}\n---EXPECTED---\nfunction a(b){if(foo){var i=0;for(b.qoo();;i++);}}\n\n\n--- Running test [issue_1648]\n    test/compress/loops.js:469\n!!! failed\n---INPUT---\n{\n    function f() {\n        x();\n        var b = 1;\n        while (1) ;\n    }\n}\n---OUTPUT---\nfunction f(){for(x(),;1;);}\n---EXPECTED---\nfunction f(){for(x();1;);}\n\n\n\n!!! Failed 7 test cases.\n!!! drop-unused.js, issue-44.js, loops.js\n"
+      }
+    },
+    {
+      "id": "lib/compress/drop-unused.js:408:mishoo/UglifyJS2/issue/1830",
+      "record": {
+        "file": "lib/compress/drop-unused.js",
+        "line": 408,
+        "comment": "// certain combination of unused name + side effect leads to:\n            //    https://github.com/mishoo/UglifyJS2/issues/44\n            //    https://github.com/mishoo/UglifyJS2/issues/1830\n            //    https://github.com/mishoo/UglifyJS2/issues/1838\n            // that's an invalid AST.\n            // We fix it at this stage by moving the `var` outside the `for`.",
+        "owner": "mishoo",
+        "repo": "UglifyJS2",
+        "number": 1830,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "bug in `unused` on labelled for-loop",
+        "closed_at": "2017-04-19T20:18:39Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/lib/compress/drop-unused.js b/lib/compress/drop-unused.js\n--- a/lib/compress/drop-unused.js\n+++ b/lib/compress/drop-unused.js\n@@ -405,39 +405,6 @@\n                     return in_list ? MAP.splice(body) : make_node(AST_BlockStatement, node, { body });\n                 }\n             }\n-            // certain combination of unused name + side effect leads to:\n-            //    https://github.com/mishoo/UglifyJS2/issues/44\n-            //    https://github.com/mishoo/UglifyJS2/issues/1830\n-            //    https://github.com/mishoo/UglifyJS2/issues/1838\n-            // that's an invalid AST.\n-            // We fix it at this stage by moving the `var` outside the `for`.\n-            if (node instanceof AST_For) {\n-                descend(node, this);\n-                var block;\n-                if (node.init instanceof AST_BlockStatement) {\n-                    block = node.init;\n-                    node.init = block.body.pop();\n-                    block.body.push(node);\n-                }\n-                if (node.init instanceof AST_SimpleStatement) {\n-                    node.init = node.init.body;\n-                } else if (is_empty(node.init)) {\n-                    node.init = null;\n-                }\n-                return !block ? node : in_list ? MAP.splice(block.body) : block;\n-            }\n-            if (node instanceof AST_LabeledStatement\n-                && node.body instanceof AST_For\n-            ) {\n-                descend(node, this);\n-                if (node.body instanceof AST_BlockStatement) {\n-                    var block = node.body;\n-                    node.body = block.body.pop();\n-                    block.body.push(node);\n-                    return in_list ? MAP.splice(block.body) : block;\n-                }\n-                return node;\n-            }\n             if (node instanceof AST_BlockStatement) {\n                 descend(node, this);\n                 if (in_list && node.body.every(can_be_evicted_from_block)) {\n",
+        "appliedDiff": "diff --git a/lib/compress/drop-unused.js b/lib/compress/drop-unused.js\nindex 6be1b75c..dacea505 100644\n--- a/lib/compress/drop-unused.js\n+++ b/lib/compress/drop-unused.js\n@@ -405,39 +405,6 @@ AST_Scope.DEFMETHOD(\"drop_unused\", function(compressor) {\n                     return in_list ? MAP.splice(body) : make_node(AST_BlockStatement, node, { body });\n                 }\n             }\n-            // certain combination of unused name + side effect leads to:\n-            //    https://github.com/mishoo/UglifyJS2/issues/44\n-            //    https://github.com/mishoo/UglifyJS2/issues/1830\n-            //    https://github.com/mishoo/UglifyJS2/issues/1838\n-            // that's an invalid AST.\n-            // We fix it at this stage by moving the `var` outside the `for`.\n-            if (node instanceof AST_For) {\n-                descend(node, this);\n-                var block;\n-                if (node.init instanceof AST_BlockStatement) {\n-                    block = node.init;\n-                    node.init = block.body.pop();\n-                    block.body.push(node);\n-                }\n-                if (node.init instanceof AST_SimpleStatement) {\n-                    node.init = node.init.body;\n-                } else if (is_empty(node.init)) {\n-                    node.init = null;\n-                }\n-                return !block ? node : in_list ? MAP.splice(block.body) : block;\n-            }\n-            if (node instanceof AST_LabeledStatement\n-                && node.body instanceof AST_For\n-            ) {\n-                descend(node, this);\n-                if (node.body instanceof AST_BlockStatement) {\n-                    var block = node.body;\n-                    node.body = block.body.pop();\n-                    block.body.push(node);\n-                    return in_list ? MAP.splice(block.body) : block;\n-                }\n-                return node;\n-            }\n             if (node instanceof AST_BlockStatement) {\n                 descend(node, this);\n                 if (in_list && node.body.every(can_be_evicted_from_block)) {\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2022-12-01T22:34:24.000Z",
+          "fixedAt": "2017-04-19T20:18:39.000Z",
+          "outlivedDays": 3532
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 6856,
+        "patchedDurationMs": 3637,
+        "failingOutput": "---EXPECTED---\nfunction a(b){var i=0;for(b.qoo();;i++);}\n\n\n--- Running test [issue_44_valid_ast_2]\n    /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-jgnRet/copy/test/compress/issue-44.js:18\n!!! failed\n---INPUT---\n{\n    function a(b) {\n        if (foo) for (var i = 0, e = b.qoo(); ;i++) {}\n    }\n}\n---OUTPUT---\nfunction a(b){if(foo)for({var i=0;b.qoo()};;i++);}\n---EXPECTED---\nfunction a(b){if(foo){var i=0;for(b.qoo();;i++);}}\n\n\n--- Running test [issue_1648]\n    test/compress/loops.js:469\n!!! failed\n---INPUT---\n{\n    function f() {\n        x();\n        var b = 1;\n        while (1) ;\n    }\n}\n---OUTPUT---\nfunction f(){for(x(),;1;);}\n---EXPECTED---\nfunction f(){for(x();1;);}\n\n\n\n!!! Failed 7 test cases.\n!!! drop-unused.js, issue-44.js, loops.js\n"
+      }
+    },
+    {
+      "id": "lib/compress/drop-unused.js:408:mishoo/UglifyJS2/issue/1838",
+      "record": {
+        "file": "lib/compress/drop-unused.js",
+        "line": 408,
+        "comment": "// certain combination of unused name + side effect leads to:\n            //    https://github.com/mishoo/UglifyJS2/issues/44\n            //    https://github.com/mishoo/UglifyJS2/issues/1830\n            //    https://github.com/mishoo/UglifyJS2/issues/1838\n            // that's an invalid AST.\n            // We fix it at this stage by moving the `var` outside the `for`.",
+        "owner": "mishoo",
+        "repo": "UglifyJS2",
+        "number": 1838,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "fuzz bug",
+        "closed_at": "2017-04-22T17:51:57Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/lib/compress/drop-unused.js b/lib/compress/drop-unused.js\n--- a/lib/compress/drop-unused.js\n+++ b/lib/compress/drop-unused.js\n@@ -405,38 +405,6 @@\n                     return in_list ? MAP.splice(body) : make_node(AST_BlockStatement, node, { body });\n                 }\n             }\n-            // certain combination of unused name + side effect leads to:\n-            //    https://github.com/mishoo/UglifyJS2/issues/44\n-            //    https://github.com/mishoo/UglifyJS2/issues/1830\n-            //    https://github.com/mishoo/UglifyJS2/issues/1838\n-            // that's an invalid AST.\n-            // We fix it at this stage by moving the `var` outside the `for`.\n-            if (node instanceof AST_For) {\n-                descend(node, this);\n-                var block;\n-                if (node.init instanceof AST_BlockStatement) {\n-                    block = node.init;\n-                    node.init = block.body.pop();\n-                    block.body.push(node);\n-                }\n-                if (node.init instanceof AST_SimpleStatement) {\n-                    node.init = node.init.body;\n-                } else if (is_empty(node.init)) {\n-                    node.init = null;\n-                }\n-                return !block ? node : in_list ? MAP.splice(block.body) : block;\n-            }\n-            if (node instanceof AST_LabeledStatement\n-                && node.body instanceof AST_For\n-            ) {\n-                descend(node, this);\n-                if (node.body instanceof AST_BlockStatement) {\n-                    var block = node.body;\n-                    node.body = block.body.pop();\n-                    block.body.push(node);\n-                    return in_list ? MAP.splice(block.body) : block;\n-                }\n-                return node;\n-            }\n             if (node instanceof AST_BlockStatement) {\n                 descend(node, this);\n                 if (in_list && node.body.every(can_be_evicted_from_block)) {\n",
+        "appliedDiff": "diff --git a/lib/compress/drop-unused.js b/lib/compress/drop-unused.js\nindex 6be1b75c..dacea505 100644\n--- a/lib/compress/drop-unused.js\n+++ b/lib/compress/drop-unused.js\n@@ -405,39 +405,6 @@ AST_Scope.DEFMETHOD(\"drop_unused\", function(compressor) {\n                     return in_list ? MAP.splice(body) : make_node(AST_BlockStatement, node, { body });\n                 }\n             }\n-            // certain combination of unused name + side effect leads to:\n-            //    https://github.com/mishoo/UglifyJS2/issues/44\n-            //    https://github.com/mishoo/UglifyJS2/issues/1830\n-            //    https://github.com/mishoo/UglifyJS2/issues/1838\n-            // that's an invalid AST.\n-            // We fix it at this stage by moving the `var` outside the `for`.\n-            if (node instanceof AST_For) {\n-                descend(node, this);\n-                var block;\n-                if (node.init instanceof AST_BlockStatement) {\n-                    block = node.init;\n-                    node.init = block.body.pop();\n-                    block.body.push(node);\n-                }\n-                if (node.init instanceof AST_SimpleStatement) {\n-                    node.init = node.init.body;\n-                } else if (is_empty(node.init)) {\n-                    node.init = null;\n-                }\n-                return !block ? node : in_list ? MAP.splice(block.body) : block;\n-            }\n-            if (node instanceof AST_LabeledStatement\n-                && node.body instanceof AST_For\n-            ) {\n-                descend(node, this);\n-                if (node.body instanceof AST_BlockStatement) {\n-                    var block = node.body;\n-                    node.body = block.body.pop();\n-                    block.body.push(node);\n-                    return in_list ? MAP.splice(block.body) : block;\n-                }\n-                return node;\n-            }\n             if (node instanceof AST_BlockStatement) {\n                 descend(node, this);\n                 if (in_list && node.body.every(can_be_evicted_from_block)) {\n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2022-12-01T22:34:24.000Z",
+          "fixedAt": "2017-04-22T17:51:57.000Z",
+          "outlivedDays": 3529
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 7048,
+        "patchedDurationMs": 3365,
+        "failingOutput": "---EXPECTED---\nfunction a(b){var i=0;for(b.qoo();;i++);}\n\n\n--- Running test [issue_44_valid_ast_2]\n    /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-YyWnjG/copy/test/compress/issue-44.js:18\n!!! failed\n---INPUT---\n{\n    function a(b) {\n        if (foo) for (var i = 0, e = b.qoo(); ;i++) {}\n    }\n}\n---OUTPUT---\nfunction a(b){if(foo)for({var i=0;b.qoo()};;i++);}\n---EXPECTED---\nfunction a(b){if(foo){var i=0;for(b.qoo();;i++);}}\n\n\n--- Running test [issue_1648]\n    test/compress/loops.js:469\n!!! failed\n---INPUT---\n{\n    function f() {\n        x();\n        var b = 1;\n        while (1) ;\n    }\n}\n---OUTPUT---\nfunction f(){for(x(),;1;);}\n---EXPECTED---\nfunction f(){for(x();1;);}\n\n\n\n!!! Failed 7 test cases.\n!!! drop-unused.js, issue-44.js, loops.js\n"
+      }
+    },
+    {
+      "id": "lib/compress/index.js:489:mishoo/UglifyJS2/pull-request/1602",
+      "record": {
+        "file": "lib/compress/index.js",
+        "line": 489,
+        "comment": "// Before https://github.com/mishoo/UglifyJS2/pull/1602 AST_Node.optimize()\n        // would call AST_Node.transform() if a different instance of AST_Node is\n        // produced after def_optimize().\n        // This corrupts TreeWalker.stack, which cause AST look-ups to malfunction.\n        // Migrate and defer all children's AST_Node.transform() to below, which\n        // will now happen after this parent AST_Node has been properly substituted\n        // thus gives a consistent AST snapshot.",
+        "owner": "mishoo",
+        "repo": "UglifyJS2",
+        "number": 1602,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "fix `AST_Node.optimize()`",
+        "closed_at": "2017-03-15T10:44:13Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/lib/compress/index.js b/lib/compress/index.js\n--- a/lib/compress/index.js\n+++ b/lib/compress/index.js\n@@ -486,14 +486,6 @@ Compressor.prototype = {\n             node = node.hoist_declarations(this);\n             was_scope = true;\n         }\n-        // Before https://github.com/mishoo/UglifyJS2/pull/1602 AST_Node.optimize()\n-        // would call AST_Node.transform() if a different instance of AST_Node is\n-        // produced after def_optimize().\n-        // This corrupts TreeWalker.stack, which cause AST look-ups to malfunction.\n-        // Migrate and defer all children's AST_Node.transform() to below, which\n-        // will now happen after this parent AST_Node has been properly substituted\n-        // thus gives a consistent AST snapshot.\n-        descend(node, this);\n         // Existing code relies on how AST_Node.optimize() worked, and omitting the\n         // following replacement call would result in degraded efficiency of both\n         // output and performance.\n",
+        "appliedDiff": "diff --git a/lib/compress/index.js b/lib/compress/index.js\nindex 0352528c..2c82e47f 100644\n--- a/lib/compress/index.js\n+++ b/lib/compress/index.js\n@@ -486,14 +486,6 @@ class Compressor extends TreeWalker {\n             node = node.hoist_declarations(this);\n             was_scope = true;\n         }\n-        // Before https://github.com/mishoo/UglifyJS2/pull/1602 AST_Node.optimize()\n-        // would call AST_Node.transform() if a different instance of AST_Node is\n-        // produced after def_optimize().\n-        // This corrupts TreeWalker.stack, which cause AST look-ups to malfunction.\n-        // Migrate and defer all children's AST_Node.transform() to below, which\n-        // will now happen after this parent AST_Node has been properly substituted\n-        // thus gives a consistent AST snapshot.\n-        descend(node, this);\n         // Existing code relies on how AST_Node.optimize() worked, and omitting the\n         // following replacement call would result in degraded efficiency of both\n         // output and performance.\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2017-03-15T17:02:59.000Z",
+          "fixedAt": "2017-03-15T10:44:13.000Z",
+          "outlivedDays": 3568
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 6777,
+        "patchedDurationMs": 2891,
+        "failingOutput": "    !typeof console.log(1);\n    var a = !typeof console.log(2);\n    if (typeof (1 + foo())) ;\n}\n---OUTPUT---\nfunction f1(x){return\"yes\"}function f2(){return g(),true?\"Yes\":\"No\"}foo();console.log(1);var a=!(console.log(2),true);foo();\n---EXPECTED---\nfunction f1(x){return\"yes\"}function f2(){return g(),\"Yes\"}foo();console.log(1);var a=!(console.log(2),1);foo();\n\n\n--- Running test [typeof_defun_1]\n    test/compress/typeof.js:67\n!!! failed\n---INPUT---\n{\n    function f() {\n        console.log(\"YES\");\n    }\n    function g() {\n        h = 42;\n        console.log(\"NOPE\");\n    }\n    function h() {\n        console.log(\"YUP\");\n    }\n    g = 42;\n    \"function\" == typeof f && f();\n    \"function\" == typeof g && g();\n    \"function\" == typeof h && h();\n}\n---OUTPUT---\nfunction h(){console.log(\"YUP\")}(function(){console.log(\"YES\")})();h();\n---EXPECTED---\nfunction h(){console.log(\"YUP\")}console.log(\"YES\");h();\n\n\n\n!!! Failed 66 test cases.\n!!! arguments.js, arrays.js, arrow.js, async.js, block-scope.js, conditionals.js, drop-unused.js, evaluate.js, functions.js, harmony.js, issue-1275.js, issue-1639.js, issue-2719.js, issue-640.js, issue-t120.js, issue-t292.js, loops.js, negate-iife.js, numbers.js, properties.js, reduce_vars.js, return_undefined.js, sequences.js, switch.js, typeof.js\n"
+      }
+    },
+    {
+      "id": "lib/compress/index.js:1166:mishoo/UglifyJS2/issue/979",
+      "record": {
+        "file": "lib/compress/index.js",
+        "line": 1166,
+        "comment": "// although the code length of self.condition and negated are the same,\n            // negated does not require additional surrounding parentheses.\n            // see https://github.com/mishoo/UglifyJS2/issues/979",
+        "owner": "mishoo",
+        "repo": "UglifyJS2",
+        "number": 979,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Boolean conditions not fully optimized",
+        "closed_at": "2016-02-22T17:01:47Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "This code is the fix for the linked optimization issue, so removing it would regress condition compression.",
+        "age": {
+          "writtenAt": "2019-10-12T20:23:32.000Z",
+          "fixedAt": "2016-02-22T17:01:47.000Z",
+          "outlivedDays": 3954
+        }
+      }
+    },
+    {
+      "id": "lib/compress/index.js:1974:mishoo/UglifyJS2/issue/203",
+      "record": {
+        "file": "lib/compress/index.js",
+        "line": 1974,
+        "comment": "// quite a corner-case, but we can handle it:\n            //   https://github.com/mishoo/UglifyJS2/issues/203\n            // if the code argument is a constant, then we can minify it.",
+        "owner": "mishoo",
+        "repo": "UglifyJS2",
+        "number": 203,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "minify strings in function constructor bodies",
+        "closed_at": "2013-05-13T08:14:19Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "this code implements the linked issue’s fix rather than a temporary workaround, so removing it would remove supported constant Function constructor body minification.",
+        "age": {
+          "writtenAt": "2019-10-12T20:23:32.000Z",
+          "fixedAt": "2013-05-13T08:14:19.000Z",
+          "outlivedDays": 4970
+        }
+      }
+    },
+    {
+      "id": "lib/compress/tighten-body.js:1001:webpack/webpack/issue/17548",
+      "record": {
+        "file": "lib/compress/tighten-body.js",
+        "line": 1001,
+        "comment": "// Prevent extremely deep nesting\n        // https://github.com/terser/terser/issues/1432\n        // https://github.com/webpack/webpack/issues/17548",
+        "owner": "webpack",
+        "repo": "webpack",
+        "number": 17548,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Webpack runtime can't resolve 1000+ chunks causing stackoverflow",
+        "closed_at": "2023-12-19T16:31:37Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "removable",
+        "agentDiff": "diff --git a/lib/compress/tighten-body.js b/lib/compress/tighten-body.js\n--- a/lib/compress/tighten-body.js\n+++ b/lib/compress/tighten-body.js\n@@ -998,10 +998,7 @@\n         var self = compressor.self();\n         var multiple_if_returns = has_multiple_if_returns(statements);\n         var in_lambda = self instanceof AST_Lambda;\n-        // Prevent extremely deep nesting\n-        // https://github.com/terser/terser/issues/1432\n-        // https://github.com/webpack/webpack/issues/17548\n-        const iteration_start = Math.min(statements.length, 500);\n-        for (var i = iteration_start; --i >= 0;) {\n+        for (var i = statements.length; --i >= 0;) {\n             var stat = statements[i];\n             var j = next_index(i);\n             var next = statements[j];\n",
+        "appliedDiff": "diff --git a/lib/compress/tighten-body.js b/lib/compress/tighten-body.js\nindex f93f4cdf..a8ea75af 100644\n--- a/lib/compress/tighten-body.js\n+++ b/lib/compress/tighten-body.js\n@@ -998,11 +998,7 @@ export function tighten_body(statements, compressor) {\n         var self = compressor.self();\n         var multiple_if_returns = has_multiple_if_returns(statements);\n         var in_lambda = self instanceof AST_Lambda;\n-        // Prevent extremely deep nesting\n-        // https://github.com/terser/terser/issues/1432\n-        // https://github.com/webpack/webpack/issues/17548\n-        const iteration_start = Math.min(statements.length, 500);\n-        for (var i = iteration_start; --i >= 0;) {\n+        for (var i = statements.length; --i >= 0;) {\n             var stat = statements[i];\n             var j = next_index(i);\n             var next = statements[j];\n",
+        "applyMode": "recount",
+        "age": {
+          "writtenAt": "2023-09-04T13:24:12.000Z",
+          "fixedAt": "2023-12-19T16:31:37.000Z",
+          "outlivedDays": 1097
+        },
+        "testCommand": "npm test",
+        "baselineDurationMs": 9097,
+        "patchedDurationMs": 8688
+      }
+    },
+    {
+      "id": "lib/output.js:1993:mishoo/UglifyJS2/issue/60",
+      "record": {
+        "file": "lib/output.js",
+        "line": 1993,
+        "comment": "// need to take some precautions here:\n        //    https://github.com/mishoo/UglifyJS2/issues/60",
+        "owner": "mishoo",
+        "repo": "UglifyJS2",
+        "number": 60,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Cannot handle \"in\" operator within ternary statement?",
+        "closed_at": "2012-12-06T10:28:17Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The `noin` traversal remains necessary to parenthesize `in` expressions in `for` initializers, so removing it would risk generating invalid JavaScript.",
+        "age": {
+          "writtenAt": "2017-07-02T20:17:37.000Z",
+          "fixedAt": "2012-12-06T10:28:17.000Z",
+          "outlivedDays": 5128
+        }
+      }
+    },
+    {
+      "id": "lib/parse.js:1506:mishoo/UglifyJS2/issue/287",
+      "record": {
+        "file": "lib/parse.js",
+        "line": 1506,
+        "comment": "// check for `continue` that refers to this label.\n            // those should be reported as syntax errors.\n            // https://github.com/mishoo/UglifyJS2/issues/287",
+        "owner": "mishoo",
+        "repo": "UglifyJS2",
+        "number": 287,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "continue label incorrectly allowed to be a non-IterationStatement label",
+        "closed_at": "2013-09-02T16:36:30Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Removing this validation would incorrectly allow continue statements targeting non-iteration labels.",
+        "age": {
+          "writtenAt": "2013-09-02T16:36:16.000Z",
+          "fixedAt": "2013-09-02T16:36:30.000Z",
+          "outlivedDays": 4857
+        }
+      }
+    },
+    {
+      "id": "lib/scope.js:757:mishoo/UglifyJS2/issue/242",
+      "record": {
+        "file": "lib/scope.js",
+        "line": 757,
+        "comment": "// https://github.com/mishoo/UglifyJS2/issues/242 -- do not\n        // shadow a name reserved from mangling.",
+        "owner": "mishoo",
+        "repo": "UglifyJS2",
+        "number": 242,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "$ being mangled even when reserved",
+        "closed_at": "2013-12-16T08:23:03Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Removing this check would cause names listed in options.reserved to be generated during mangling again.",
+        "age": {
+          "writtenAt": "2013-12-16T18:37:09.000Z",
+          "fixedAt": "2013-12-16T08:23:03.000Z",
+          "outlivedDays": 4753
+        }
+      }
+    }
+  ],
+  "finished": "2026-12-21T11:54:52.487Z"
+}

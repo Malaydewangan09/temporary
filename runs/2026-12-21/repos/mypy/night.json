@@ -1,0 +1,347 @@
+{
+  "started": "2026-12-21T11:58:48.468Z",
+  "hours": 6.5,
+  "candidates": [
+    {
+      "id": "mypy/dmypy/client.py:554:python/cpython/issue/74261",
+      "record": {
+        "file": "mypy/dmypy/client.py",
+        "line": 554,
+        "comment": "# Enable ANSI color codes for Windows cmd using this strange workaround\n        # ( see https://github.com/python/cpython/issues/74261 )",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 74261,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Printing ANSI Escape Sequences on Windows 10",
+        "closed_at": "2017-04-21T23:43:22Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "Removing `os.system(\"\")` may disable ANSI color support in Windows cmd, since the linked issue’s closure does not establish that all supported Windows environments enable it by default.",
+        "age": {
+          "writtenAt": "2025-05-15T20:07:42.000Z",
+          "fixedAt": "2017-04-21T23:43:22.000Z",
+          "outlivedDays": 3530
+        }
+      }
+    },
+    {
+      "id": "mypy/semanal.py:7324:mypyc/mypyc/issue/892",
+      "record": {
+        "file": "mypy/semanal.py",
+        "line": 7324,
+        "comment": "# I promise this type checks; I'm just making mypyc issues go away.\n        # mypyc is absolutely convinced that `symbol_node` narrows to a Var in the following,\n        # when it can also be a FuncBase. Once fixed, `f` in the following can be removed.\n        # See also https://github.com/mypyc/mypyc/issues/892",
+        "owner": "mypyc",
+        "repo": "mypyc",
+        "number": 892,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "isinstance failure with complex class hierarchy",
+        "closed_at": "2025-01-21T14:57:43Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/mypy/semanal.py b/mypy/semanal.py\n--- a/mypy/semanal.py\n+++ b/mypy/semanal.py\n@@ -7321,23 +7321,18 @@ class SemanticAnalyzer:\n     ) -> SymbolNode | None:\n         if symbol_node is None:\n             return None\n-        # I promise this type checks; I'm just making mypyc issues go away.\n-        # mypyc is absolutely convinced that `symbol_node` narrows to a Var in the following,\n-        # when it can also be a FuncBase. Once fixed, `f` in the following can be removed.\n-        # See also https://github.com/mypyc/mypyc/issues/892\n-        f: Callable[[object], Any] = lambda x: x\n-        if isinstance(f(symbol_node), (Decorator, FuncBase, Var)):\n+        if isinstance(symbol_node, (Decorator, FuncBase, Var)):\n             # For imports in class scope, we construct a new node to represent the symbol and\n             # set its `info` attribute to `self.type`.\n             existing = self.current_symbol_table().get(name)\n             if (\n                 # The redefinition checks in `add_symbol_table_node` don't work for our\n                 # constructed Var / FuncBase, so check for possible redefinitions here.\n                 existing is not None\n-                and isinstance(f(existing.node), (Decorator, FuncBase, Var))\n+                and isinstance(existing.node, (Decorator, FuncBase, Var))\n                 and (\n-                    isinstance(f(existing.type), f(AnyType))\n-                    or f(existing.type) == f(symbol_node).type\n+                    isinstance(existing.type, AnyType)\n+                    or existing.type == symbol_node.type\n                 )\n             ):\n                 return existing.node\n \n             # Construct the new node\n-            if isinstance(f(symbol_node), (FuncBase, Decorator)):\n+            if isinstance(symbol_node, (FuncBase, Decorator)):\n                 # In theory we could construct a new node here as well, but in practice\n                 # it doesn't work well, see #12197\n                 typ: Type | None = AnyType(TypeOfAny.from_error)\n                 self.fail(\"Unsupported class scoped import\", context)\n             else:\n-                typ = f(symbol_node).type\n+                typ = symbol_node.type\n             symbol_node = Var(name, typ)\n             symbol_node._fullname = self.qualified_name(name)\n",
+        "age": {
+          "writtenAt": "2022-02-17T14:51:47.000Z",
+          "fixedAt": "2025-01-21T14:57:43.000Z",
+          "outlivedDays": 698
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 710669,
+        "failingOutput": "........................................................................ [ 94%]\n........................................................................ [ 95%]\n.....................................................................s.. [ 95%]\n.................s.s.s........s.s..............s.....s................s. [ 96%]\n....s.....s....................................sss....ss........s.....s. [ 96%]\n...s.ss................................................................. [ 97%]\n..........................................x............................. [ 97%]\n........................................................................ [ 98%]\n........................................................................ [ 98%]\n........................................................................ [ 98%]\n........................................................................ [ 99%]\n........................................................................ [ 99%]\n.........                                                                [100%]\n=================================== FAILURES ===================================\n__________________________ testPep561TestIncremental ___________________________\n[gw0] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python\ndata: /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-z3RX5m/copy/test-data/unit/pep561.test:143:\nFailed: Invalid output (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-z3RX5m/copy/test-data/unit/pep561.test, line 143) on iteration 2\n----------------------------- Captured stderr call -----------------------------\nExpected:\n\u001b[31m  a.py:1: error: Unsupported operand types for + (\"int\" and \"str\")\u001b[0m (diff)\nActual:\n\nUpdate the test output using --update-data (implies -n0; you can additionally use the -k selector to update only specific tests)\n_________________________ testTypedNamespaceSubpackage _________________________\n[gw0] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python\ndata: /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-z3RX5m/copy/test-data/unit/pep561.test:217:\nFailed: Invalid output (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-z3RX5m/copy/test-data/unit/pep561.test, line 217)\n----------------------------- Captured stderr call -----------------------------\nExpected:\n\u001b[31m  our/bar.py:1: error: Skipping analyzing \"typedpkg_ns.b\": module is installed, but missing library stubs or py.typed marker\u001b[0m (diff)\n\u001b[31m  our/bar.py:1: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports\u001b[0m (diff)\nActual:\n\nUpdate the test output using --update-data (implies -n0; you can additionally use the -k selector to update only specific tests)\n=========================== short test summary info ============================\nFAILED mypy/test/testpep561.py::PEP561Suite::pep561.test::testPep561TestIncremental\nFAILED mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedNamespaceSubpackage\n2 failed, 14928 passed, 354 skipped, 11 xfailed, 50 subtests passed in 710.01s (0:11:50)\n"
+      }
+    },
+    {
+      "id": "mypy/checker.py:7441:mypyc/mypyc/issue/586",
+      "record": {
+        "file": "mypy/checker.py",
+        "line": 7441,
+        "comment": "# Refactoring these two indexing replay functions is surprisingly\n                    # tricky -- see https://github.com/python/mypy/pull/7917, which\n                    # was blocked by https://github.com/mypyc/mypyc/issues/586",
+        "owner": "mypyc",
+        "repo": "mypyc",
+        "number": 586,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Support protocols",
+        "closed_at": "2020-06-02T16:02:09Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The linked issue's resolution does not identify a safe replacement for the two indexing replay implementations.",
+        "age": {
+          "writtenAt": "2019-11-13T02:02:59.000Z",
+          "fixedAt": "2020-06-02T16:02:09.000Z",
+          "outlivedDays": 2392
+        }
+      }
+    },
+    {
+      "id": "mypy/nodes.py:5221:python/cpython/pull-request/99958",
+      "record": {
+        "file": "mypy/nodes.py",
+        "line": 5221,
+        "comment": "# Specified outside of PEP 681:\n        # frozen_default was added to CPythonin https://github.com/python/cpython/pull/99958 citing\n        # positive discussion in typing-sig",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 99958,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "gh-99957: Add `frozen_default` parameter on `dataclass_transform`",
+        "closed_at": "2022-12-06T03:35:43Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/mypy/nodes.py b/mypy/nodes.py\n@@ -5218,9 +5218,6 @@ class DataclassTransformSpec:\n         order_default: bool | None = None,\n         kw_only_default: bool | None = None,\n         field_specifiers: tuple[str, ...] | None = None,\n-        # Specified outside of PEP 681:\n-        # frozen_default was added to CPythonin https://github.com/python/cpython/pull/99958 citing\n-        # positive discussion in typing-sig\n         frozen_default: bool | None = None,\n     ) -> None:\n         self.eq_default = eq_default if eq_default is not None else True\n",
+        "age": {
+          "writtenAt": "2023-02-08T10:49:29.000Z",
+          "fixedAt": "2022-12-06T03:35:43.000Z",
+          "outlivedDays": 1476
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 766446,
+        "failingOutput": "........................................................................ [ 94%]\n........................................................................ [ 95%]\n............................ssssss.ssssssssss...........ss.............. [ 95%]\n........s..s...s.s.s......ss..s..............ssss..............ss......s [ 96%]\n...ssss.s..sss......ss.ss.s.s.s......................................... [ 96%]\n........................................................................ [ 97%]\n............................................x........................... [ 97%]\n........................................................................ [ 98%]\n........................................................................ [ 98%]\n........................................................................ [ 98%]\n........................................................................ [ 99%]\n........................................................................ [ 99%]\n.........                                                                [100%]\n=================================== FAILURES ===================================\n__________________________ testPep561TestIncremental ___________________________\n[gw2] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python\ndata: /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-1JjgAd/copy/test-data/unit/pep561.test:143:\nFailed: Invalid output (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-1JjgAd/copy/test-data/unit/pep561.test, line 143) on iteration 2\n----------------------------- Captured stderr call -----------------------------\nExpected:\n\u001b[31m  a.py:1: error: Unsupported operand types for + (\"int\" and \"str\")\u001b[0m (diff)\nActual:\n\nUpdate the test output using --update-data (implies -n0; you can additionally use the -k selector to update only specific tests)\n_________________________ testTypedNamespaceSubpackage _________________________\n[gw2] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python\ndata: /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-1JjgAd/copy/test-data/unit/pep561.test:217:\nFailed: Invalid output (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-1JjgAd/copy/test-data/unit/pep561.test, line 217)\n----------------------------- Captured stderr call -----------------------------\nExpected:\n\u001b[31m  our/bar.py:1: error: Skipping analyzing \"typedpkg_ns.b\": module is installed, but missing library stubs or py.typed marker\u001b[0m (diff)\n\u001b[31m  our/bar.py:1: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports\u001b[0m (diff)\nActual:\n\nUpdate the test output using --update-data (implies -n0; you can additionally use the -k selector to update only specific tests)\n=========================== short test summary info ============================\nFAILED mypy/test/testpep561.py::PEP561Suite::pep561.test::testPep561TestIncremental\nFAILED mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedNamespaceSubpackage\n2 failed, 14928 passed, 354 skipped, 11 xfailed, 50 subtests passed in 765.94s (0:12:45)\n"
+      }
+    },
+    {
+      "id": "mypy/plugins/attrs.py:647:python-attrs/attrs/pull-request/1457",
+      "record": {
+        "file": "mypy/plugins/attrs.py",
+        "line": 647,
+        "comment": "# The class decorator kw_only value can be overridden by the attribute value\n    # See https://github.com/python-attrs/attrs/pull/1457",
+        "owner": "python-attrs",
+        "repo": "attrs",
+        "number": 1457,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Make `kw_only=True` behavior consistent with dataclasses",
+        "closed_at": "2025-08-04T06:49:22Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/mypy/plugins/attrs.py b/mypy/plugins/attrs.py\n--- a/mypy/plugins/attrs.py\n+++ b/mypy/plugins/attrs.py\n@@ -644,9 +644,7 @@ def _attribute_from_attrib_maker(\n \n     # Read all the arguments from the call.\n     init = _get_bool_argument(ctx, rvalue, \"init\", True)\n-    # The class decorator kw_only value can be overridden by the attribute value\n-    # See https://github.com/python-attrs/attrs/pull/1457\n-    kw_only = _get_bool_argument(ctx, rvalue, \"kw_only\", class_kw_only)\n+    kw_only = class_kw_only\n \n     # TODO: Check for attr.NOTHING\n     attr_has_default = bool(_get_argument(rvalue, \"default\"))\n",
+        "age": {
+          "writtenAt": "2026-03-03T22:42:21.000Z",
+          "fixedAt": "2025-08-04T06:49:22.000Z",
+          "outlivedDays": 504
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 777471,
+        "failingOutput": "........................................................................ [ 94%]\n........................................................................ [ 95%]\n........................................................................ [ 95%]\n...............................................x........................ [ 96%]\n............................s....................s..s.s.........s.s..... [ 96%]\n............s.......s...............s.....s.....s....................... [ 97%]\n.....................sss....ss........s.......s......s..ss.............. [ 97%]\n........................................................................ [ 98%]\n........................................................................ [ 98%]\n........................................................................ [ 98%]\n........................................................................ [ 99%]\n........................................................................ [ 99%]\n.........                                                                [100%]\n=================================== FAILURES ===================================\n__________________________ testPep561TestIncremental ___________________________\n[gw1] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python\ndata: /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-H5orqS/copy/test-data/unit/pep561.test:143:\nFailed: Invalid output (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-H5orqS/copy/test-data/unit/pep561.test, line 143) on iteration 2\n----------------------------- Captured stderr call -----------------------------\nExpected:\n\u001b[31m  a.py:1: error: Unsupported operand types for + (\"int\" and \"str\")\u001b[0m (diff)\nActual:\n\nUpdate the test output using --update-data (implies -n0; you can additionally use the -k selector to update only specific tests)\n_________________________ testTypedNamespaceSubpackage _________________________\n[gw1] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python\ndata: /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-H5orqS/copy/test-data/unit/pep561.test:217:\nFailed: Invalid output (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-H5orqS/copy/test-data/unit/pep561.test, line 217)\n----------------------------- Captured stderr call -----------------------------\nExpected:\n\u001b[31m  our/bar.py:1: error: Skipping analyzing \"typedpkg_ns.b\": module is installed, but missing library stubs or py.typed marker\u001b[0m (diff)\n\u001b[31m  our/bar.py:1: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports\u001b[0m (diff)\nActual:\n\nUpdate the test output using --update-data (implies -n0; you can additionally use the -k selector to update only specific tests)\n=========================== short test summary info ============================\nFAILED mypy/test/testpep561.py::PEP561Suite::pep561.test::testPep561TestIncremental\nFAILED mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedNamespaceSubpackage\n2 failed, 14928 passed, 354 skipped, 11 xfailed, 50 subtests passed in 776.52s (0:12:56)\n"
+      }
+    },
+    {
+      "id": "mypy/stubtest.py:1292:python/typeshed/issue/7344",
+      "record": {
+        "file": "mypy/stubtest.py",
+        "line": 1292,
+        "comment": "# Don't raise an error if the stub is a coroutine, but the runtime isn't.\n    # That results in false positives.\n    # See https://github.com/python/typeshed/issues/7344",
+        "owner": "python",
+        "repo": "typeshed",
+        "number": 7344,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Stubtest failed on Tue Feb 22 2022",
+        "closed_at": "2022-02-22T01:05:46Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The comment describes suppressing the opposite coroutine mismatch from the condition shown, so the safe replacement is unclear.",
+        "age": {
+          "writtenAt": "2022-02-27T22:33:50.000Z",
+          "fixedAt": "2022-02-22T01:05:46.000Z",
+          "outlivedDays": 1763
+        }
+      }
+    },
+    {
+      "id": "mypy/stubtest.py:2072:python/typeshed/pull-request/5762",
+      "record": {
+        "file": "mypy/stubtest.py",
+        "line": 2072,
+        "comment": "# inspect.signature throws ValueError all the time\n        # catch RuntimeError because of https://bugs.python.org/issue39504\n        # catch TypeError because of https://github.com/python/typeshed/pull/5762\n        # catch AttributeError because of inspect.signature(_curses.window.border)",
+        "owner": "python",
+        "repo": "typeshed",
+        "number": 5762,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Add setuptools stubs",
+        "closed_at": "2021-09-19T02:45:23Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/mypy/stubtest.py b/mypy/stubtest.py\n--- a/mypy/stubtest.py\n+++ b/mypy/stubtest.py\n@@ -2068,11 +2068,7 @@\n                 return sig.replace(parameters=new_params)\n             else:\n                 raise\n-    except Exception:\n-        # inspect.signature throws ValueError all the time\n-        # catch RuntimeError because of https://bugs.python.org/issue39504\n-        # catch TypeError because of https://github.com/python/typeshed/pull/5762\n-        # catch AttributeError because of inspect.signature(_curses.window.border)\n+    except (ValueError, RuntimeError, AttributeError):\n         return None\n",
+        "age": {
+          "writtenAt": "2021-08-02T00:51:16.000Z",
+          "fixedAt": "2021-09-19T02:45:23.000Z",
+          "outlivedDays": 1919
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 924126,
+        "failingOutput": "........................................................................ [ 94%]\n.................................................x...................... [ 95%]\n........................................................................ [ 95%]\n........................................................................ [ 96%]\n........................................................................ [ 96%]\n.............................................s...................s.s.s.. [ 97%]\n.......s.s..............s....s................s....s....s............... [ 97%]\n.........................sss....ss.........s......s.....s.ss............ [ 98%]\n........................................................................ [ 98%]\n........................................................................ [ 98%]\n........................................................................ [ 99%]\n........................................................................ [ 99%]\n.........                                                                [100%]\n=================================== FAILURES ===================================\n__________________________ testPep561TestIncremental ___________________________\n[gw2] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python\ndata: /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-lfiM4E/copy/test-data/unit/pep561.test:143:\nFailed: Invalid output (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-lfiM4E/copy/test-data/unit/pep561.test, line 143) on iteration 2\n----------------------------- Captured stderr call -----------------------------\nExpected:\n\u001b[31m  a.py:1: error: Unsupported operand types for + (\"int\" and \"str\")\u001b[0m (diff)\nActual:\n\nUpdate the test output using --update-data (implies -n0; you can additionally use the -k selector to update only specific tests)\n_________________________ testTypedNamespaceSubpackage _________________________\n[gw2] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python\ndata: /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-lfiM4E/copy/test-data/unit/pep561.test:217:\nFailed: Invalid output (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-lfiM4E/copy/test-data/unit/pep561.test, line 217)\n----------------------------- Captured stderr call -----------------------------\nExpected:\n\u001b[31m  our/bar.py:1: error: Skipping analyzing \"typedpkg_ns.b\": module is installed, but missing library stubs or py.typed marker\u001b[0m (diff)\n\u001b[31m  our/bar.py:1: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports\u001b[0m (diff)\nActual:\n\nUpdate the test output using --update-data (implies -n0; you can additionally use the -k selector to update only specific tests)\n=========================== short test summary info ============================\nFAILED mypy/test/testpep561.py::PEP561Suite::pep561.test::testPep561TestIncremental\nFAILED mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedNamespaceSubpackage\n2 failed, 14928 passed, 354 skipped, 11 xfailed, 50 subtests passed in 923.55s (0:15:23)\n"
+      }
+    },
+    {
+      "id": "mypyc/build.py:866:mypyc/mypyc/issue/956",
+      "record": {
+        "file": "mypyc/build.py",
+        "line": 866,
+        "comment": "# Disables C Preprocessor (cpp) warnings\n            # See https://github.com/mypyc/mypyc/issues/956",
+        "owner": "mypyc",
+        "repo": "mypyc",
+        "number": 956,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Cannot test/install mypyc on Arch Linux",
+        "closed_at": "2022-11-03T12:55:18Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/mypyc/build.py b/mypyc/build.py\n--- a/mypyc/build.py\n+++ b/mypyc/build.py\n@@ -863,9 +863,6 @@ def get_cflags(\n             \"-Wno-array-bounds\",\n             \"-Wno-stringop-overread\",\n             \"-Wno-stringop-overflow\",\n-            # Disables C Preprocessor (cpp) warnings\n-            # See https://github.com/mypyc/mypyc/issues/956\n-            \"-Wno-cpp\",\n             \"-Wno-array-bounds\",\n             \"-Wno-stringop-overread\",\n             \"-Wno-stringop-overflow\",\n",
+        "age": {
+          "writtenAt": "2026-01-21T13:37:51.000Z",
+          "fixedAt": "2022-11-03T12:55:18.000Z",
+          "outlivedDays": 1508
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 853241,
+        "failingOutput": "........................................................................ [ 94%]\n........................................................................ [ 95%]\n........................................................................ [ 95%]\n........................................ssssss.ssssssssss............ss. [ 96%]\n...................s..s...s.s.s.....ss..s............ssss.............ss [ 96%]\n......s...ssss.s..sss......ss.ss.s.s.ss................................. [ 97%]\n.......................x................................................ [ 97%]\n........................................................................ [ 98%]\n........................................................................ [ 98%]\n........................................................................ [ 98%]\n........................................................................ [ 99%]\n........................................................................ [ 99%]\n.........                                                                [100%]\n=================================== FAILURES ===================================\n__________________________ testPep561TestIncremental ___________________________\n[gw0] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python\ndata: /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-pemuPa/copy/test-data/unit/pep561.test:143:\nFailed: Invalid output (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-pemuPa/copy/test-data/unit/pep561.test, line 143) on iteration 2\n----------------------------- Captured stderr call -----------------------------\nExpected:\n\u001b[31m  a.py:1: error: Unsupported operand types for + (\"int\" and \"str\")\u001b[0m (diff)\nActual:\n\nUpdate the test output using --update-data (implies -n0; you can additionally use the -k selector to update only specific tests)\n_________________________ testTypedNamespaceSubpackage _________________________\n[gw0] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python\ndata: /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-pemuPa/copy/test-data/unit/pep561.test:217:\nFailed: Invalid output (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-pemuPa/copy/test-data/unit/pep561.test, line 217)\n----------------------------- Captured stderr call -----------------------------\nExpected:\n\u001b[31m  our/bar.py:1: error: Skipping analyzing \"typedpkg_ns.b\": module is installed, but missing library stubs or py.typed marker\u001b[0m (diff)\n\u001b[31m  our/bar.py:1: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports\u001b[0m (diff)\nActual:\n\nUpdate the test output using --update-data (implies -n0; you can additionally use the -k selector to update only specific tests)\n=========================== short test summary info ============================\nFAILED mypy/test/testpep561.py::PEP561Suite::pep561.test::testPep561TestIncremental\nFAILED mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedNamespaceSubpackage\n2 failed, 14928 passed, 354 skipped, 11 xfailed, 50 subtests passed in 852.69s (0:14:12)\n"
+      }
+    },
+    {
+      "id": "mypyc/ir/ops.py:1520:mypyc/mypyc/issue/932",
+      "record": {
+        "file": "mypyc/ir/ops.py",
+        "line": 1520,
+        "comment": "# We can't have this in the IntOp class body, because of\n# https://github.com/mypyc/mypyc/issues/932.",
+        "owner": "mypyc",
+        "repo": "mypyc",
+        "number": 932,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Crash on accessing class attribute in class body",
+        "closed_at": "2026-10-08T12:11:09Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/mypyc/ir/ops.py b/mypyc/ir/ops.py\n@@ -1488,6 +1488,7 @@ class IntOp(RegisterOp):\n         LEFT_SHIFT: \"<<\",\n         RIGHT_SHIFT: \">>\",\n     }\n+    int_op_to_id: Final = {op: op_id for op_id, op in op_str.items()}\n \n     def __init__(\n         self,\n@@ -1517,10 +1518,6 @@ class IntOp(RegisterOp):\n         return visitor.visit_int_op(self)\n \n \n-# We can't have this in the IntOp class body, because of\n-# https://github.com/mypyc/mypyc/issues/932.\n-int_op_to_id: Final = {op: op_id for op_id, op in IntOp.op_str.items()}\n-\n-\n @final\n class ComparisonOp(RegisterOp):\n",
+        "age": {
+          "writtenAt": "2022-06-11T18:19:19.000Z",
+          "fixedAt": "2026-10-08T12:11:09.000Z",
+          "outlivedDays": 74
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 791114,
+        "failingOutput": "........................................................................ [ 94%]\n........................................................................ [ 95%]\n........................................................................ [ 95%]\n.........................................s..sss..s.s.................... [ 96%]\n................................sss..........sss..sssssssss..........s.. [ 96%]\n..ssssss.s....ss....ss..s............................................... [ 97%]\n.......................x................................................ [ 97%]\n........................................................................ [ 98%]\n........................................................................ [ 98%]\n........................................................................ [ 98%]\n........................................................................ [ 99%]\n........................................................................ [ 99%]\n.........                                                                [100%]\n=================================== FAILURES ===================================\n__________________________ testPep561TestIncremental ___________________________\n[gw1] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python\ndata: /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-pyQexS/copy/test-data/unit/pep561.test:143:\nFailed: Invalid output (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-pyQexS/copy/test-data/unit/pep561.test, line 143) on iteration 2\n----------------------------- Captured stderr call -----------------------------\nExpected:\n\u001b[31m  a.py:1: error: Unsupported operand types for + (\"int\" and \"str\")\u001b[0m (diff)\nActual:\n\nUpdate the test output using --update-data (implies -n0; you can additionally use the -k selector to update only specific tests)\n_________________________ testTypedNamespaceSubpackage _________________________\n[gw1] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python\ndata: /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-pyQexS/copy/test-data/unit/pep561.test:217:\nFailed: Invalid output (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-pyQexS/copy/test-data/unit/pep561.test, line 217)\n----------------------------- Captured stderr call -----------------------------\nExpected:\n\u001b[31m  our/bar.py:1: error: Skipping analyzing \"typedpkg_ns.b\": module is installed, but missing library stubs or py.typed marker\u001b[0m (diff)\n\u001b[31m  our/bar.py:1: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports\u001b[0m (diff)\nActual:\n\nUpdate the test output using --update-data (implies -n0; you can additionally use the -k selector to update only specific tests)\n=========================== short test summary info ============================\nFAILED mypy/test/testpep561.py::PEP561Suite::pep561.test::testPep561TestIncremental\nFAILED mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedNamespaceSubpackage\n2 failed, 14928 passed, 354 skipped, 11 xfailed, 50 subtests passed in 790.55s (0:13:10)\n"
+      }
+    },
+    {
+      "id": "mypyc/ir/ops.py:1624:mypyc/mypyc/issue/932",
+      "record": {
+        "file": "mypyc/ir/ops.py",
+        "line": 1624,
+        "comment": "# We can't have this in the FloatOp class body, because of\n# https://github.com/mypyc/mypyc/issues/932.",
+        "owner": "mypyc",
+        "repo": "mypyc",
+        "number": 932,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Crash on accessing class attribute in class body",
+        "closed_at": "2026-10-08T12:11:09Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/mypyc/ir/ops.py b/mypyc/ir/ops.py\n@@ -1603,6 +1603,7 @@ class FloatOp(RegisterOp):\n     MOD: Final = 4\n \n     op_str: Final = {ADD: \"+\", SUB: \"-\", MUL: \"*\", DIV: \"/\", MOD: \"%\"}\n+    op_to_id: Final = {op: op_id for op_id, op in op_str.items()}\n \n     def __init__(self, lhs: Value, rhs: Value, op: int, line: int = -1) -> None:\n         super().__init__(line)\n@@ -1621,10 +1622,6 @@ class FloatOp(RegisterOp):\n         return visitor.visit_float_op(self)\n \n \n-# We can't have this in the FloatOp class body, because of\n-# https://github.com/mypyc/mypyc/issues/932.\n-float_op_to_id: Final = {op: op_id for op_id, op in FloatOp.op_str.items()}\n-\n-\n @final\n class FloatNeg(RegisterOp):\n",
+        "age": {
+          "writtenAt": "2023-03-14T19:26:11.000Z",
+          "fixedAt": "2026-10-08T12:11:09.000Z",
+          "outlivedDays": 74
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 800410,
+        "failingOutput": "........................................................................ [ 94%]\n........................................................................ [ 95%]\n........................................................................ [ 95%]\n..................................................s.................s.s. [ 96%]\ns........s.s.............s....s...............s......s....s............. [ 96%]\n........................sss....ss........s.....s....s.ss................ [ 97%]\n.............................................x.......................... [ 97%]\n........................................................................ [ 98%]\n........................................................................ [ 98%]\n........................................................................ [ 98%]\n........................................................................ [ 99%]\n........................................................................ [ 99%]\n.........                                                                [100%]\n=================================== FAILURES ===================================\n__________________________ testPep561TestIncremental ___________________________\n[gw2] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python\ndata: /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-KW4Mge/copy/test-data/unit/pep561.test:143:\nFailed: Invalid output (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-KW4Mge/copy/test-data/unit/pep561.test, line 143) on iteration 2\n----------------------------- Captured stderr call -----------------------------\nExpected:\n\u001b[31m  a.py:1: error: Unsupported operand types for + (\"int\" and \"str\")\u001b[0m (diff)\nActual:\n\nUpdate the test output using --update-data (implies -n0; you can additionally use the -k selector to update only specific tests)\n_________________________ testTypedNamespaceSubpackage _________________________\n[gw2] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python\ndata: /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-KW4Mge/copy/test-data/unit/pep561.test:217:\nFailed: Invalid output (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-KW4Mge/copy/test-data/unit/pep561.test, line 217)\n----------------------------- Captured stderr call -----------------------------\nExpected:\n\u001b[31m  our/bar.py:1: error: Skipping analyzing \"typedpkg_ns.b\": module is installed, but missing library stubs or py.typed marker\u001b[0m (diff)\n\u001b[31m  our/bar.py:1: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports\u001b[0m (diff)\nActual:\n\nUpdate the test output using --update-data (implies -n0; you can additionally use the -k selector to update only specific tests)\n=========================== short test summary info ============================\nFAILED mypy/test/testpep561.py::PEP561Suite::pep561.test::testPep561TestIncremental\nFAILED mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedNamespaceSubpackage\n2 failed, 14928 passed, 354 skipped, 11 xfailed, 50 subtests passed in 799.91s (0:13:19)\n"
+      }
+    },
+    {
+      "id": "mypyc/ir/ops.py:1682:mypyc/mypyc/issue/932",
+      "record": {
+        "file": "mypyc/ir/ops.py",
+        "line": 1682,
+        "comment": "# We can't have this in the FloatOp class body, because of\n# https://github.com/mypyc/mypyc/issues/932.",
+        "owner": "mypyc",
+        "repo": "mypyc",
+        "number": 932,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Crash on accessing class attribute in class body",
+        "closed_at": "2026-10-08T12:11:09Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "inconclusive",
+        "reason": "tests already fail without any change",
+        "agentDiff": "diff --git a/mypyc/ir/ops.py b/mypyc/ir/ops.py\n--- a/mypyc/ir/ops.py\n+++ b/mypyc/ir/ops.py\n@@ -1661,6 +1661,7 @@ class FloatComparisonOp(RegisterOp):\n     GE: Final = 205\n \n     op_str: Final = {EQ: \"==\", NEQ: \"!=\", LT: \"<\", GT: \">\", LE: \"<=\", GE: \">=\"}\n+    float_comparison_op_to_id: Final = {op: op_id for op_id, op in op_str.items()}\n \n     def __init__(self, lhs: Value, rhs: Value, op: int, line: int = -1) -> None:\n         super().__init__(line)\n@@ -1679,10 +1680,6 @@ class FloatComparisonOp(RegisterOp):\n         return visitor.visit_float_comparison_op(self)\n \n \n-# We can't have this in the FloatOp class body, because of\n-# https://github.com/mypyc/mypyc/issues/932.\n-float_comparison_op_to_id: Final = {op: op_id for op_id, op in FloatComparisonOp.op_str.items()}\n-\n-\n @final\n class LoadMem(RegisterOp):\n",
+        "age": {
+          "writtenAt": "2023-03-14T19:26:11.000Z",
+          "fixedAt": "2026-10-08T12:11:09.000Z",
+          "outlivedDays": 74
+        },
+        "testCommand": "env PYTHONPATH=. /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python -m pytest -q -n 8 -p no:cacheprovider",
+        "baselineDurationMs": 716364,
+        "failingOutput": "...................................s...................................s [ 94%]\n.s.....s.....s..s.ss.s.sssssssssssssss..ss.sssssssssssssssssssssssssssss [ 95%]\nsss.s.s....ss...ssssss.sss.sssss..s.........s..s........................ [ 95%]\n........................................................................ [ 96%]\n........................................................................ [ 96%]\n........................................................................ [ 97%]\n....................x................................................... [ 97%]\n........................................................................ [ 98%]\n........................................................................ [ 98%]\n........................................................................ [ 98%]\n........................................................................ [ 99%]\n........................................................................ [ 99%]\n.........                                                                [100%]\n=================================== FAILURES ===================================\n__________________________ testPep561TestIncremental ___________________________\n[gw0] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python\ndata: /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-KCa8Jt/copy/test-data/unit/pep561.test:143:\nFailed: Invalid output (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-KCa8Jt/copy/test-data/unit/pep561.test, line 143) on iteration 2\n----------------------------- Captured stderr call -----------------------------\nExpected:\n\u001b[31m  a.py:1: error: Unsupported operand types for + (\"int\" and \"str\")\u001b[0m (diff)\nActual:\n\nUpdate the test output using --update-data (implies -n0; you can additionally use the -k selector to update only specific tests)\n_________________________ testTypedNamespaceSubpackage _________________________\n[gw0] darwin -- Python 3.13.13 /Users/malay/dev/projects/night-shift/crew/.venvs/mypy/bin/python\ndata: /private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-KCa8Jt/copy/test-data/unit/pep561.test:217:\nFailed: Invalid output (/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-KCa8Jt/copy/test-data/unit/pep561.test, line 217)\n----------------------------- Captured stderr call -----------------------------\nExpected:\n\u001b[31m  our/bar.py:1: error: Skipping analyzing \"typedpkg_ns.b\": module is installed, but missing library stubs or py.typed marker\u001b[0m (diff)\n\u001b[31m  our/bar.py:1: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports\u001b[0m (diff)\nActual:\n\nUpdate the test output using --update-data (implies -n0; you can additionally use the -k selector to update only specific tests)\n=========================== short test summary info ============================\nFAILED mypy/test/testpep561.py::PEP561Suite::pep561.test::testPep561TestIncremental\nFAILED mypy/test/testpep561.py::PEP561Suite::pep561.test::testTypedNamespaceSubpackage\n2 failed, 14928 passed, 354 skipped, 11 xfailed, 50 subtests passed in 715.90s (0:11:55)\n"
+      }
+    }
+  ],
+  "finished": "2026-12-21T13:46:45.127Z"
+}
