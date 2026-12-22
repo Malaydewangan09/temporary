@@ -17,16 +17,16 @@ interface CommentMatch {
 
 export async function findWorkarounds(root: string): Promise<WorkaroundRecord[]> {
   const records: WorkaroundRecord[] = [];
-  const scannedRepository = await getScannedRepository(root);
-  await visit(root, root, records, scannedRepository);
+  const scannedRepositories = await getScannedRepositories(root);
+  await visit(root, root, records, scannedRepositories);
   return records.sort((left, right) => (left.signal === right.signal ? 0 : left.signal === 'strong' ? -1 : 1) || left.file.localeCompare(right.file) || left.line - right.line || left.number - right.number);
 }
 
-async function visit(directory: string, root: string, records: WorkaroundRecord[], scannedRepository?: string): Promise<void> {
+async function visit(directory: string, root: string, records: WorkaroundRecord[], scannedRepositories: Set<string>): Promise<void> {
   const entries = await readdir(directory, { withFileTypes: true });
   for (const entry of entries) {
     if (entry.isDirectory()) {
-      if (!SKIPPED_DIRECTORIES.has(entry.name)) await visit(join(directory, entry.name), root, records, scannedRepository);
+      if (!SKIPPED_DIRECTORIES.has(entry.name)) await visit(join(directory, entry.name), root, records, scannedRepositories);
       continue;
     }
     const extension = entry.name.slice(entry.name.lastIndexOf('.')).toLowerCase();
@@ -43,7 +43,7 @@ async function visit(directory: string, root: string, records: WorkaroundRecord[
         const issueKey = `${link[1].toLowerCase()}/${link[2].toLowerCase()}/${link[3].toLowerCase()}/${link[4]}`;
         if (linkedIssues.has(issueKey)) continue;
         linkedIssues.add(issueKey);
-        if (scannedRepository && `${link[1].toLowerCase()}/${link[2].toLowerCase()}` === scannedRepository) continue;
+        if (scannedRepositories.has(`${link[1].toLowerCase()}/${link[2].toLowerCase()}`)) continue;
         records.push({
           file: relative(root, path),
           line: content.slice(0, commentMatch.index).split('\n').length,
@@ -132,15 +132,44 @@ function consumePythonCommentLine(content: string, start: number): number {
   return index;
 }
 
-async function getScannedRepository(root: string): Promise<string | undefined> {
+async function getScannedRepositories(root: string): Promise<Set<string>> {
+  const repositories = new Set<string>();
+  const origin = await getRemoteRepository(root, 'origin');
+  if (origin) {
+    repositories.add(origin);
+    const parent = await getParentRepository(origin, root);
+    if (parent) repositories.add(parent);
+  }
+  const upstream = await getRemoteRepository(root, 'upstream');
+  if (upstream) repositories.add(upstream);
+  return repositories;
+}
+
+async function getRemoteRepository(root: string, remoteName: string): Promise<string | undefined> {
   try {
-    const result = await execFileAsync('git', ['remote', 'get-url', 'origin'], { cwd: root, encoding: 'utf8' });
-    const remote = result.stdout.trim().replace(/\.git$/, '');
-    const match = remote.match(/github\.com[/:]([^/]+)\/([^/]+)$/i);
-    return match ? `${match[1].toLowerCase()}/${match[2].toLowerCase()}` : undefined;
+    const result = await execFileAsync('git', ['remote', 'get-url', remoteName], { cwd: root, encoding: 'utf8' });
+    return parseGitHubRepository(result.stdout);
   } catch {
     return undefined;
   }
+}
+
+async function getParentRepository(origin: string, root: string): Promise<string | undefined> {
+  try {
+    const result = await execFileAsync('gh', ['api', `repos/${origin}`, '--jq', '.parent.full_name'], { cwd: root, encoding: 'utf8' });
+    return parseRepositoryName(result.stdout);
+  } catch {
+    return undefined;
+  }
+}
+
+function parseGitHubRepository(remote: string): string | undefined {
+  return parseRepositoryName(remote.trim().replace(/\.git$/, '').match(/github\.com[/:]([^/]+\/[^/]+)$/i)?.[1]);
+}
+
+function parseRepositoryName(value: string | undefined): string | undefined {
+  const match = value?.trim().match(/^([^/]+)\/([^/]+)$/);
+  return match ? `${match[1].toLowerCase()}/${match[2].toLowerCase()}` : undefined;
 }
 
 export type { WorkaroundRecord } from './types.js';

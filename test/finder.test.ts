@@ -1,5 +1,12 @@
+import { execFile } from 'node:child_process';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import { findWorkarounds } from '../src/finder/index.js';
+
+const execFileAsync = promisify(execFile);
 
 const fixture = new URL('./fixtures/finder', import.meta.url).pathname;
 
@@ -108,4 +115,52 @@ describe('findWorkarounds', () => {
       },
     ]);
   });
+
+  it('skips links to both origin and upstream repositories', async () => {
+    const root = await createRepository([
+      ['origin', 'https://github.com/a/x.git'],
+      ['upstream', 'https://github.com/b/x.git'],
+    ], [
+      '// workaround for https://github.com/a/x/issues/1',
+      '// workaround for https://github.com/b/x/issues/1',
+      '// workaround for https://github.com/c/y/issues/2',
+    ].join('\n'));
+    try {
+      await expect(findWorkarounds(root)).resolves.toMatchObject([
+        { owner: 'c', repo: 'y', number: 2 },
+      ]);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it('continues with origin when the parent lookup fails', async () => {
+    const root = await createRepository([
+      ['origin', 'https://github.com/a/x.git'],
+    ], [
+      '// workaround for https://github.com/a/x/issues/1',
+      '// workaround for https://github.com/c/y/issues/2',
+    ].join('\n'));
+    const bin = join(root, 'bin');
+    await mkdir(bin);
+    await writeFile(join(bin, 'gh'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+    const previousPath = process.env.PATH;
+    process.env.PATH = `${bin}:${previousPath ?? ''}`;
+    try {
+      await expect(findWorkarounds(root)).resolves.toMatchObject([
+        { owner: 'c', repo: 'y', number: 2 },
+      ]);
+    } finally {
+      process.env.PATH = previousPath;
+      await rm(root, { recursive: true, force: true });
+    }
+  });
 });
+
+async function createRepository(remotes: [string, string][], source: string): Promise<string> {
+  const root = await mkdtemp(join(tmpdir(), 'temporary-finder-test-'));
+  await writeFile(join(root, 'source.js'), `${source}\n`);
+  await execFileAsync('git', ['init', '-q', root]);
+  for (const [name, url] of remotes) await execFileAsync('git', ['-C', root, 'remote', 'add', name, url]);
+  return root;
+}
