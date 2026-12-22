@@ -1,8 +1,10 @@
-import { appendFile, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { appendFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { runNight, writeState, type NightCandidate } from '../src/night/index.js';
+import { runQueue } from '../src/night/queue.js';
+import { runRemoverAgent } from '../src/agent/index.js';
 import type { WorkaroundRecord } from '../src/finder/types.js';
 
 const records: WorkaroundRecord[] = [1, 2, 3].map((line) => ({ file: 'source.js', line, comment: '// workaround', owner: 'acme', repo: 'widgets', number: line, kind: 'issue', signal: 'strong' }));
@@ -155,6 +157,58 @@ describe('runNight', () => {
       expect(result.candidates[1].status).toBe('pending');
       const log = (await readFile(join(root, '.temporary/night.log.jsonl'), 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
       expect(log.some((event) => event.event === 'agent_unavailable')).toBe(true);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it('queue: a repo whose agent keeps failing stops the queue, the next repo is never started, and the queue log has agent_unavailable', async () => {
+    const root = await tempRoot();
+    try {
+      const first = join(root, 'one');
+      const second = join(root, 'two');
+      await mkdir(first, { recursive: true });
+      await mkdir(second, { recursive: true });
+      await writeFile(join(root, 'queue.txt'), `${first}\n${second}\n`);
+      const queueFile = join(root, 'queue.txt');
+      const result = await runQueue(queueFile, {
+        night: {
+          find: async () => [records[0]],
+          check: async () => issue,
+          age: async () => ({}),
+          agent: async () => ({ kind: 'failed' as const, reason: 'api error' }),
+          retryWaits: [1, 1, 1],
+        },
+      });
+      expect(result.repos[0].status).toBe('running');
+      expect(result.repos[1].status).toBe('pending');
+      const log = (await readFile(join(root, '.temporary-queue/night.log.jsonl'), 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
+      expect(log.some((event) => event.event === 'agent_unavailable' && event.repo === first)).toBe(true);
+      expect(log.some((event) => event.repo === second)).toBe(false);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it('runRemoverAgent failure reason is the last non-empty stderr line using a fake omega on PATH', async () => {
+    const root = await tempRoot();
+    try {
+      await writeFile(join(root, 'source.js'), 'line 1\n');
+      const binDir = join(root, 'bin');
+      await mkdir(binDir, { recursive: true });
+      const omegaScript = join(binDir, 'omega');
+      await writeFile(omegaScript, '#!/usr/bin/env bash\necho "first error line"\necho "last error line" >&2\nexit 1\n', { mode: 0o755 });
+      const originalPath = process.env.PATH;
+      process.env.PATH = `${binDir}:${originalPath}`;
+      try {
+        const answer = await runRemoverAgent(root, { record: records[0], issue });
+        expect(answer.kind).toBe('failed');
+        if (answer.kind === 'failed') {
+          expect(answer.reason).toBe('last error line');
+        }
+      } finally {
+        process.env.PATH = originalPath;
+      }
     } finally {
       await rm(root, { recursive: true, force: true });
     }

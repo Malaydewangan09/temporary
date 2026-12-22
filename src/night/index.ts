@@ -87,11 +87,12 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
     const retryWaits = options.retryWaits ?? [60_000, 120_000, 240_000];
     let answer: AgentAnswer | undefined;
     let attempts = 0;
+    let lastDurationMs = 0;
 
     while (true) {
       const agentStarted = Date.now();
       const currentAnswer = await agent(root, { record: candidate.record, issue: candidate.issue });
-      const durationMs = Date.now() - agentStarted;
+      lastDurationMs = Date.now() - agentStarted;
       attempts++;
 
       if (currentAnswer.kind === 'failed' && attempts <= retryWaits.length) {
@@ -108,7 +109,6 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
           answer = currentAnswer;
           break;
         }
-        // sleep waitMs (or test helper wait)
         await new Promise((resolve) => setTimeout(resolve, waitMs));
         continue;
       }
@@ -120,13 +120,12 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
     await logEvent(logPath, now(), 'agent_answered', {
       candidateId: candidate.id,
       kind: answer.kind,
-      durationMs: 0,
+      durationMs: lastDurationMs,
       ...(answer.kind === 'unusable' || answer.kind === 'failed' ? { reason: answer.reason } : {}),
     }, options);
 
     if (answer.kind === 'failed') {
       await logEvent(logPath, now(), 'agent_unavailable', { candidateId: candidate.id, reason: answer.reason }, options);
-      // stop the night (no finished timestamp on state)
       await writeState(statePath, active);
       return active;
     }
