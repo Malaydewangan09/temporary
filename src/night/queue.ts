@@ -68,8 +68,15 @@ export async function runQueue(queueFile: string, options: QueueRunOptions = {})
       testCommand: repo.testCommand,
       setupCommand: repo.setupCommand,
       testTimeoutMs: repo.timeoutMs,
+      retryWaits: options.night?.retryWaits,
     });
-    if (nightState.candidates.every((candidate) => candidate.status === 'done')) repo.status = 'done';
+    if (nightState.candidates.every((candidate) => candidate.status === 'done')) {
+      repo.status = 'done';
+    } else {
+      await writeQueueState(statePath, state);
+      await queueEvent(logPath, now(), 'repo_finished', { repo: repo.path, status: repo.status });
+      break;
+    }
     await writeQueueState(statePath, state);
     await queueEvent(logPath, now(), 'repo_finished', { repo: repo.path, status: repo.status });
   }

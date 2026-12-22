@@ -23,13 +23,17 @@ The crew scans the repository, checks the linked issue, and asks the Omega agent
 ```sh
 npx temporary scan <directory>
 npx temporary try <directory> --patch <file.diff> [--test "<command>"]
-npx temporary night <directory> [--hours 6]
+TEMPORARY_BACKEND=groq TEMPORARY_MODEL=openai/gpt-oss-120b npx temporary night <directory> [--hours 6]
 npx temporary night --queue <file> [--hours 6]
 npx temporary prs <directory>
 npx temporary prs --queue <file>
 npx temporary letter <directory>
 npx temporary letter --queue <file>
 ```
+
+Environment variables:
+- `TEMPORARY_BACKEND`: Backend provider for Omega (default: `openai`).
+- `TEMPORARY_MODEL`: Model name for Omega (default: `gpt-5.6-terra`).
 
 Requirements: Node 22.18+, git, `gh` signed in, and Omega signed in.
 

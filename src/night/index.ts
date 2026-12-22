@@ -64,6 +64,7 @@ export interface NightRunOptions {
   deadline?: Date;
   additionalLogPath?: string;
   logDetails?: Record<string, unknown>;
+  retryWaits?: number[];
 }
 
 export async function runNight(root: string, options: NightRunOptions = {}): Promise<NightState> {
@@ -83,14 +84,53 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
 
     const age = await (options.age ?? getWorkaroundAge)(root, candidate.record, candidate.issue.closed_at, now());
     const agent = options.agent ?? runRemoverAgent;
-    const agentStarted = Date.now();
-    const answer = await agent(root, { record: candidate.record, issue: candidate.issue });
+    const retryWaits = options.retryWaits ?? [60_000, 120_000, 240_000];
+    let answer: AgentAnswer | undefined;
+    let attempts = 0;
+
+    while (true) {
+      const agentStarted = Date.now();
+      const currentAnswer = await agent(root, { record: candidate.record, issue: candidate.issue });
+      const durationMs = Date.now() - agentStarted;
+      attempts++;
+
+      if (currentAnswer.kind === 'failed' && attempts <= retryWaits.length) {
+        const waitMs = retryWaits[attempts - 1];
+        await logEvent(logPath, now(), 'agent_retry', {
+          candidateId: candidate.id,
+          attempt: attempts,
+          reason: currentAnswer.reason,
+        }, options);
+
+        const deadlineTime = options.deadline ? options.deadline.getTime() : new Date(active.started).getTime() + active.hours * 60 * 60 * 1000;
+        const nowTime = now().getTime();
+        if (nowTime + waitMs >= deadlineTime || elapsedHours(active.started, now()) * 60 * 60 * 1000 + waitMs >= active.hours * 60 * 60 * 1000) {
+          answer = currentAnswer;
+          break;
+        }
+        // sleep waitMs (or test helper wait)
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+        continue;
+      }
+
+      answer = currentAnswer;
+      break;
+    }
+
     await logEvent(logPath, now(), 'agent_answered', {
       candidateId: candidate.id,
       kind: answer.kind,
-      durationMs: Date.now() - agentStarted,
-      ...(answer.kind === 'unusable' ? { reason: answer.reason } : {}),
+      durationMs: 0,
+      ...(answer.kind === 'unusable' || answer.kind === 'failed' ? { reason: answer.reason } : {}),
     }, options);
+
+    if (answer.kind === 'failed') {
+      await logEvent(logPath, now(), 'agent_unavailable', { candidateId: candidate.id, reason: answer.reason }, options);
+      // stop the night (no finished timestamp on state)
+      await writeState(statePath, active);
+      return active;
+    }
+
     candidate.result = await makeResult(root, candidate, answer, age, options, logPath, now);
     candidate.status = 'done';
     await writeState(statePath, active);
@@ -120,6 +160,7 @@ async function createState(root: string, options: NightRunOptions, now: () => Da
 async function makeResult(root: string, candidate: NightCandidate, answer: AgentAnswer, age: WorkaroundAge, options: NightRunOptions, logPath: string, now: () => Date): Promise<NightResult> {
   if (answer.kind === 'keep') return { status: 'keep', reason: answer.reason, age };
   if (answer.kind === 'unusable') return { status: 'unusable', reason: answer.reason, age };
+  if (answer.kind === 'failed') throw new Error(`Unexpected failed answer in makeResult: ${answer.reason}`);
   const test = options.removalTest ?? (async (directory: string, diff: string, expectedPath: string) => runRemovalTest(directory, diff, options.testCommand, {
     expectedPath,
     timeoutMs: options.testTimeoutMs,

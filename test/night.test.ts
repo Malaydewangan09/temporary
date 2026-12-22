@@ -108,4 +108,55 @@ describe('runNight', () => {
       await rm(root, { recursive: true, force: true });
     }
   });
+
+  it('retries failed agent answers and succeeds on later attempt', async () => {
+    const root = await tempRoot();
+    try {
+      let attempts = 0;
+      const retryEvents: any[] = [];
+      const result = await runNight(root, {
+        find: async () => [records[0]],
+        check: async () => issue,
+        age: async () => ({}),
+        agent: async () => {
+          attempts++;
+          if (attempts < 2) return { kind: 'failed' as const, reason: 'rate limit 429' };
+          return { kind: 'diff' as const, diff: patch };
+        },
+        removalTest: async () => ({ status: 'removable' as const, testCommand: 'fake' }),
+        retryWaits: [1, 1, 1],
+      });
+      expect(attempts).toBe(2);
+      expect(result.candidates[0].status).toBe('done');
+      const log = (await readFile(join(root, '.temporary/night.log.jsonl'), 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
+      expect(log.some((event) => event.event === 'agent_retry' && event.attempt === 1)).toBe(true);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it('stops night and logs agent_unavailable after four consecutive failures', async () => {
+    const root = await tempRoot();
+    try {
+      let attempts = 0;
+      const result = await runNight(root, {
+        find: async () => records,
+        check: async () => issue,
+        age: async () => ({}),
+        agent: async () => {
+          attempts++;
+          return { kind: 'failed' as const, reason: `error ${attempts}` };
+        },
+        retryWaits: [1, 1, 1],
+      });
+      expect(attempts).toBe(4);
+      expect(result.finished).toBeUndefined();
+      expect(result.candidates[0].status).toBe('pending');
+      expect(result.candidates[1].status).toBe('pending');
+      const log = (await readFile(join(root, '.temporary/night.log.jsonl'), 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
+      expect(log.some((event) => event.event === 'agent_unavailable')).toBe(true);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
 });

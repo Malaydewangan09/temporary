@@ -9,6 +9,7 @@ import type { IssueResult } from '../issues/index.js';
 const execFileAsync = promisify(execFile);
 export const AGENT_TIMEOUT_MS = 5 * 60 * 1000;
 const DEFAULT_MODEL = 'gpt-5.6-terra';
+const DEFAULT_BACKEND = 'openai';
 const CONTEXT_LINES = 40;
 export const REMOVER_SPEC_PATH = fileURLToPath(new URL('../../agents/remover/omega.agent.json', import.meta.url));
 
@@ -20,7 +21,8 @@ export interface AgentCandidate {
 export type AgentAnswer =
   | { kind: 'diff'; diff: string }
   | { kind: 'keep'; reason: string }
-  | { kind: 'unusable'; reason: string };
+  | { kind: 'unusable'; reason: string }
+  | { kind: 'failed'; reason: string };
 
 export type AgentRunner = (root: string, candidate: AgentCandidate) => Promise<AgentAnswer>;
 
@@ -39,16 +41,24 @@ export async function ensureRemoverAgentReady(): Promise<void> {
 
 export async function runRemoverAgent(root: string, candidate: AgentCandidate): Promise<AgentAnswer> {
   const input = await buildAgentInput(root, candidate);
+  const backend = process.env.TEMPORARY_BACKEND ?? DEFAULT_BACKEND;
+  const model = process.env.TEMPORARY_MODEL ?? DEFAULT_MODEL;
   try {
     const result = await execFileAsync('omega', [
-      'run', '--spec', REMOVER_SPEC_PATH, '--backend', 'openai', '--model', process.env.TEMPORARY_MODEL ?? DEFAULT_MODEL, '--input', input,
+      'run', '--spec', REMOVER_SPEC_PATH, '--backend', backend, '--model', model, '--input', input,
     ], { cwd: root, encoding: 'utf8', timeout: AGENT_TIMEOUT_MS, maxBuffer: 1024 * 1024 });
     return parseAgentAnswer(result.stdout);
   } catch (error) {
     const value = error as { stderr?: string; message?: string };
     const sanitize = (reason: string): string => reason.replace(input, '').trim();
-    const stderr = typeof value.stderr === 'string' ? sanitize(value.stderr.split(/\r?\n/, 1)[0]) : '';
-    return { kind: 'unusable', reason: (stderr || sanitize(value.message ?? '') || 'agent failed').slice(0, 200) };
+    const stderrLines = typeof value.stderr === 'string' ? value.stderr.split(/\r?\n/).map((line) => line.trim()).filter(Boolean) : [];
+    const lastStderrLine = stderrLines.length > 0 ? sanitize(stderrLines[stderrLines.length - 1]) : '';
+    const reason = (lastStderrLine || sanitize(value.message ?? '') || 'agent failed').slice(0, 200);
+    const isProcessError = Boolean(value.stderr || value.message);
+    if (isProcessError) {
+      return { kind: 'failed', reason };
+    }
+    return { kind: 'unusable', reason };
   }
 }
 
