@@ -116,6 +116,7 @@ export async function runRemovalTest(root: string, patch: string, testCommand?: 
       { mode: 'recount' as const, args: ['--recount', '--ignore-whitespace'] },
       { mode: 'loose' as const, args: ['--recount', '--ignore-whitespace', '-C1'] },
       { mode: 'zero-context' as const, args: ['--unidiff-zero'] },
+      { mode: 'zero-context' as const, args: ['--unidiff-zero', '--recount'] },
     ];
     let applyMode: TrialResult['applyMode'];
     let applyError: unknown;
