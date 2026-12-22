@@ -134,6 +134,29 @@ describe('runNight', () => {
     }
   });
 
+  it('a 429 failure that succeeds on the 4th attempt finishes the candidate with injected waits [0, 0]', async () => {
+    const root = await tempRoot();
+    try {
+      let attempts = 0;
+      const result = await runNight(root, {
+        find: async () => [records[0]],
+        check: async () => issue,
+        age: async () => ({}),
+        agent: async () => {
+          attempts++;
+          if (attempts < 4) return { kind: 'failed' as const, reason: '429 Rate limit reached' };
+          return { kind: 'diff' as const, diff: patch };
+        },
+        removalTest: async () => ({ status: 'removable' as const, testCommand: 'fake' }),
+        retryWaits: [0, 0],
+      });
+      expect(attempts).toBe(4);
+      expect(result.candidates[0].status).toBe('done');
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it('a 429 failure that never succeeds stops with agent_unavailable before the deadline', async () => {
     const root = await tempRoot();
     try {

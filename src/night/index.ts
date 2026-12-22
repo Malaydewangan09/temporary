@@ -105,7 +105,7 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
       const limit = isRate ? Infinity : retryWaits.length;
 
       if (currentAnswer.kind === 'failed' && attempts <= limit) {
-        const waitMs = isRate ? (options.retryWaits ? retryWaits[attempts - 1] : 300_000) : retryWaits[attempts - 1];
+        const waitMs = isRate ? (options.retryWaits ? retryWaits[Math.min(attempts, retryWaits.length) - 1] : 300_000) : retryWaits[Math.min(attempts, retryWaits.length) - 1];
         await logEvent(logPath, now(), 'agent_retry', {
           candidateId: candidate.id,
           attempt: attempts,
