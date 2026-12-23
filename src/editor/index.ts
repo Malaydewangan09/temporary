@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdtemp, writeFile, readFile } from 'node:fs/promises';
+import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -74,6 +74,6 @@ export async function runTirionEditor(
       await runCommand('git', ['worktree', 'remove', '--force', copyDir], { cwd: root, timeout: 60_000 });
     }
   } finally {
-    // Do not delete the temp directory here; the OS or caller should clean it up.
+    await rm(tmpDir, { recursive: true, force: true });
   }
 }

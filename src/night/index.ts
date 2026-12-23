@@ -102,7 +102,7 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
     while (true) {
       const agentStarted = Date.now();
       const currentAgentAnswer = await agent(root, { record: candidate.record, issue: candidate.issue });
-      let currentAnswer: AgentAnswer = currentAgentAnswer as AgentAnswer;
+      let currentAnswer = currentAgentAnswer;
 
       // If the agent returned a plan, hand off to the Tirion editor and include that step in this attempt
       if (currentAgentAnswer.kind === 'plan') {
@@ -127,7 +127,10 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
       lastDurationMs = Date.now() - agentStarted;
       attempts++;
 
-      const isRate = currentAnswer.kind === 'failed' && isRateLimit((currentAnswer as any).reason);
+      let isRate = false;
+      if (currentAnswer.kind === 'failed') {
+        isRate = isRateLimit(currentAnswer.reason);
+      }
       const limit = isRate ? Infinity : retryWaits.length;
 
       if (currentAnswer.kind === 'failed' && attempts <= limit) {
@@ -135,7 +138,7 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
         await logEvent(logPath, now(), 'agent_retry', {
           candidateId: candidate.id,
           attempt: attempts,
-          reason: (currentAnswer as any).reason,
+          reason: currentAnswer.kind === 'failed' ? currentAnswer.reason : undefined,
         }, options);
 
         const deadlineTime = options.deadline ? options.deadline.getTime() : new Date(active.started).getTime() + active.hours * 60 * 60 * 1000;
