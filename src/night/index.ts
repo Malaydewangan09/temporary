@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { findWorkarounds } from '../finder/index.js';
 import type { WorkaroundRecord } from '../finder/types.js';
 import { createIssueChecker, type IssueResult } from '../issues/index.js';
+import { runTirionEditor, type EditorAnswer } from '../editor/index.js';
 import { getWorkaroundAge, type WorkaroundAge } from '../age/index.js';
 import { ensureRemoverAgentReady, runRemoverAgent, type AgentAnswer, type AgentCandidate, type AgentRunner } from '../agent/index.js';
 import { runRemovalTest, type TrialResult } from '../trial/index.js';
@@ -24,7 +25,7 @@ export interface NightCandidate {
 }
 
 export interface NightResult {
-  status: 'removable' | 'needed' | 'inconclusive' | 'keep' | 'unusable' | 'plan';
+  status: 'removable' | 'needed' | 'inconclusive' | 'keep' | 'unusable';
   reason?: string;
   agentDiff?: string;
   plan?: string;
@@ -67,6 +68,7 @@ export interface NightRunOptions {
   additionalLogPath?: string;
   logDetails?: Record<string, unknown>;
   retryWaits?: number[];
+  editor?: (root: string, file: string, plan: string) => Promise<EditorAnswer>;
 }
 
 export async function runNight(root: string, options: NightRunOptions = {}): Promise<NightState> {
@@ -95,14 +97,37 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
     let answer: AgentAnswer | undefined;
     let attempts = 0;
     let lastDurationMs = 0;
+    let lastPlanForResult: string | undefined = undefined;
 
     while (true) {
       const agentStarted = Date.now();
-      const currentAnswer = await agent(root, { record: candidate.record, issue: candidate.issue });
+      const currentAgentAnswer = await agent(root, { record: candidate.record, issue: candidate.issue });
+      let currentAnswer: AgentAnswer = currentAgentAnswer as AgentAnswer;
+
+      // If the agent returned a plan, hand off to the Tirion editor and include that step in this attempt
+      if (currentAgentAnswer.kind === 'plan') {
+        await logEvent(logPath, now(), 'handoff', { candidateId: candidate.id, from: 'omega', to: 'tirion' }, options);
+        const editorRunner = options.editor ?? runTirionEditor;
+        const editorStart = Date.now();
+        const editorResult = await editorRunner(root, candidate.record.file, currentAgentAnswer.plan);
+        const editorDuration = Date.now() - editorStart;
+        await logEvent(logPath, now(), 'tirion_finished', { candidateId: candidate.id, kind: editorResult.kind, durationMs: editorDuration }, options);
+
+        if (editorResult.kind === 'failed') {
+          currentAnswer = { kind: 'failed', reason: editorResult.reason };
+        } else if (editorResult.kind === 'unusable') {
+          currentAnswer = { kind: 'unusable', reason: editorResult.reason };
+          lastPlanForResult = currentAgentAnswer.plan;
+        } else if (editorResult.kind === 'diff') {
+          currentAnswer = { kind: 'diff', diff: editorResult.diff };
+          lastPlanForResult = currentAgentAnswer.plan;
+        }
+      }
+
       lastDurationMs = Date.now() - agentStarted;
       attempts++;
 
-      const isRate = currentAnswer.kind === 'failed' && isRateLimit(currentAnswer.reason);
+      const isRate = currentAnswer.kind === 'failed' && isRateLimit((currentAnswer as any).reason);
       const limit = isRate ? Infinity : retryWaits.length;
 
       if (currentAnswer.kind === 'failed' && attempts <= limit) {
@@ -110,7 +135,7 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
         await logEvent(logPath, now(), 'agent_retry', {
           candidateId: candidate.id,
           attempt: attempts,
-          reason: currentAnswer.reason,
+          reason: (currentAnswer as any).reason,
         }, options);
 
         const deadlineTime = options.deadline ? options.deadline.getTime() : new Date(active.started).getTime() + active.hours * 60 * 60 * 1000;
@@ -141,7 +166,7 @@ export async function runNight(root: string, options: NightRunOptions = {}): Pro
       return active;
     }
 
-    candidate.result = await makeResult(root, candidate, answer, age, options, logPath, now);
+    candidate.result = await makeResult(root, candidate, answer, age, options, logPath, now, lastPlanForResult);
     candidate.status = 'done';
     await writeState(statePath, active);
   }
@@ -167,10 +192,9 @@ async function createState(root: string, options: NightRunOptions, now: () => Da
   return state;
 }
 
-async function makeResult(root: string, candidate: NightCandidate, answer: AgentAnswer, age: WorkaroundAge, options: NightRunOptions, logPath: string, now: () => Date): Promise<NightResult> {
-  if (answer.kind === 'keep') return { status: 'keep', reason: answer.reason, age };
-  if (answer.kind === 'unusable') return { status: 'unusable', reason: answer.reason, age };
-  if (answer.kind === 'plan') return { status: 'plan', plan: answer.plan, age };
+async function makeResult(root: string, candidate: NightCandidate, answer: AgentAnswer, age: WorkaroundAge, options: NightRunOptions, logPath: string, now: () => Date, extraPlan?: string): Promise<NightResult> {
+  if (answer.kind === 'keep') return { status: 'keep', reason: answer.reason, age, plan: (extraPlan ?? undefined) };
+  if (answer.kind === 'unusable') return { status: 'unusable', reason: answer.reason, age, plan: (extraPlan ?? undefined) };
   if (answer.kind === 'failed') throw new Error(`Unexpected failed answer in makeResult: ${answer.reason}`);
   const test = options.removalTest ?? (async (directory: string, diff: string, expectedPath: string) => runRemovalTest(directory, diff, options.testCommand, {
     expectedPath,
@@ -180,6 +204,7 @@ async function makeResult(root: string, candidate: NightCandidate, answer: Agent
   }));
   const heartbeat = setInterval(() => { void logEvent(logPath, now(), 'heartbeat', { candidateId: candidate.id }, options); }, HEARTBEAT_MS);
   try {
+    if (answer.kind !== 'diff') throw new Error(`Unexpected answer kind in makeResult: ${answer.kind}`);
     const trial = await test(root, answer.diff, candidate.record.file);
     const commentOnly = trial.status === 'removable' && isCommentOnlyRemoval(trial.appliedDiff);
     await logEvent(logPath, now(), 'test_result', { candidateId: candidate.id, status: commentOnly ? 'keep' : trial.status }, options);
@@ -187,6 +212,7 @@ async function makeResult(root: string, candidate: NightCandidate, answer: Agent
       status: commentOnly ? 'keep' : trial.status,
       reason: commentOnly ? 'only a reference comment, nothing to remove' : trial.reason,
       agentDiff: answer.diff,
+      plan: (extraPlan ?? undefined),
       appliedDiff: trial.appliedDiff,
       applyMode: trial.applyMode,
       age,

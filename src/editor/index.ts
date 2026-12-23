@@ -74,6 +74,6 @@ export async function runTirionEditor(
       await runCommand('git', ['worktree', 'remove', '--force', copyDir], { cwd: root, timeout: 60_000 });
     }
   } finally {
-    // Cleanup tmpDir handled by OS, but let's be careful
+    // Do not delete the temp directory here; the OS or caller should clean it up.
   }
 }
