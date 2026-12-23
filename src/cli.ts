@@ -6,10 +6,8 @@ import { runRemovalTest } from './trial/index.js';
 import { runNight, writeState } from './night/index.js';
 import { createQueuePullRequests, runQueue } from './night/queue.js';
 import { createPullRequests } from './prs/index.js';
-import { gatePullRequests, readQualityGate } from './gate/index.js';
+import { gatePullRequests } from './gate/index.js';
 import { mergeIfGatePassed } from './merge/index.js';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { writeMorningLetter, writeQueueMorningLetter } from './letter/index.js';
 import type { NightState } from './night/index.js';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
@@ -101,24 +99,16 @@ if (process.argv[2] === 'try') {
     const prNumber = Number(prArg);
     if (!Number.isFinite(prNumber)) { console.error('Usage: temporary merge <dir> --sonar-key <key> --pr <number>'); process.exitCode = 1; }
     else {
-      const stateDir = root;
-      const execFileAsync = promisify(execFile);
-      const runGh = async (cmd: string, args: string[]) => await execFileAsync(cmd, args, { cwd: root });
       try {
-        const result = await mergeIfGatePassed(stateDir, prNumber, key, { readGate: (k, n) => readQualityGate(k, n), runGh });
+        const result = await mergeIfGatePassed(root, prNumber, key);
         if (!result.merged) {
           console.error(result.reason);
           process.exitCode = 1;
         } else {
-          // find url to print
-          const statePath = join(stateDir, '.temporary', 'night.json');
-          const state = JSON.parse(await readFile(statePath, 'utf8')) as NightState;
-          const candidate = state.candidates.find((c) => c.pr?.number === prNumber);
-          const url = candidate?.pr?.url ?? String(prNumber);
-          console.log(`Merged ${url} after the SonarQube gate passed.`);
+          console.log(`Merged ${result.url} after the SonarQube gate passed.`);
         }
-      } catch (error: any) {
-        console.error(error?.message ?? String(error));
+      } catch (error) {
+        console.error(error instanceof Error ? error.message : String(error));
         process.exitCode = 1;
       }
     }
