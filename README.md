@@ -6,6 +6,21 @@ Nothing lasts longer than a temporary fix.
 
 Site: [temporary-fix.vercel.app](https://temporary-fix.vercel.app) · Demo video: [youtu.be/EVRfJX44rK8](https://youtu.be/EVRfJX44rK8) · SonarQube Cloud: [Malaydewangan09_temporary](https://sonarcloud.io/project/overview?id=Malaydewangan09_temporary)
 
+![Run 3: Omega hands each plan to Tirion, the tests decide, and PRs merge only after the SonarQube gate passed](docs/handoff.gif)
+
+- 202 workarounds checked in 21 repos over 6 h 56 min, unattended. 23 can be removed.
+- An Omega agent writes the plan, Tirion makes the edit, the project's own tests decide.
+- Nothing merges until SonarQube passes, and a person runs the merge.
+
+### Check it yourself
+
+- A real Omega to Tirion handoff: [line 3 of the run 3 log](https://github.com/Malaydewangan09/temporary/blob/main/runs/2026-12-23/repos/aiohttp/night.log.jsonl#L3)
+- The unattended run, 12:23 to 19:19 UTC: [first](https://github.com/Malaydewangan09/temporary/blob/main/runs/2026-12-22/queue.log.jsonl#L1) and [last](https://github.com/Malaydewangan09/temporary/blob/main/runs/2026-12-22/queue.log.jsonl#L778) line of the queue log
+- The pull-the-plug resume: [the `resumed` event](https://github.com/Malaydewangan09/temporary/blob/main/runs/2026-12-22/queue.log.jsonl#L63)
+- Merged only after the gate passed: [PR #1](https://github.com/Malaydewangan09/prettier/pull/1) and [PR #2](https://github.com/Malaydewangan09/prettier/pull/2) on the prettier fork
+- The gate on main: [SonarQube Cloud](https://sonarcloud.io/project/overview?id=Malaydewangan09_temporary)
+- What went wrong, in plain words: [the run report](https://temporary-fix.vercel.app/report/)
+
 ## Why
 
 Every codebase has a `// workaround for <link>` that outlives its bug. `temporary` finds those comments, checks the linked issue, and tests whether the workaround can go.
