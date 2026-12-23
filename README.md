@@ -36,9 +36,11 @@ The crew scans the repository, checks the linked issue, and asks the Omega agent
 ## The agents
 
 - **Scanner** (`src/finder`, `src/issues`, no model): finds comments that link to an issue or PR and asks GitHub if it is closed as fixed.
-- **Remover** (`agents/remover/omega.agent.json`, Omega): gets the comment, the code around it and the issue, and returns a unified diff that removes the workaround, or `KEEP` when unsure. `temporary night` runs it once per workaround with `omega run --spec agents/remover/omega.agent.json`.
+- **Remover** (`agents/remover/omega.agent.json`, Omega): gets the comment, the code around it and the issue, and replies with a `PLAN` (which lines to delete or replace) or `KEEP` when unsure. It does not write code. `temporary night` runs it once per workaround with `omega run --spec agents/remover/omega.agent.json`.
+- **Editor** (`src/editor`, Tirion): Omega hands every plan to Tirion, which makes the edit in a throwaway git worktree. Only the diff of that one file comes back. The log records a `handoff` and a `tirion_finished` event for each one.
 - **Removal test** (`src/trial`, no model): applies the diff in a throwaway copy and runs the project's own tests before and after.
 - **PR and gate** (`src/prs`, `src/gate`): opens a pull request on your fork for each removable result and reads its SonarQube quality gate.
+- **Merge** (`src/merge`): `temporary merge` reads the gate fresh and merges only when it passed. It refuses on `failed` or `pending`. The night never calls it, a person does.
 - **Letter** (`src/letter`): writes the morning summary. A person decides what merges.
 
 To run the remover on its own, outside a night: `omega run --spec agents/remover/omega.agent.json --backend groq --model openai/gpt-oss-120b --input "<the comment, the code around it and the issue, as text>"`.
@@ -62,6 +64,10 @@ Run 2, 22 Dec 2026, 17:53 to 00:49 IST, unattended. Omega on Groq `openai/gpt-os
 
 What went wrong: Groq rate limits stopped it three times (19:29, 22:07, 22:30). It was restarted by hand eight times: once for the pull-the-plug test, four times to add repos to the queue, three times after those rate limits. Every restart is in [`NOTES.md`](runs/2026-12-22/NOTES.md). After 22:31 it waited out every 429 by itself. It ended at 00:49 on a 429 that would have run past the deadline. No pull requests were opened in this run. [PR #1](https://github.com/Malaydewangan09/prettier/pull/1) on the prettier fork is from run 1.
 
+### Run 3: Omega plans, Tirion edits
+
+23 Dec 2026, 11:36 to 11:56 IST, aiohttp, pylint and poetry. Omega on Groq, Tirion on Vercel `openai/gpt-5-mini`. 16 workarounds: 6 handed to Tirion, 2 removable, 1 needed, 13 keep. Logs in [`runs/2026-12-23/`](runs/2026-12-23/). Afterwards `temporary merge` merged [PR #1](https://github.com/Malaydewangan09/prettier/pull/1) and [PR #2](https://github.com/Malaydewangan09/prettier/pull/2) on the prettier fork, each after its SonarQube gate passed.
+
 ### Earlier run
 
 Run 1, 21 Dec 2026, six repos, shorter than six hours: 126 workarounds, 25 removable, 29 needed, 13 inconclusive, 59 keep. It produced PR #1. Logs in [`runs/2026-12-21/`](runs/2026-12-21/).
@@ -76,6 +82,7 @@ temporary night --queue <file> [--hours 6]
 temporary prs <directory>
 temporary prs --queue <file>
 temporary gate <directory> --sonar-key <key>
+temporary merge <directory> --sonar-key <key> --pr <number>
 temporary letter <directory>
 temporary letter --queue <file>
 ```
@@ -83,8 +90,10 @@ temporary letter --queue <file>
 Environment variables:
 - `TEMPORARY_BACKEND`: Backend provider for Omega (default: `openai`).
 - `TEMPORARY_MODEL`: Model name for Omega (default: `gpt-5.6-terra`).
+- `TEMPORARY_TIRION_PROFILE`: Tirion provider profile for the editor (default: `google`).
+- `TEMPORARY_TIRION_MODEL`: Tirion model for the editor (default: `gemini-3.5-flash-lite`).
 
-Requirements: Node 22.18+, git, `gh` signed in, and Omega signed in.
+Requirements: Node 22.18+, git, `gh` signed in, Omega signed in, and Tirion with a provider profile.
 
 ## Safety
 

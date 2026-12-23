@@ -1,0 +1,259 @@
+{
+  "started": "2026-12-23T06:14:58.421Z",
+  "hours": 2,
+  "candidates": [
+    {
+      "id": "src/poetry/installation/executor.py:337:python-poetry/cleo/issue/454",
+      "record": {
+        "file": "src/poetry/installation/executor.py",
+        "line": 337,
+        "comment": "# TODO: Revisit once upstream fix is available https://github.com/python-poetry/cleo/issues/454\n                        # we disable trace here explicitly to workaround incorrect context detection by crashtest",
+        "owner": "python-poetry",
+        "repo": "cleo",
+        "number": 454,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "When rendering exceptions, `__suppress_context__` is not respected",
+        "closed_at": "2025-10-02T23:07:19Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "the comment addresses a different cleo issue (incorrect context detection) not the linked issue about __suppress_context__, so it should be retained.",
+        "age": {
+          "writtenAt": "2024-11-25T17:01:23.000Z",
+          "fixedAt": "2025-10-02T23:07:19.000Z",
+          "outlivedDays": 446
+        }
+      }
+    },
+    {
+      "id": "src/poetry/utils/env/system_env.py:73:python/cpython/issue/99968",
+      "record": {
+        "file": "src/poetry/utils/env/system_env.py",
+        "line": 73,
+        "comment": "# Workaround for https://github.com/python/cpython/issues/99968",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 99968,
+        "kind": "issue",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Python version ending with plus sign not compatible with PEP 508 `python_full_version` marker",
+        "closed_at": "2026-05-27T15:52:06Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "needed",
+        "agentDiff": "diff --git a/src/poetry/utils/env/system_env.py b/src/poetry/utils/env/system_env.py\nindex 84788e14..c0370b85 100644\n--- a/src/poetry/utils/env/system_env.py\n+++ b/src/poetry/utils/env/system_env.py\n@@ -70,8 +70,7 @@ class SystemEnv(Env):\n             \"platform_release\": platform.release(),\n             \"platform_system\": platform.system(),\n             \"platform_version\": platform.version(),\n-            # Workaround for https://github.com/python/cpython/issues/99968\n-            \"python_full_version\": platform.python_version().rstrip(\"+\"),\n+            \"python_full_version\": platform.python_version(),\n             \"platform_python_implementation\": platform.python_implementation(),\n             \"python_version\": \".\".join(platform.python_version().split(\".\")[:2]),\n             \"sys_platform\": sys.platform,\n",
+        "plan": "- Delete line 73 (the comment “# Workaround for https://github.com/python/cpython/issues/99968”).\n- Replace line 74 with:\n  `\"python_full_version\": platform.python_version(),` \n  (remove the `.rstrip(\"+\")` call).",
+        "appliedDiff": "diff --git a/src/poetry/utils/env/system_env.py b/src/poetry/utils/env/system_env.py\nindex 84788e14..c0370b85 100644\n--- a/src/poetry/utils/env/system_env.py\n+++ b/src/poetry/utils/env/system_env.py\n@@ -70,8 +70,7 @@ class SystemEnv(Env):\n             \"platform_release\": platform.release(),\n             \"platform_system\": platform.system(),\n             \"platform_version\": platform.version(),\n-            # Workaround for https://github.com/python/cpython/issues/99968\n-            \"python_full_version\": platform.python_version().rstrip(\"+\"),\n+            \"python_full_version\": platform.python_version(),\n             \"platform_python_implementation\": platform.python_implementation(),\n             \"python_version\": \".\".join(platform.python_version().split(\".\")[:2]),\n             \"sys_platform\": sys.platform,\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2024-03-23T13:56:35.000Z",
+          "fixedAt": "2026-05-27T15:52:06.000Z",
+          "outlivedDays": 209
+        },
+        "testCommand": "env PATH=/Users/malay/dev/projects/night-shift/crew/.venvs/poetry/bin:/usr/bin:/bin:/usr/sbin:/sbin PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/poetry/bin/python -m pytest -q -n 8 -p no:cacheprovider -p no:randomly tests",
+        "baselineDurationMs": 27556,
+        "patchedDurationMs": 22485,
+        "failingOutput": "\nmocker = <pytest_mock.plugin.MockerFixture object at 0x115793520>\n\n    def test_get_marker_env_untagged_cpython(mocker: MockerFixture) -> None:\n        mocker.patch(\"platform.python_version\", return_value=\"3.11.9+\")\n        env = SystemEnv(Path(sys.prefix))\n        marker_env = env.get_marker_env()\n>       assert marker_env[\"python_full_version\"] == \"3.11.9\"\nE       AssertionError: assert '3.11.9+' == '3.11.9'\nE         \nE         - 3.11.9\nE         + 3.11.9+\nE         ?       +\n\n/private/var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/temporary-trial-OYNHea/copy/tests/utils/env/test_system_env.py:19: AssertionError\n=============================== warnings summary ===============================\ntests/repositories/test_legacy_repository.py::test_package_partial_yank\ntests/repositories/test_legacy_repository.py::test_package_partial_yank\n  <string>:8: BuildBackendWarning: This backport is meant only for Python 2.\n  Python 3 users do not need it, as the concurrent.futures package is available in the standard library.\n\ntests/repositories/test_legacy_repository.py::test_package_partial_yank\ntests/repositories/test_legacy_repository.py::test_package_partial_yank\n  /var/folders/q_/q14gb53n57v3sy52b4wcqnw40000gn/T/tmp0eyv3k5e/.venv/lib/python3.13/site-packages/setuptools/dist.py:788: BuildBackendWarning: Usage of dash-separated 'upload-dir' will not be supported in future versions. Please use the underscore name 'upload_dir' instead\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nSKIPPED [3] tests/console/commands/env/test_activate.py:64: Only Windows shells\nSKIPPED [1] tests/console/commands/test_run.py:158: Poetry only installs CMD script files for console scripts of editable dependencies on Windows\nSKIPPED [1] tests/console/commands/test_sync.py:26: Only relevant for `poetry install`\nSKIPPED [1] tests/console/commands/self/test_sync.py:26: Only relevant for `poetry self install`\nSKIPPED [1] tests/installation/test_executor.py:514: https://github.com/python-poetry/poetry/issues/7983\nSKIPPED [6] tests/utils/env/test_env_site_packages.py:156: Windows path separators\nSKIPPED [19] tests/utils/test_compat.py:43: Windows paths\nSKIPPED [1] tests/utils/test_python_manager.py:104: Windows only\nXFAIL tests/puzzle/test_solver.py::test_solver_local_version_variant_is_not_wrongly_excluded - The dependencies of a plain release leak onto its local variants, because `==2.12.1` also matches `2.12.1+cpu`. Only the resulting orphan decisions are handled, not the leak itself.\nXFAIL tests/puzzle/test_solver.py::test_solver_local_version_variant_is_not_wrongly_excluded_via_stale_lock - The dependencies of a plain release leak onto its local variants, because `==2.12.1` also matches `2.12.1+cpu`. Only the resulting orphan decisions are handled, not the leak itself.\nFAILED tests/utils/env/test_system_env.py::test_get_marker_env_untagged_cpython\n1 failed, 3377 passed, 33 skipped, 2 xfailed, 4 warnings in 21.77s\n"
+      }
+    },
+    {
+      "id": "src/poetry/console/commands/install.py:197:python-poetry/poetry-core/pull-request/629",
+      "record": {
+        "file": "src/poetry/console/commands/install.py",
+        "line": 197,
+        "comment": "# Prior to https://github.com/python-poetry/poetry-core/pull/629\n        # the existence of a module/package was checked when creating the\n        # EditableBuilder. Afterwards, the existence is checked after\n        # executing the build script (if there is one),\n        # i.e. during EditableBuilder.build().",
+        "owner": "python-poetry",
+        "repo": "poetry-core",
+        "number": 629,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Build wheel from from dynamically created package via custom build.py",
+        "closed_at": "2023-09-11T15:12:02Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/src/poetry/console/commands/install.py b/src/poetry/console/commands/install.py\nindex d645f381..88d49c20 100644\n--- a/src/poetry/console/commands/install.py\n+++ b/src/poetry/console/commands/install.py\n@@ -194,11 +194,6 @@ you can set the \"package-mode\" to false in your pyproject.toml file.\n             self.line(\"\")\n             return 0\n \n-        # Prior to https://github.com/python-poetry/poetry-core/pull/629\n-        # the existence of a module/package was checked when creating the\n-        # EditableBuilder. Afterwards, the existence is checked after\n-        # executing the build script (if there is one),\n-        # i.e. during EditableBuilder.build().\n         try:\n             builder = EditableBuilder(self.poetry, self.env, self.io)\n             builder.build()\n",
+        "plan": "Delete lines 197‑201 (the comment about the pre‑PR #629 behavior). The code should then start the `try:` block immediately after the dry‑run check.",
+        "appliedDiff": "diff --git a/src/poetry/console/commands/install.py b/src/poetry/console/commands/install.py\nindex d645f381..88d49c20 100644\n--- a/src/poetry/console/commands/install.py\n+++ b/src/poetry/console/commands/install.py\n@@ -194,11 +194,6 @@ you can set the \"package-mode\" to false in your pyproject.toml file.\n             self.line(\"\")\n             return 0\n \n-        # Prior to https://github.com/python-poetry/poetry-core/pull/629\n-        # the existence of a module/package was checked when creating the\n-        # EditableBuilder. Afterwards, the existence is checked after\n-        # executing the build script (if there is one),\n-        # i.e. during EditableBuilder.build().\n         try:\n             builder = EditableBuilder(self.poetry, self.env, self.io)\n             builder.build()\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2023-09-11T14:59:24.000Z",
+          "fixedAt": "2023-09-11T15:12:02.000Z",
+          "outlivedDays": 1198
+        },
+        "testCommand": "env PATH=/Users/malay/dev/projects/night-shift/crew/.venvs/poetry/bin:/usr/bin:/bin:/usr/sbin:/sbin PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/poetry/bin/python -m pytest -q -n 8 -p no:cacheprovider -p no:randomly tests",
+        "baselineDurationMs": 26998,
+        "patchedDurationMs": 23999
+      }
+    },
+    {
+      "id": "src/poetry/inspection/lazy_wheel.py:678:pypi/warehouse/issue/12823",
+      "record": {
+        "file": "src/poetry/inspection/lazy_wheel.py",
+        "line": 678,
+        "comment": "# pypi notably does not support negative byte ranges: see\n            # https://github.com/pypi/warehouse/issues/12823.",
+        "owner": "pypi",
+        "repo": "warehouse",
+        "number": 12823,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Support Negative Offset Range Requests on files.pythonhosted.org",
+        "closed_at": "2023-05-23T03:38:15Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The comment addresses pypi’s lack of negative‑range support, which is unrelated to the now‑fixed “files.pythonhosted.org” issue.",
+        "age": {
+          "writtenAt": "2024-02-26T05:50:29.000Z",
+          "fixedAt": "2023-05-23T03:38:15.000Z",
+          "outlivedDays": 1310
+        }
+      }
+    },
+    {
+      "id": "src/poetry/installation/executor.py:186:python-poetry/poetry-core/pull-request/98",
+      "record": {
+        "file": "src/poetry/installation/executor.py",
+        "line": 186,
+        "comment": "# Some operations are unsafe, we must execute them serially in a group\n                # https://github.com/python-poetry/poetry/issues/3086\n                # https://github.com/python-poetry/poetry/issues/2658\n                #\n                # We need to explicitly check source type here, see:\n                # https://github.com/python-poetry/poetry-core/pull/98",
+        "owner": "python-poetry",
+        "repo": "poetry-core",
+        "number": 98,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "package: do not default to develop",
+        "closed_at": "2021-03-12T22:04:07Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The comment addresses unrelated parallel‑execution safety issues (3086, 2658) and not the linked “package: do not default to develop” issue.",
+        "age": {
+          "writtenAt": "2020-10-09T09:19:41.000Z",
+          "fixedAt": "2021-03-12T22:04:07.000Z",
+          "outlivedDays": 2111
+        }
+      }
+    },
+    {
+      "id": "src/poetry/utils/env/env_manager.py:211:conda/conda/issue/2764",
+      "record": {
+        "file": "src/poetry/utils/env/env_manager.py",
+        "line": 211,
+        "comment": "# Check if we are inside a virtualenv or not\n        # Conda sets CONDA_PREFIX in its envs, see\n        # https://github.com/conda/conda/issues/2764",
+        "owner": "conda",
+        "repo": "conda",
+        "number": 2764,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "PREFIX environment variable for activated env",
+        "closed_at": "2016-06-25T02:39:17Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/src/poetry/utils/env/env_manager.py b/src/poetry/utils/env/env_manager.py\nindex 8706c5d9..c3570d2c 100644\n--- a/src/poetry/utils/env/env_manager.py\n+++ b/src/poetry/utils/env/env_manager.py\n@@ -208,9 +208,6 @@ class EnvManager:\n             if env:\n                 python_minor = env[\"minor\"]\n \n-        # Check if we are inside a virtualenv or not\n-        # Conda sets CONDA_PREFIX in its envs, see\n-        # https://github.com/conda/conda/issues/2764\n         env_prefix = os.environ.get(\"VIRTUAL_ENV\", os.environ.get(\"CONDA_PREFIX\"))\n         conda_env_name = os.environ.get(\"CONDA_DEFAULT_ENV\")\n         # It's probably not a good idea to pollute Conda's global \"base\" env, since\n",
+        "plan": "- Delete the three comment lines 211‑213 that read:\n  ```python\n  # Check if we are inside a virtualenv or not\n  # Conda sets CONDA_PREFIX in its envs, see\n  # https://github.com/conda/conda/issues/2764\n  ```\n- No other code changes are needed; the surrounding code should remain exactly as it is.",
+        "appliedDiff": "diff --git a/src/poetry/utils/env/env_manager.py b/src/poetry/utils/env/env_manager.py\nindex 8706c5d9..c3570d2c 100644\n--- a/src/poetry/utils/env/env_manager.py\n+++ b/src/poetry/utils/env/env_manager.py\n@@ -208,9 +208,6 @@ class EnvManager:\n             if env:\n                 python_minor = env[\"minor\"]\n \n-        # Check if we are inside a virtualenv or not\n-        # Conda sets CONDA_PREFIX in its envs, see\n-        # https://github.com/conda/conda/issues/2764\n         env_prefix = os.environ.get(\"VIRTUAL_ENV\", os.environ.get(\"CONDA_PREFIX\"))\n         conda_env_name = os.environ.get(\"CONDA_DEFAULT_ENV\")\n         # It's probably not a good idea to pollute Conda's global \"base\" env, since\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2023-06-03T11:31:16.000Z",
+          "fixedAt": "2016-06-25T02:39:17.000Z",
+          "outlivedDays": 3833
+        },
+        "testCommand": "env PATH=/Users/malay/dev/projects/night-shift/crew/.venvs/poetry/bin:/usr/bin:/bin:/usr/sbin:/sbin PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/poetry/bin/python -m pytest -q -n 8 -p no:cacheprovider -p no:randomly tests",
+        "baselineDurationMs": 25139,
+        "patchedDurationMs": 28369
+      }
+    },
+    {
+      "id": "src/poetry/utils/helpers.py:289:python/cpython/issue/107845",
+      "record": {
+        "file": "src/poetry/utils/helpers.py",
+        "line": 289,
+        "comment": "# These versions of python shipped with a broken tarfile data_filter, per\n        # https://github.com/python/cpython/issues/107845.",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 107845,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "tarfile.data_filter wrongly rejects some tarballs with symlinks",
+        "closed_at": "2023-11-13T13:11:54Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "only a reference comment, nothing to remove",
+        "agentDiff": "diff --git a/src/poetry/utils/helpers.py b/src/poetry/utils/helpers.py\nindex 112649d5..30ce6f0f 100644\n--- a/src/poetry/utils/helpers.py\n+++ b/src/poetry/utils/helpers.py\n@@ -286,8 +286,6 @@ def extractall(source: Path, dest: Path, zip: bool) -> None:\n         with zipfile.ZipFile(source) as zip_archive:\n             zip_archive.extractall(dest)\n     else:\n-        # These versions of python shipped with a broken tarfile data_filter, per\n-        # https://github.com/python/cpython/issues/107845.\n         broken_tarfile_filter = {(3, 10, 12), (3, 11, 4)}\n         with tarfile.open(source) as archive:\n             if (\n",
+        "plan": "- Delete lines 289 and 290 (the two comment lines describing the broken tarfile data_filter).",
+        "appliedDiff": "diff --git a/src/poetry/utils/helpers.py b/src/poetry/utils/helpers.py\nindex 112649d5..30ce6f0f 100644\n--- a/src/poetry/utils/helpers.py\n+++ b/src/poetry/utils/helpers.py\n@@ -286,8 +286,6 @@ def extractall(source: Path, dest: Path, zip: bool) -> None:\n         with zipfile.ZipFile(source) as zip_archive:\n             zip_archive.extractall(dest)\n     else:\n-        # These versions of python shipped with a broken tarfile data_filter, per\n-        # https://github.com/python/cpython/issues/107845.\n         broken_tarfile_filter = {(3, 10, 12), (3, 11, 4)}\n         with tarfile.open(source) as archive:\n             if (\n",
+        "applyMode": "exact",
+        "age": {
+          "writtenAt": "2023-11-12T09:11:47.000Z",
+          "fixedAt": "2023-11-13T13:11:54.000Z",
+          "outlivedDays": 1135
+        },
+        "testCommand": "env PATH=/Users/malay/dev/projects/night-shift/crew/.venvs/poetry/bin:/usr/bin:/bin:/usr/sbin:/sbin PYTHONPATH=src /Users/malay/dev/projects/night-shift/crew/.venvs/poetry/bin/python -m pytest -q -n 8 -p no:cacheprovider -p no:randomly tests",
+        "baselineDurationMs": 24181,
+        "patchedDurationMs": 21621
+      }
+    },
+    {
+      "id": "src/poetry/vcs/git/backend.py:397:jelmer/dulwich/pull-request/2045",
+      "record": {
+        "file": "src/poetry/vcs/git/backend.py",
+        "line": 397,
+        "comment": "# <https://github.com/jelmer/dulwich/pull/2045> should clean up the\n                    # ignore.",
+        "owner": "jelmer",
+        "repo": "dulwich",
+        "number": 2045,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "simplify FileLocked",
+        "closed_at": "2025-12-30T09:22:31Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The comment references a different pull request about ignore handling and does not pertain to the “simplify FileLocked” issue.",
+        "age": {
+          "writtenAt": "2025-12-29T22:51:23.000Z",
+          "fixedAt": "2025-12-30T09:22:31.000Z",
+          "outlivedDays": 357
+        }
+      }
+    }
+  ],
+  "finished": "2026-12-23T06:26:56.538Z"
+}
