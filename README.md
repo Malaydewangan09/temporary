@@ -4,7 +4,7 @@ It finds old workarounds and helps remove the ones whose upstream bugs are fixed
 
 Nothing lasts longer than a temporary fix.
 
-Site: [temporary-fix.vercel.app](https://temporary-fix.vercel.app) · Demo video: [youtu.be/PwriTqoW0Ko](https://youtu.be/PwriTqoW0Ko) · SonarQube Cloud: [Malaydewangan09_temporary](https://sonarcloud.io/project/overview?id=Malaydewangan09_temporary)
+Site: [temporary-fix.vercel.app](https://temporary-fix.vercel.app) · Demo video: [youtu.be/EVRfJX44rK8](https://youtu.be/EVRfJX44rK8) · SonarQube Cloud: [Malaydewangan09_temporary](https://sonarcloud.io/project/overview?id=Malaydewangan09_temporary)
 
 ## Why
 
