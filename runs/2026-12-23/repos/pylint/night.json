@@ -1,0 +1,119 @@
+{
+  "started": "2026-12-23T06:14:44.386Z",
+  "hours": 2,
+  "candidates": [
+    {
+      "id": "pylint/lint/expand_modules.py:32:pylint-dev/astroid/pull-request/3445",
+      "record": {
+        "file": "pylint/lint/expand_modules.py",
+        "line": 32,
+        "comment": "# check_modpath_has_init() consults is_namespace() from astroid, which reports\n        # \"not a namespace package\" as soon as one portion of the package lives in\n        # site-packages or in the standard library. Retry without requiring\n        # __init__.py files to still resolve such packages.\n        # See https://github.com/pylint-dev/pylint/issues/10278\n        # TODO: Remove this retry once the minimum astroid version has the\n        # path-aware is_namespace() from\n        # https://github.com/pylint-dev/astroid/pull/3445",
+        "owner": "pylint-dev",
+        "repo": "astroid",
+        "number": 3445,
+        "kind": "pull-request",
+        "signal": "strong"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Accept a search path in is_namespace()",
+        "closed_at": "2026-11-15T08:53:50Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The comment addresses a workaround for astroid’s is_namespace() behavior, which is unrelated to the linked “Accept a search path in is_namespace()” issue, so it should be retained.",
+        "age": {
+          "writtenAt": "2026-10-25T19:16:55.000Z",
+          "fixedAt": "2026-11-15T08:53:50.000Z",
+          "outlivedDays": 37
+        }
+      }
+    },
+    {
+      "id": "pylint/lint/pylinter.py:94:python/typeshed/pull-request/5623",
+      "record": {
+        "file": "pylint/lint/pylinter.py",
+        "line": 94,
+        "comment": "# See https://github.com/python/typeshed/pull/5623 for rationale behind assertion",
+        "owner": "python",
+        "repo": "typeshed",
+        "number": 5623,
+        "kind": "pull-request",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "use TextIOWrapper for sys.__stdin__, sys.__stdout__, sys.__stderr__",
+        "closed_at": "2021-06-12T20:53:27Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "the comment and assertion relate to a typeshed PR about sys.stdin handling, not to the linked issue concerning sys.__stdin__/stdout/stderr, so they are not a workaround for that issue.",
+        "age": {
+          "writtenAt": "2022-04-21T10:29:01.000Z",
+          "fixedAt": "2021-06-12T20:53:27.000Z",
+          "outlivedDays": 2019
+        }
+      }
+    },
+    {
+      "id": "pylint/lint/run.py:117:python/cpython/issue/94242",
+      "record": {
+        "file": "pylint/lint/run.py",
+        "line": 117,
+        "comment": "# See also https://github.com/python/cpython/issues/94242",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 94242,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "Off-by-one error in _winapi.WaitForMultipleObjects",
+        "closed_at": "2026-09-05T13:40:44Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The comment references a now‑fixed CPython issue and it’s unclear whether removing the Windows CPU‑count cap (the associated code) would be safe.",
+        "age": {
+          "writtenAt": "2022-06-25T07:52:13.000Z",
+          "fixedAt": "2026-09-05T13:40:44.000Z",
+          "outlivedDays": 108
+        }
+      }
+    },
+    {
+      "id": "pylint/reporters/junit_reporter.py:27:python/cpython/issue/49416",
+      "record": {
+        "file": "pylint/reporters/junit_reporter.py",
+        "line": 27,
+        "comment": "# Characters that XML 1.0 forbids anywhere in a document, even escaped.\n# ``ElementTree`` writes them as they are, which makes the output invalid XML:\n# https://github.com/python/cpython/issues/49416",
+        "owner": "python",
+        "repo": "cpython",
+        "number": 49416,
+        "kind": "issue",
+        "signal": "weak"
+      },
+      "issue": {
+        "classification": "fixed",
+        "title": "ElementTree and minidom don't prevent creation of not well-formed XML",
+        "closed_at": "2019-04-27T11:39:43Z"
+      },
+      "status": "done",
+      "result": {
+        "status": "keep",
+        "reason": "The comment documents a known XML‑character issue that the surrounding escape logic still relies on, so removing it could obscure why illegal characters are filtered.",
+        "age": {
+          "writtenAt": "2026-09-24T07:09:31.000Z",
+          "fixedAt": "2019-04-27T11:39:43.000Z",
+          "outlivedDays": 2796
+        }
+      }
+    }
+  ],
+  "finished": "2026-12-23T06:14:52.009Z"
+}
