@@ -59,6 +59,42 @@ describe('runNight', () => {
     }
   });
 
+  it('hands an omega plan to the tirion editor and tests its diff', async () => {
+    const root = await tempRoot();
+    try {
+      const result = await runNight(root, {
+        find: async () => [records[0]],
+        check: async () => issue,
+        age: async () => ({}),
+        agent: async () => ({ kind: 'plan' as const, plan: 'Remove the workaround on line 3.' }),
+        editor: async () => ({ kind: 'diff' as const, diff: patch }),
+        removalTest: async () => ({ status: 'removable' as const, testCommand: 'fake' }),
+      });
+      expect(result.candidates[0].result).toMatchObject({ status: 'removable', plan: 'Remove the workaround on line 3.' });
+      const log = (await readFile(join(root, '.temporary/night.log.jsonl'), 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
+      expect(log.some((event) => event.event === 'handoff')).toBe(true);
+      expect(log.some((event) => event.event === 'tirion_finished')).toBe(true);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it('marks a plan unusable when the tirion editor makes no change', async () => {
+    const root = await tempRoot();
+    try {
+      const result = await runNight(root, {
+        find: async () => [records[0]],
+        check: async () => issue,
+        age: async () => ({}),
+        agent: async () => ({ kind: 'plan' as const, plan: 'Remove the workaround on line 3.' }),
+        editor: async () => ({ kind: 'unusable' as const, reason: 'tirion made no change' }),
+      });
+      expect(result.candidates[0].result).toMatchObject({ status: 'unusable', plan: 'Remove the workaround on line 3.' });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it('keeps a removable result when the applied diff only removes comments', async () => {
     const root = await tempRoot();
     try {
