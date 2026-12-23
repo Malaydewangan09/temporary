@@ -6,7 +6,10 @@ import { runRemovalTest } from './trial/index.js';
 import { runNight, writeState } from './night/index.js';
 import { createQueuePullRequests, runQueue } from './night/queue.js';
 import { createPullRequests } from './prs/index.js';
-import { gatePullRequests } from './gate/index.js';
+import { gatePullRequests, readQualityGate } from './gate/index.js';
+import { mergeIfGatePassed } from './merge/index.js';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { writeMorningLetter, writeQueueMorningLetter } from './letter/index.js';
 import type { NightState } from './night/index.js';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
@@ -87,6 +90,39 @@ if (process.argv[2] === 'try') {
 } else if (process.argv[2] === 'letter' && process.argv[3]) {
   const result = await writeMorningLetter(resolve(process.argv[3]));
   console.log(result.markdown);
+} else if (process.argv[2] === 'merge' && process.argv[3]) {
+  const keyIndex = process.argv.indexOf('--sonar-key');
+  const key = keyIndex >= 0 ? process.argv[keyIndex + 1] : undefined;
+  const prIndex = process.argv.indexOf('--pr');
+  const prArg = prIndex >= 0 ? process.argv[prIndex + 1] : undefined;
+  if (!key || !prArg) { console.error('Usage: temporary merge <dir> --sonar-key <key> --pr <number>'); process.exitCode = 1; }
+  else {
+    const root = resolve(process.argv[3]);
+    const prNumber = Number(prArg);
+    if (!Number.isFinite(prNumber)) { console.error('Usage: temporary merge <dir> --sonar-key <key> --pr <number>'); process.exitCode = 1; }
+    else {
+      const stateDir = root;
+      const execFileAsync = promisify(execFile);
+      const runGh = async (cmd: string, args: string[]) => await execFileAsync(cmd, args, { cwd: root });
+      try {
+        const result = await mergeIfGatePassed(stateDir, prNumber, key, { readGate: (k, n) => readQualityGate(k, n), runGh });
+        if (!result.merged) {
+          console.error(result.reason);
+          process.exitCode = 1;
+        } else {
+          // find url to print
+          const statePath = join(stateDir, '.temporary', 'night.json');
+          const state = JSON.parse(await readFile(statePath, 'utf8')) as NightState;
+          const candidate = state.candidates.find((c) => c.pr?.number === prNumber);
+          const url = candidate?.pr?.url ?? String(prNumber);
+          console.log(`Merged ${url} after the SonarQube gate passed.`);
+        }
+      } catch (error: any) {
+        console.error(error?.message ?? String(error));
+        process.exitCode = 1;
+      }
+    }
+  }
 } else if (process.argv[2] === 'scan' && process.argv[3]) {
   const records = await findWorkarounds(resolve(process.argv[3]));
   const checkIssue = createIssueChecker();
@@ -95,7 +131,7 @@ if (process.argv[2] === 'try') {
     console.log(JSON.stringify({ ...record, ...result }));
   }
 } else {
-  console.error('Usage: temporary scan <dir> | temporary night <dir> [--hours 6] [--test "<command>"] [--setup "<command>"] | temporary night --queue <file> [--hours 6] | temporary prs <dir> | temporary prs --queue <file> | temporary gate <dir> --sonar-key <key> | temporary letter <dir> | temporary letter --queue <file> | temporary try <dir> --patch <file.diff> [--test "<command>"] [--setup "<command>"]');
+  console.error('Usage: temporary scan <dir> | temporary night <dir> [--hours 6] [--test "<command>"] [--setup "<command>"] | temporary night --queue <file> [--hours 6] | temporary prs <dir> | temporary prs --queue <file> | temporary gate <dir> --sonar-key <key> | temporary merge <dir> --sonar-key <key> --pr <number> | temporary letter <dir> | temporary letter --queue <file> | temporary try <dir> --patch <file.diff> [--test "<command>"] [--setup "<command>"]');
   process.exitCode = 1;
 }
 

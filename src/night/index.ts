@@ -43,6 +43,7 @@ export interface PullRequestState {
   url?: string;
   number?: number;
   gate?: { status: 'passed' | 'failed' | 'pending'; reason?: string };
+  merged?: boolean;
 }
 
 export interface NightState {
