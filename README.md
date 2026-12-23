@@ -4,7 +4,7 @@ It finds old workarounds and helps remove the ones whose upstream bugs are fixed
 
 Nothing lasts longer than a temporary fix.
 
-Site: [temporary-fix.vercel.app](https://temporary-fix.vercel.app) · Demo video: [youtu.be/EVRfJX44rK8](https://youtu.be/EVRfJX44rK8) · SonarQube Cloud: [Malaydewangan09_temporary](https://sonarcloud.io/project/overview?id=Malaydewangan09_temporary)
+Site: [temporary-fix.vercel.app](https://temporary-fix.vercel.app) · Demo video: [youtu.be/iUiGE1x6QW8](https://youtu.be/iUiGE1x6QW8) · SonarQube Cloud: [Malaydewangan09_temporary](https://sonarcloud.io/project/overview?id=Malaydewangan09_temporary)
 
 ![Run 3: Omega hands each plan to Tirion, the tests decide, and PRs merge only after the SonarQube gate passed](docs/handoff.gif)
 
